@@ -183,7 +183,7 @@
   </div>
   <div class="stats">
     <div class="stat"><small>À vendre</small><b id="sTodo">–</b></div>
-    <div class="stat"><small>Immobilisé</small><b id="sCost">–</b></div>
+    <div class="stat"><small>Marge %</small><b id="sPct">–</b></div>
     <div class="stat"><small>Marge réalisée</small><b id="sMargin">–</b></div>
   </div>
 </div>
@@ -308,7 +308,9 @@ function load(values) {
   const todo = rows.filter(x => !x.sold), sold = rows.filter(x => x.sold);
   $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues`;
   $('sTodo').textContent = todo.length;
-  $('sCost').textContent = money(todo.reduce((s, x) => s + num(x.r[C.total]), 0), 0);
+  // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
+  const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
+  $('sPct').textContent = soldCost ? (soldMargin / soldCost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
   $('sMargin').textContent = money(sold.reduce((s, x) => s + num(x.r[C.marge]), 0), 0);
   render();
 }
