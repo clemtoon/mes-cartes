@@ -318,7 +318,10 @@ function load(values) {
 // Adresse de l'API (Apps Script) et clé : la clé arrive une fois par le lien d'installation (#k=…) puis reste sur le téléphone.
 const API = 'https://script.google.com/macros/s/AKfycbwiuqAcIA44wmhd6Zt2j2jttcE-ocy9GS48g8bZ3lDq-gN8K-MMTf47OX0c4OHX1cR4Lg/exec';
 const hashKey = new URLSearchParams(location.hash.slice(1)).get('k');
-if (hashKey) { localStorage.setItem('key', hashKey); history.replaceState(null, '', location.pathname); }
+// La clé reste dans l'adresse : sur iPhone, l'icône d'écran d'accueil enregistre l'adresse affichée
+// mais ne partage pas la mémoire de Safari. Sans la clé dans l'adresse, l'icône ouvrirait l'app sans accès.
+if (hashKey) localStorage.setItem('key', hashKey);
+else if (localStorage.getItem('key')) history.replaceState(null, '', location.pathname + '#k=' + localStorage.getItem('key'));
 window.addEventListener('hashchange', () => location.reload()); // lien d'installation ouvert alors que l'app est déjà ouverte
 
 async function api(action, ...args) {
