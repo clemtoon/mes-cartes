@@ -50,7 +50,12 @@
   .stat b { font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
 
   /* Barre collante : recherche + filtres */
-  .sticky { position: sticky; top: 0; z-index: 5; padding: 10px 14px 8px; margin-top: -48px; }
+  /* La barre reste en haut ; une fois collée, fond opaque pour ne plus voir les cartes passer derrière.
+     L'encart du haut laisse la place à la barre d'état de l'iPhone (app plein écran). */
+  .sticky { position: sticky; top: 0; z-index: 5; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+            margin-top: calc(-48px - env(safe-area-inset-top)); transition: background .2s, box-shadow .2s; }
+  .sticky.stuck { background: rgba(12,10,19,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+                  box-shadow: 0 1px 0 var(--line), 0 10px 24px rgba(0,0,0,.35); }
   .search { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 18px;
             padding: 0 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
   .search svg { flex: none; opacity: .5; }
@@ -565,6 +570,9 @@ $('list').addEventListener('submit', e => {
 
 try { const cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cached) load(cached); } catch (e) {}
 $('refresh').addEventListener('click', reload);
+const bar = document.querySelector('.sticky');
+const onScroll = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0 && window.scrollY > 0);
+window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) reload(); });
 reload();
 })();
