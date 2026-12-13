@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-13-9"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-13-10"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -355,7 +355,9 @@ function num(v) { return parseFloat(String(v || '').replace(/[^\d,.-]/g, '').rep
 const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
+let data = [];
 function load(values) {
+  data = values;
   rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
     .slice(1).filter(x => x.key);
   const sellers = rows.map(x => (x.r[C.seller] || '').split(' · ').pop().trim()).filter(Boolean);
@@ -394,9 +396,11 @@ async function api(action, ...args) {
   } finally { clearTimeout(timer); }
   if (res.auth) { localStorage.removeItem('key'); gate(); }
   if (res.error) throw new Error(res.error);
-  try { localStorage.setItem('rows', JSON.stringify(res.data)); } catch (e) {}
-  load(res.data);
   return res.data;
+}
+function show(values) {
+  try { localStorage.setItem('rows', JSON.stringify(values)); } catch (e) {}
+  load(values);
 }
 
 function gate() {
@@ -404,13 +408,56 @@ function gate() {
   $('list').innerHTML = '<div class="gate"><b>Ouvre le lien d\'installation</b>Il contient ta clé d\'accès. Ensuite, l\'app s\'en souvient.</div>';
 }
 
-let loading = null;
+// Enregistrement sans attente : l'écran change tout de suite, le Sheet suit en arrière-plan.
+// pending = enregistrements en cours ; gen change à chaque enregistrement, pour ignorer une lecture partie avant.
+let loading = null, pending = 0, gen = 0;
 function reload() {
   if (loading) return loading;
   $('refresh').classList.add('spin');
-  loading = api('rows').catch(fail).finally(() => { loading = null; $('refresh').classList.remove('spin'); });
+  const g = gen;
+  loading = api('rows').then(d => { if (!pending && g === gen) show(d); }).catch(fail)
+    .finally(() => { loading = null; $('refresh').classList.remove('spin'); });
   return loading;
 }
+function save(action, args, change, onFail) {
+  load(change(data.map(r => r.slice())));
+  pending++; gen++;
+  api(action, ...args).then(d => { if (--pending === 0) show(d); })
+    .catch(err => {
+      pending--;
+      // Retour au dernier état confirmé par le Sheet (gardé sur le téléphone par show).
+      if (!pending) try { load(JSON.parse(localStorage.getItem('rows'))); } catch (e) {}
+      toast('Pas enregistré : ' + String(err && err.message || err));
+      if (onFail) onFail();
+    });
+}
+const today = () => new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const frDate = iso => iso ? iso.split('-').reverse().join('/') : '';
+const dec2 = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Marge et marge % comme le Sheet (le Sheet renvoie ensuite ses propres valeurs).
+function setSale(r, vente) {
+  const cost = num(r[C.total]), v = num(vente);
+  r[C.vente] = vente;
+  r[C.marge] = vente === '' ? '' : r[C.total] === '…' ? '…' : money(v - cost);
+  r[C.margePct] = vente === '' || !cost ? (vente === '' ? '' : '…') : ((v - cost) / cost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '%';
+}
+// Ligne affichée tout de suite à partir du formulaire ; les objectifs +15/30/50 % attendent le calcul du Sheet (« … »).
+function rowFromCard(c, old) {
+  const r = old ? old.slice() : Array(C.note + 1).fill('');
+  const costChanged = !old || ['achat', 'frais', 'fdp'].some(k => num(old[C[k]]) !== num(c[k]));
+  Object.assign(r, { [C.name]: c.name, [C.date]: frDate(c.date), [C.ed1]: c.ed1 ? 'x' : '', [C.holo]: c.holo ? 'x' : '',
+    [C.achat]: c.achat, [C.frais]: c.frais, [C.fdp]: c.fdp, [C.img]: c.id, [C.seller]: c.seller,
+    [C.binder]: c.binder ? 'x' : '', [C.note]: c.note.trim() });
+  if (costChanged) {
+    r[C.total] = dec2(num(c.achat) + num(c.frais) + num(c.fdp));
+    r[C.p15] = r[C.p30] = r[C.p50] = '…';
+  }
+  const vente = (c.vente || '').trim();
+  setSale(r, vente);
+  r[C.soldOn] = !vente ? '' : c.soldOn ? frDate(c.soldOn) : r[C.soldOn] || today();
+  return r;
+}
+const saving = uid => uid.startsWith('tmp') && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
 
 function card({ r, uid, sold, binder }) {
   const keep = binder && !sold;
@@ -604,16 +651,16 @@ $('pres').addEventListener('click', e => {
   const b = e.target.closest('button'); if (b) setPicked(b.dataset.p === picked ? '' : b.dataset.p);
 });
 
-function openSheet(open, x) {
+function openSheet(open, x, asNew) {
   $('sheetWrap').classList.toggle('open', open);
   document.body.classList.toggle('locked', open);
   addForm.style.transform = '';
   if (!open) return;
-  editing = x ? { uid: x.uid } : null;
+  editing = x && !asNew ? { uid: x.uid } : null;
   addForm.reset();
-  addForm.classList.toggle('editing', !!x);
-  $('formTitle').textContent = x ? 'Modifier la carte' : 'Nouvelle carte';
-  $('submitBtn').textContent = x ? 'Enregistrer' : 'Ajouter au fichier';
+  addForm.classList.toggle('editing', !!editing);
+  $('formTitle').textContent = editing ? 'Modifier la carte' : 'Nouvelle carte';
+  $('submitBtn').textContent = editing ? 'Enregistrer' : 'Ajouter au fichier';
   $('delBtn').classList.remove('sure'); $('delBtn').textContent = 'Supprimer la carte';
   if (x) {
     const r = x.r;
@@ -660,42 +707,46 @@ addForm.addEventListener('touchend', () => {
 });
 $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]');
-  if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x) openSheet(true, x); else reload(); }
+  if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x && saving(x.uid)) return; if (x) openSheet(true, x); else reload(); }
 });
 
 addForm.addEventListener('submit', e => {
   e.preventDefault();
-  const btn = $('submitBtn'), label = btn.textContent;
-  btn.disabled = true; btn.textContent = '…';
   const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, binder: el.binder.checked, note: el.note.value, holo: el.holo.checked,
                  achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, soldOn: el.soldOn.value, id: picked,
                  seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · ') };
-  const done = () => { btn.disabled = false; btn.textContent = label; };
-  const was = editing;
-  (was ? api('update', was.uid, card) : api('add', card))
-    .then(() => { openSheet(false); toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓'); if (!was) { $('q').value = card.name; document.querySelector(card.binder ? '[data-f=binder]' : '[data-f=todo]').click(); } })
-    .catch(fail).finally(done);
+  const was = editing, old = was && data.find(r => r[C.uid] === was.uid);
+  const r = rowFromCard(card, old);
+  if (!was) r[C.uid] = 'tmp' + Date.now();
+  openSheet(false);
+  // En cas d'échec, la fiche se rouvre avec ce qui avait été saisi : rien n'est perdu.
+  save(was ? 'update' : 'add', was ? [was.uid, card] : [card],
+    d => was ? d.map(x => x[C.uid] === was.uid ? r : x) : d.concat([r]),
+    () => openSheet(true, { uid: was ? was.uid : '', r }, !was));
+  toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
+  if (!was) { $('q').value = card.name; document.querySelector(card.binder ? '[data-f=binder]' : '[data-f=todo]').click(); }
 });
 
 // Suppression en deux appuis, pour éviter les erreurs
 $('delBtn').addEventListener('click', () => {
   const b = $('delBtn');
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; return; }
-  b.disabled = true; b.textContent = '…';
-  api('delete', editing.uid)
-    .then(() => { openSheet(false); toast('Carte supprimée'); })
-    .catch(err => { fail(err); b.textContent = 'Supprimer la carte'; b.classList.remove('sure'); })
-    .finally(() => { b.disabled = false; });
+  const uid = editing.uid;
+  openSheet(false);
+  save('delete', [uid], d => d.filter(r => r[C.uid] !== uid));
+  toast('Carte supprimée');
 });
 
 // Marquer une carte vendue
 $('list').addEventListener('submit', e => {
   e.preventDefault();
-  const f = e.target, btn = f.querySelector('button');
-  btn.disabled = true; btn.textContent = '…';
-  api('sold', f.dataset.uid, f.price.value)
-    .then(() => toast('Vente enregistrée ✓'))
-    .catch(err => { fail(err); btn.disabled = false; btn.textContent = 'Vendue'; });
+  const f = e.target, uid = f.dataset.uid, price = f.price.value.trim();
+  if (saving(uid)) return;
+  save('sold', [uid, price], d => d.map(r => {
+    if (r[C.uid] !== uid) return r;
+    setSale(r, price); r[C.soldOn] = today(); return r;
+  }));
+  toast('Vente enregistrée ✓');
 });
 
 try { const cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cached) load(cached); } catch (e) {}
