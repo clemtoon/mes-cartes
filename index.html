@@ -126,7 +126,10 @@
   input[type=date].field { display: block; text-align: left; }
   input[type=date].field::-webkit-date-and-time-value { text-align: left; }
   .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+  .row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
+  .chk span { justify-content: center; }
+  .chk.b input:checked + span { background: linear-gradient(135deg, #f0b429, #c47f00); color: #1a1206; }
+  .tag.binder { background: rgba(240,180,41,.18); color: #f5c451; }
   .rowSeller { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
   select.field { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
                  background-position: calc(100% - 17px) 21px, calc(100% - 12px) 21px; background-size: 5px 5px; background-repeat: no-repeat; }
@@ -225,7 +228,7 @@
   <div class="seg" role="group" aria-label="Filtre">
     <button data-f="todo" class="on">À vendre</button>
     <button data-f="sold">Vendues</button>
-    <button data-f="all">Toutes</button>
+    <button data-f="binder">Binder</button>
     <button data-f="stats">Stats</button>
   </div>
 </div>
@@ -248,10 +251,11 @@
     </div>
     <input class="field" id="pq" type="search" placeholder="Changer l'image (ex. Leveinard)" aria-label="Chercher l'image de la carte" autocomplete="off">
     <div class="pres" id="pres"></div>
+    <input class="field" name="date" type="date" aria-label="Date d'achat">
     <div class="row2">
-      <input class="field" name="date" type="date" aria-label="Date d'achat">
       <label class="chk"><input type="checkbox" name="ed1"><span>ED1</span></label>
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
+      <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
     </div>
     <div class="row3">
       <input class="field" name="achat" inputmode="decimal" placeholder="Achat €" aria-label="Prix d'achat" required>
@@ -282,7 +286,7 @@ window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = 
 <script>
 (() => { // portée propre : évite les conflits avec les variables globales injectées par Apps Script
 // Colonnes du tableau, dans l'ordre de l'onglet
-const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17 };
+const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18 };
 let rows = [], filter = 'todo';
 
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
@@ -333,12 +337,13 @@ const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
 function load(values) {
-  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '' }))
+  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
     .slice(1).filter(x => x.key);
   const sellers = rows.map(x => (x.r[C.seller] || '').split(' · ').pop().trim()).filter(Boolean);
   $('sellers').innerHTML = [...new Set(sellers)].sort().map(n => `<option value="${esc(n)}">`).join('');
-  const todo = rows.filter(x => !x.sold), sold = rows.filter(x => x.sold);
-  $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues`;
+  // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
+  const todo = rows.filter(x => !x.sold && !x.binder), sold = rows.filter(x => x.sold), kept = rows.filter(x => !x.sold && x.binder);
+  $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues · ${kept.length} au binder`;
   $('sTodo').textContent = todo.length;
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
@@ -388,7 +393,8 @@ function reload() {
   return loading;
 }
 
-function card({ r, uid, sold }) {
+function card({ r, uid, sold, binder }) {
+  const keep = binder && !sold;
   const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
   return `<div class="card">
     <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
@@ -397,7 +403,7 @@ function card({ r, uid, sold }) {
         <span class="name">${esc(r[C.name])}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
-        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : ''}${r[C.ed1] ? '<span class="tag ed1">ED1</span>' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
+        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<span class="tag ed1">ED1</span>' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
         <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (daysBetween(r[C.date], r[C.soldOn]) != null ? ' (' + daysBetween(r[C.date], r[C.soldOn]) + ' j)' : '') : ''}</span>
       </span>
       <span class="edit" aria-hidden="true">✎</span>
@@ -407,14 +413,14 @@ function card({ r, uid, sold }) {
       <div><small class="l">Frais + FDP</small><b>${money(num(r[C.frais]) + num(r[C.fdp]))}</b></div>
       <div class="total"><small class="l">Coût total</small><b>${eur(r[C.total])}</b></div>
     </div>
-    <div class="targets">${sold ? `
+    ${keep ? '' : `<div class="targets">${sold ? `
       <div class="t sale"><small>Vendue (net)</small><b>${eur(r[C.vente])}</b></div>
       <div class="t" style="${ms}"><small>Marge</small><b>${eur(r[C.marge])}</b></div>
       <div class="t" style="${ms}"><small>Marge %</small><b>${esc(r[C.margePct] || '–')}</b></div>` : `
       <div class="t t1"><small>+15 %</small><b>${eur(r[C.p15])}</b></div>
       <div class="t t2"><small>+30 %</small><b>${eur(r[C.p30])}</b></div>
       <div class="t t3"><small>+50 %</small><b>${eur(r[C.p50])}</b></div>`}
-    </div>${sold ? '' : `
+    </div>`}${sold || keep ? '' : `
     <form class="sell" data-uid="${esc(uid)}">
       <input name="price" inputmode="decimal" placeholder="Vendue à (net) €" aria-label="Prix de vente net" required>
       <button class="btn">Vendue</button>
@@ -447,7 +453,7 @@ function stats() {
   const now = new Date(), thisMonth = byMonth.get(now.getFullYear() * 100 + now.getMonth());
   const delays = dated.map(x => daysBetween(x.r[C.date], x.r[C.soldOn])).filter(d => d != null);
   const avgDelay = delays.length ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : null;
-  const sleeping = rows.filter(x => !x.sold).map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
+  const sleeping = rows.filter(x => !x.sold && !x.binder).map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
     .filter(o => o.age != null && o.age > SLEEP_DAYS).sort((a, b) => b.age - a.age);
   const label = d => d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
   const undated = sold.length - dated.length;
@@ -485,7 +491,8 @@ function render() {
   }
   const q = norm($('q').value);
   const match = rows.filter(x => !q || x.key.includes(q));
-  const shown = match.filter(x => filter === 'all' || (filter === 'sold') === x.sold);
+  const inTab = x => filter === 'sold' ? x.sold : filter === 'binder' ? x.binder && !x.sold : !x.sold && !x.binder;
+  const shown = q ? match.slice() : match.filter(inTab); // une recherche trouve la carte où qu'elle soit
   // Tri par défaut : prix de vente décroissant pour les vendues, prix d'achat décroissant sinon.
   const sortCol = filter === 'sold' ? C.vente : C.achat;
   shown.sort((a, b) => num(b.r[sortCol]) - num(a.r[sortCol]));
@@ -496,7 +503,7 @@ function render() {
     ? names.slice(0, 12).map(n => `<button>${esc(n)}</button>`).join('') : '';
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
-  $('info').textContent = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
+  $('info').textContent = `${shown.length} carte${shown.length > 1 ? 's' : ''}${q ? ' (toutes catégories)' : ''} · coût total ${money(cost)}`;
   $('list').innerHTML = shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
 }
 
@@ -506,7 +513,7 @@ function toast(msg) {
 }
 const fail = err => toast(String(err && err.message || err));
 
-$('q').addEventListener('input', () => { if (filter === 'stats') document.querySelector('[data-f=all]').click(); else render(); });
+$('q').addEventListener('input', () => { if (filter === 'stats') document.querySelector('[data-f=todo]').click(); else render(); });
 $('sugg').addEventListener('click', e => {
   if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; render(); }
 });
@@ -598,7 +605,7 @@ function openSheet(open, x) {
   if (x) {
     const r = x.r;
     el.name.value = r[C.name].trim(); el.date.value = toInputDate(r[C.date]);
-    el.ed1.checked = !!r[C.ed1]; el.holo.checked = !!r[C.holo];
+    el.ed1.checked = !!r[C.ed1]; el.binder.checked = !!(r[C.binder] || '').trim(); el.holo.checked = !!r[C.holo];
     el.achat.value = toInputNum(r[C.achat]); el.frais.value = toInputNum(r[C.frais]);
     el.fdp.value = toInputNum(r[C.fdp]); el.vente.value = toInputNum(r[C.vente]); el.soldOn.value = toInputDate(r[C.soldOn]);
     const sm = /^(Vinted|Whatnot|eBay|Autre) · (.*)$/.exec((r[C.seller] || '').trim());
@@ -624,13 +631,13 @@ addForm.addEventListener('submit', e => {
   e.preventDefault();
   const btn = $('submitBtn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = '…';
-  const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, holo: el.holo.checked,
+  const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, binder: el.binder.checked, holo: el.holo.checked,
                  achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, soldOn: el.soldOn.value, id: picked,
                  seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · ') };
   const done = () => { btn.disabled = false; btn.textContent = label; };
   const was = editing;
   (was ? api('update', was.uid, card) : api('add', card))
-    .then(() => { openSheet(false); toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓'); if (!was) { $('q').value = card.name; document.querySelector('[data-f=todo]').click(); } })
+    .then(() => { openSheet(false); toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓'); if (!was) { $('q').value = card.name; document.querySelector(card.binder ? '[data-f=binder]' : '[data-f=todo]').click(); } })
     .catch(fail).finally(done);
 });
 
