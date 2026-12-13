@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-13-3"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-13-4"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -293,10 +293,11 @@ let rows = [], filter = 'todo';
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
 const TCG = 'https:\/\/api.tcgdex.net/v2/fr';
 // Jamais deux barres obliques dans le code hors commentaire (Apps Script croit à un commentaire) : on écrit https:\/\/.
-const imgUrl = (path, q = 'low') => 'https:\/\/assets.tcgdex.net/fr/' + path + '/' + q + '.webp';
+// Un chemin « en/... » désigne une image anglaise ; sinon c'est le français (anciens chemins sans préfixe).
+const imgUrl = (path, q = 'low') => 'https:\/\/assets.tcgdex.net/' + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
 let setNames = {};
 fetch(TCG + '/sets').then(r => r.json()).then(a => { setNames = Object.fromEntries(a.map(s => [s.id, s.name])); render(); }).catch(() => {});
-const setLabel = path => { const p = path.split('/'); return `${setNames[p[1]] || p[1]} · n°${p[2]}`; };
+const setLabel = path => { const p = path.split('/').slice(-2); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
 const thumb = (path, cls = 'thumb') => path
   ? `<img class="${cls}" src="${imgUrl(path)}" alt="" loading="lazy">`
   : `<span class="${cls} none">Choisir<br>l'image</span>`;
@@ -309,10 +310,18 @@ const HOLO_MAX = { base1: 16, base2: 16, base3: 15, base5: 17, neo1: 19, neo2: 1
 const key = s => [...norm(String(s).split('œ').join('oe').split('Œ').join('oe'))].filter(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')).join('');
 let wiz = null;
 function loadWiz() {
-  if (!wiz) wiz = Promise.all(WIZ.map(id => fetch(TCG + '/sets/' + id).then(r => r.json()).catch(() => null)))
-    .then(sets => sets.filter(Boolean).flatMap(st => (st.cards || []).filter(c => c.image).map(c => ({
-      name: c.name, key: key(c.name), set: st.id, n: +c.localId || 0, holo: (+c.localId || 0) <= HOLO_MAX[st.id],
-      path: c.image.split('/fr/')[1] }))))
+  const get = (lang, id) => fetch(TCG.replace('/fr', '/' + lang) + '/sets/' + id).then(r => r.json()).catch(() => null);
+  // Liste anglaise (complète, avec images) + noms et images français quand ils existent.
+  if (!wiz) wiz = Promise.all(WIZ.map(id => Promise.all([get('fr', id), get('en', id)]).then(([fr, en]) => {
+      const frById = Object.fromEntries(((fr && fr.cards) || []).map(c => [c.localId, c]));
+      const cards = (en && en.cards) || (fr && fr.cards) || [];
+      return cards.map(c => {
+        const f = frById[c.localId], img = f && f.image ? f.image.split('/fr/')[1] : c.image && c.image.split('.net/')[1];
+        const name = f ? f.name : c.name;
+        return img && { name, key: key(name), set: id, n: +c.localId || 0, holo: (+c.localId || 0) <= HOLO_MAX[id], path: img };
+      }).filter(Boolean);
+    })))
+    .then(sets => sets.flat())
     .then(list => { if (!list.length) wiz = null; return list; });
   return wiz;
 }
@@ -410,8 +419,8 @@ function card({ r, uid, sold, binder }) {
       <span class="edit" aria-hidden="true">✎</span>
     </button>
     <div class="costs">
-      <div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
-      <div><small class="l">Frais + FDP</small><b>${money(num(r[C.frais]) + num(r[C.fdp]))}</b></div>
+      ${sold || keep ? `<div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
+      <div><small class="l">Frais + FDP</small><b>${money(num(r[C.frais]) + num(r[C.fdp]))}</b></div>` : ''}
       <div class="total"><small class="l">Coût total</small><b>${eur(r[C.total])}</b></div>
     </div>
     ${keep ? '' : `<div class="targets">${sold ? `
