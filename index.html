@@ -64,7 +64,7 @@
   #sugg:empty { display: none; }
   #sugg button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
                  padding: 7px 13px; font-size: 14px; box-shadow: var(--shadow); }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(22,19,31,.85); backdrop-filter: blur(12px);
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(22,19,31,.85); backdrop-filter: blur(12px);
          border-radius: 14px; padding: 4px; margin-top: 10px; box-shadow: inset 0 0 0 1px var(--line); }
   .seg button { border: 0; background: none; padding: 9px 0; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--muted); transition: .2s; }
   .seg button.on { background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,.35); }
@@ -177,6 +177,29 @@
   .danger { border: 0; border-radius: 14px; padding: 13px; font-weight: 700; background: none; color: #ff7a7a; }
   .danger.sure { background: var(--red); color: #fff; }
   .sheet:not(.editing) .editOnly { display: none; }
+  .rowSale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+
+  /* Onglet Stats */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+  .kpi small { display: block; font-size: 11px; color: var(--muted); }
+  .kpi b { font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 12px; }
+  .panel h3 { margin: 0 0 2px; font-size: 16px; }
+  .panel > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+  .month { display: grid; grid-template-columns: 74px minmax(0, 1fr) 72px; gap: 10px; align-items: center; padding: 6px 0; }
+  .month span { font-size: 13px; }
+  .month span small { display: block; color: var(--muted); font-size: 11px; }
+  .month .track { height: 14px; position: relative; }
+  .month .bar { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 0 4px 4px 0; background: var(--accent); min-width: 2px; }
+  .month .bar.neg { background: #ff7a7a; }
+  .month b { text-align: right; font-size: 14px; white-space: nowrap; }
+  .sleep { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%;
+           border: 0; background: none; padding: 8px 0; text-align: left; border-top: 1px solid var(--line); }
+  .sleep img, .sleep .none { width: 40px; aspect-ratio: 63 / 88; border-radius: 4px; display: block; background: var(--surface-2); }
+  .sleep small { display: block; color: var(--muted); font-size: 12px; }
+  .sleep b { white-space: nowrap; font-size: 14px; }
+  .sleep em { display: block; font-style: normal; font-size: 12px; color: #ffb86b; text-align: right; }
 </style>
 </head>
 <body>
@@ -203,6 +226,7 @@
     <button data-f="todo" class="on">À vendre</button>
     <button data-f="sold">Vendues</button>
     <button data-f="all">Toutes</button>
+    <button data-f="stats">Stats</button>
   </div>
 </div>
 <div id="info"></div>
@@ -241,8 +265,11 @@
       <input class="field" name="seller" list="sellers" placeholder="Compte du vendeur" aria-label="Compte du vendeur" autocomplete="off">
       <datalist id="sellers"></datalist>
     </div>
-    <div class="lbl editOnly">Vendue à (net) — laisser vide si pas encore vendue</div>
-    <input class="field editOnly" name="vente" inputmode="decimal" placeholder="Prix de vente net €" aria-label="Prix de vente net">
+    <div class="lbl editOnly">Vente (net) et date — laisser vide si pas encore vendue</div>
+    <div class="rowSale editOnly">
+      <input class="field" name="vente" inputmode="decimal" placeholder="Prix de vente net €" aria-label="Prix de vente net">
+      <input class="field" name="soldOn" type="date" aria-label="Date de vente">
+    </div>
     <button class="btn" type="submit" id="submitBtn">Ajouter au fichier</button>
     <button class="danger editOnly" type="button" id="delBtn">Supprimer la carte</button>
   </form>
@@ -255,7 +282,7 @@ window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = 
 <script>
 (() => { // portée propre : évite les conflits avec les variables globales injectées par Apps Script
 // Colonnes du tableau, dans l'ordre de l'onglet
-const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15 };
+const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17 };
 let rows = [], filter = 'todo';
 
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
@@ -306,7 +333,7 @@ const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
 function load(values) {
-  rows = values.map((r, i) => ({ r, row: i + 1, key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '' }))
+  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '' }))
     .slice(1).filter(x => x.key);
   const sellers = rows.map(x => (x.r[C.seller] || '').split(' · ').pop().trim()).filter(Boolean);
   $('sellers').innerHTML = [...new Set(sellers)].sort().map(n => `<option value="${esc(n)}">`).join('');
@@ -361,17 +388,17 @@ function reload() {
   return loading;
 }
 
-function card({ r, row, sold }) {
+function card({ r, uid, sold }) {
   const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
   return `<div class="card">
-    <button class="head" data-edit="${row}" aria-label="Modifier ${esc(r[C.name])}">
+    <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
       ${thumb(img)}
       <span>
         <span class="name">${esc(r[C.name])}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
         <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : ''}${r[C.ed1] ? '<span class="tag ed1">ED1</span>' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
-        <span class="date">${esc(r[C.date])}</span>
+        <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (daysBetween(r[C.date], r[C.soldOn]) != null ? ' (' + daysBetween(r[C.date], r[C.soldOn]) + ' j)' : '') : ''}</span>
       </span>
       <span class="edit" aria-hidden="true">✎</span>
     </button>
@@ -388,14 +415,74 @@ function card({ r, row, sold }) {
       <div class="t t2"><small>+30 %</small><b>${eur(r[C.p30])}</b></div>
       <div class="t t3"><small>+50 %</small><b>${eur(r[C.p50])}</b></div>`}
     </div>${sold ? '' : `
-    <form class="sell" data-row="${row}" data-name="${esc(r[C.name])}">
+    <form class="sell" data-uid="${esc(uid)}">
       <input name="price" inputmode="decimal" placeholder="Vendue à (net) €" aria-label="Prix de vente net" required>
       <button class="btn">Vendue</button>
     </form>`}
   </div>`;
 }
 
+// Dates du Sheet « jj/mm/aaaa » → Date (null si vide ou illisible).
+function parseDay(s) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim());
+  return m ? new Date(+m[3], m[2] - 1, +m[1]) : null;
+}
+function daysBetween(a, b) {
+  const x = parseDay(a), y = b instanceof Date ? b : parseDay(b);
+  return x && y ? Math.max(0, Math.round((y - x) / 864e5)) : null;
+}
+const SLEEP_DAYS = 60; // une carte invendue depuis plus longtemps « dort »
+
+function stats() {
+  const sold = rows.filter(x => x.sold), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
+  // Marge par mois de vente, 12 derniers mois avec au moins une vente.
+  const byMonth = new Map();
+  dated.forEach(x => {
+    const d = parseDay(x.r[C.soldOn]), k = d.getFullYear() * 100 + d.getMonth();
+    const m = byMonth.get(k) || { d, n: 0, marge: 0 };
+    m.n++; m.marge += num(x.r[C.marge]); byMonth.set(k, m);
+  });
+  const months = [...byMonth.entries()].sort((a, b) => b[0] - a[0]).slice(0, 12).map(e => e[1]);
+  const max = Math.max(1, ...months.map(m => Math.abs(m.marge)));
+  const now = new Date(), thisMonth = byMonth.get(now.getFullYear() * 100 + now.getMonth());
+  const delays = dated.map(x => daysBetween(x.r[C.date], x.r[C.soldOn])).filter(d => d != null);
+  const avgDelay = delays.length ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : null;
+  const sleeping = rows.filter(x => !x.sold).map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
+    .filter(o => o.age != null && o.age > SLEEP_DAYS).sort((a, b) => b.age - a.age);
+  const label = d => d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+  const undated = sold.length - dated.length;
+
+  return `<div class="kpis">
+      <div class="kpi"><small>Marge ce mois</small><b>${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
+      <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
+      <div class="kpi"><small>Cartes qui dorment</small><b>${sleeping.length}</b></div>
+    </div>
+    <div class="panel">
+      <h3>Marge réalisée par mois</h3>
+      <p>Mois de vente${undated ? ' · ' + undated + ' vente' + (undated > 1 ? 's' : '') + ' plus ancienne' + (undated > 1 ? 's' : '') + ' sans date, non comptée' + (undated > 1 ? 's' : '') : ''}</p>
+      ${months.length ? months.map(m => `<div class="month">
+        <span>${esc(label(m.d))}<small>${m.n} vente${m.n > 1 ? 's' : ''}</small></span>
+        <div class="track"><div class="bar${m.marge < 0 ? ' neg' : ''}" style="width:${(Math.abs(m.marge) / max * 100).toFixed(1)}%"></div></div>
+        <b>${money(m.marge, 0)}</b>
+      </div>`).join('') : '<p class="empty">Les prochaines ventes apparaîtront ici avec leur date.</p>'}
+    </div>
+    <div class="panel">
+      <h3>Cartes qui dorment</h3>
+      <p>Invendues depuis plus de ${SLEEP_DAYS} jours, les plus anciennes en premier</p>
+      ${sleeping.length ? sleeping.map(({ x, age }) => `<button class="sleep" data-edit="${esc(x.uid)}">
+        ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
+        <span><b>${esc(x.r[C.name])}</b><small>Achetée le ${esc(x.r[C.date])} · coût ${eur(x.r[C.total])}</small></span>
+        <span><b>${age} j</b><em>+15 % : ${eur(x.r[C.p15])}</em></span>
+      </button>`).join('') : '<p class="empty">Aucune, bravo.</p>'}
+    </div>`;
+}
+
 function render() {
+  if (filter === 'stats') {
+    $('sugg').innerHTML = ''; $('info').textContent = '';
+    $('list').innerHTML = stats();
+    return;
+  }
   const q = norm($('q').value);
   const match = rows.filter(x => !q || x.key.includes(q));
   const shown = match.filter(x => filter === 'all' || (filter === 'sold') === x.sold);
@@ -419,7 +506,7 @@ function toast(msg) {
 }
 const fail = err => toast(String(err && err.message || err));
 
-$('q').addEventListener('input', render);
+$('q').addEventListener('input', () => { if (filter === 'stats') document.querySelector('[data-f=all]').click(); else render(); });
 $('sugg').addEventListener('click', e => {
   if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; render(); }
 });
@@ -432,7 +519,7 @@ document.querySelector('.seg').addEventListener('click', e => {
 
 // Feuille d'ajout / de modification
 const addForm = $('add'), el = addForm.elements;
-let editing = null, picked = '';   // editing = { row, name } en modification, null en ajout
+let editing = null, picked = '';   // editing = { uid } en modification, null en ajout
 
 const toInputDate = d => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
 const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.', ',');
@@ -502,7 +589,7 @@ $('pres').addEventListener('click', e => {
 function openSheet(open, x) {
   $('sheetWrap').classList.toggle('open', open);
   if (!open) return;
-  editing = x ? { row: x.row, name: x.r[C.name] } : null;
+  editing = x ? { uid: x.uid } : null;
   addForm.reset();
   addForm.classList.toggle('editing', !!x);
   $('formTitle').textContent = x ? 'Modifier la carte' : 'Nouvelle carte';
@@ -513,7 +600,7 @@ function openSheet(open, x) {
     el.name.value = r[C.name].trim(); el.date.value = toInputDate(r[C.date]);
     el.ed1.checked = !!r[C.ed1]; el.holo.checked = !!r[C.holo];
     el.achat.value = toInputNum(r[C.achat]); el.frais.value = toInputNum(r[C.frais]);
-    el.fdp.value = toInputNum(r[C.fdp]); el.vente.value = toInputNum(r[C.vente]);
+    el.fdp.value = toInputNum(r[C.fdp]); el.vente.value = toInputNum(r[C.vente]); el.soldOn.value = toInputDate(r[C.soldOn]);
     const sm = /^(Vinted|Whatnot|eBay|Autre) · (.*)$/.exec((r[C.seller] || '').trim());
     el.platform.value = sm ? sm[1] : ''; el.seller.value = sm ? sm[2] : (r[C.seller] || '').trim();
   } else {
@@ -530,7 +617,7 @@ $('toggleAdd').addEventListener('click', () => openSheet(true));
 $('backdrop').addEventListener('click', () => openSheet(false));
 $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]');
-  if (b) openSheet(true, rows.find(x => x.row === Number(b.dataset.edit)));
+  if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x) openSheet(true, x); else reload(); }
 });
 
 addForm.addEventListener('submit', e => {
@@ -538,11 +625,11 @@ addForm.addEventListener('submit', e => {
   const btn = $('submitBtn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = '…';
   const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, holo: el.holo.checked,
-                 achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, id: picked,
+                 achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, soldOn: el.soldOn.value, id: picked,
                  seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · ') };
   const done = () => { btn.disabled = false; btn.textContent = label; };
   const was = editing;
-  (was ? api('update', was.row, was.name, card) : api('add', card))
+  (was ? api('update', was.uid, card) : api('add', card))
     .then(() => { openSheet(false); toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓'); if (!was) { $('q').value = card.name; document.querySelector('[data-f=todo]').click(); } })
     .catch(fail).finally(done);
 });
@@ -552,7 +639,7 @@ $('delBtn').addEventListener('click', () => {
   const b = $('delBtn');
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; return; }
   b.disabled = true; b.textContent = '…';
-  api('delete', editing.row, editing.name)
+  api('delete', editing.uid)
     .then(() => { openSheet(false); toast('Carte supprimée'); })
     .catch(err => { fail(err); b.textContent = 'Supprimer la carte'; b.classList.remove('sure'); })
     .finally(() => { b.disabled = false; });
@@ -563,7 +650,7 @@ $('list').addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
   btn.disabled = true; btn.textContent = '…';
-  api('sold', Number(f.dataset.row), f.dataset.name, f.price.value)
+  api('sold', f.dataset.uid, f.price.value)
     .then(() => toast('Vente enregistrée ✓'))
     .catch(err => { fail(err); btn.disabled = false; btn.textContent = 'Vendue'; });
 });
