@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-13-5"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-13-6"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -115,7 +115,10 @@
   .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: .25s; z-index: 20; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 26px 26px 0 0; z-index: 21;
            padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.9,.3,1);
-           display: grid; gap: 10px; max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--line); }
+           display: grid; gap: 10px; max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--line);
+           overscroll-behavior: contain; } /* le défilement de la fiche ne passe pas à la page derrière */
+  .backdrop { touch-action: none; }
+  body.locked { overflow: hidden; }
   .open .backdrop { opacity: 1; pointer-events: auto; }
   .open .sheet { transform: none; box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
   .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 4px; }
@@ -596,6 +599,8 @@ $('pres').addEventListener('click', e => {
 
 function openSheet(open, x) {
   $('sheetWrap').classList.toggle('open', open);
+  document.body.classList.toggle('locked', open);
+  addForm.style.transform = '';
   if (!open) return;
   editing = x ? { uid: x.uid } : null;
   addForm.reset();
@@ -623,6 +628,29 @@ function openSheet(open, x) {
 }
 $('toggleAdd').addEventListener('click', () => openSheet(true));
 $('backdrop').addEventListener('click', () => openSheet(false));
+// Glisser la fiche vers le bas (quand elle est tout en haut) la ferme, au lieu de faire défiler la page derrière.
+$('backdrop').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+let dragY = null, dragX = 0, dragDy = 0;
+addForm.addEventListener('touchstart', e => {
+  // Pas depuis les listes qui défilent elles-mêmes (suggestions de nom, images).
+  const inList = e.target.closest('#ac, #pres');
+  dragY = addForm.scrollTop <= 0 && !inList ? e.touches[0].clientY : null;
+  dragX = e.touches[0].clientX; dragDy = 0;
+}, { passive: true });
+addForm.addEventListener('touchmove', e => {
+  if (dragY == null) return;
+  dragDy = e.touches[0].clientY - dragY;
+  if (dragDy <= 0 || Math.abs(e.touches[0].clientX - dragX) > dragDy) { dragY = null; addForm.style.transform = ''; return; } // vers le haut : défilement normal de la fiche
+  e.preventDefault();
+  addForm.style.transition = 'none';
+  addForm.style.transform = 'translateY(' + dragDy + 'px)';
+}, { passive: false });
+addForm.addEventListener('touchend', () => {
+  if (dragY == null) return;
+  addForm.style.transition = '';
+  if (dragDy > 90) openSheet(false); else addForm.style.transform = '';
+  dragY = null;
+});
 $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]');
   if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x) openSheet(true, x); else reload(); }
