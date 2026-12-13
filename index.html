@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-13-4"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-13-5"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -549,16 +549,6 @@ function setPicked(path) {
   document.querySelectorAll('#pres button').forEach(b => b.classList.toggle('on', b.dataset.p === picked));
 }
 
-// Recherche d'images sur TCGdex (sans les cartes TCG Pocket, qui ne sont pas des cartes physiques)
-const cache = new Map();
-async function searchCards(q) {
-  if (!cache.has(q)) {
-    cache.set(q, fetch(`${TCG}/cards?name=${encodeURIComponent(q)}`).then(r => r.json())
-      .then(a => a.filter(c => c.image && !c.image.includes('/tcgp/'))
-        .map(c => c.image.split('/fr/')[1])));
-  }
-  return cache.get(q);
-}
 let searchTimer;
 function runPicker() {
   clearTimeout(searchTimer);
@@ -567,9 +557,10 @@ function runPicker() {
     if (q.length < 2) { $('pres').innerHTML = ''; return; }
     $('pres').innerHTML = '<p>Recherche…</p>';
     try {
-      let res = matchWiz(await loadWiz(), q).map(c => c.path);
-      if (!res.length) res = await searchCards(q);
-      if (!res.length && q.includes(' ')) res = await searchCards(q.split(' ')[0]);
+      // Uniquement les blocs Wizards : si le nom complet ne donne rien (« Pikachu joues rouges »), on retire des mots à la fin.
+      const list = await loadWiz(), words = q.split(' ');
+      let res = [];
+      while (words.length && !res.length) { res = matchWiz(list, words.join(' ')).map(c => c.path); words.pop(); }
       if ($('pq').value.trim() !== q) return; // une recherche plus récente a été lancée
       $('pres').innerHTML = res.length ? res.slice(0, 40).map(p =>
         `<button type="button" data-p="${esc(p)}" class="${p === picked ? 'on' : ''}"><img src="${imgUrl(p)}" alt="" loading="lazy"><span>${esc(setLabel(p))}</span></button>`).join('')
