@@ -1,14 +1,16 @@
 // Service worker : l'app s'ouvre tout de suite depuis le téléphone, même sans réseau, puis se met à jour en fond.
-// - La page, les icônes et les polices : servies depuis le cache, rafraîchies en arrière-plan.
+// - La page : toujours prise en ligne d'abord (une version cassée gardée en cache bloquait l'app), le cache seulement
+//   sans réseau ou si le réseau traîne plus de 3 s.
+// - Les icônes et les polices : servies depuis le cache, rafraîchies en arrière-plan.
 // - Les listes TCGdex (extensions, cartes Wizards) : idem, elles changent rarement et l'API ne les met jamais en cache.
 // - Le serveur des cartes (Supabase) : jamais mis en cache, l'app garde déjà la dernière liste de son côté.
 // - Les images de cartes : gardées ici pour toujours (elles ne changent jamais). Le cache du navigateur ne suffit pas :
 //   sur iPhone, l'app d'écran d'accueil a le sien, petit et souvent vidé, d'où des photos retéléchargées à chaque ouverture.
-const CACHE = 'whatstock-v2', IMG = 'whatstock-img';
+const CACHE = 'whatstock-v3', IMG = 'whatstock-img';
 const SHELL = ['./', 'index.html', 'icon-180.png', 'icon-96.png', 'ed1.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k))))
@@ -23,11 +25,18 @@ async function staleWhileRevalidate(e, key) {
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
   return net;
 }
-// Réseau d'abord (vérification de mise à jour de l'app) ; le cache seulement si le réseau ne répond pas.
+// Réseau d'abord, en contournant le cache HTTP (GitHub le garde 10 min) ; le cache seulement si le réseau échoue ou traîne.
 async function networkFirst(e, key) {
   const cache = await caches.open(CACHE);
-  try { const r = await fetch(e.request); if (r.ok) cache.put(key, r.clone()); return r; }
-  catch (err) { const hit = await cache.match(key, { ignoreSearch: true }); if (hit) return hit; throw err; }
+  const net = fetch(e.request.url, { cache: 'no-cache' }).then(r => { if (r.ok) cache.put(key, r.clone()); return r; });
+  const slow = new Promise(res => setTimeout(res, 3000));
+  try {
+    const r = await Promise.race([net, slow]);
+    if (r) return r;
+  } catch (err) {}
+  const hit = await cache.match(key, { ignoreSearch: true });
+  if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+  return net;
 }
 
 // shortcut: aucune limite de taille (≈ 20 Ko par carte, quelques Mo au total), à purger si le cache grossit trop.
@@ -49,8 +58,7 @@ self.addEventListener('fetch', e => {
     // Toutes les adresses de la page (avec #k=…, ?r=…) partagent la même entrée.
     const isPage = req.mode === 'navigate' || url.pathname === scope.pathname || url.pathname.endsWith('/index.html');
     const key = isPage ? scope.pathname : url.pathname;
-    // checkUpdate() demande la page avec cache « no-cache » : il veut la version du serveur.
-    return e.respondWith(isPage && (req.cache === 'no-cache' || req.cache === 'reload') ? networkFirst(e, key) : staleWhileRevalidate(e, key));
+    return e.respondWith(isPage ? networkFirst(e, key) : staleWhileRevalidate(e, key));
   }
   if (url.hostname === 'assets.tcgdex.net') return e.respondWith(cacheFirst(req).catch(() => fetch(req)));
   if (url.hostname === 'api.tcgdex.net' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
