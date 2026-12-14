@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-14-3"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-14-4"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -432,18 +432,29 @@ if (hashKey) localStorage.setItem('key', hashKey);
 else if (localStorage.getItem('key')) history.replaceState(null, '', location.pathname + '#k=' + localStorage.getItem('key'));
 window.addEventListener('hashchange', () => location.reload()); // lien d'installation ouvert alors que l'app est déjà ouverte
 
-async function api(action, ...args) {
-  const key = localStorage.getItem('key');
-  if (!key) { gate(); throw new Error('Clé manquante'); }
+// Un essai : renvoie la réponse, ou lève une erreur « passagère » (marquée retry) qu'on peut retenter sans risque,
+// car le serveur ignore un ajout ou une suppression déjà faits.
+async function call(key, action, args) {
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
-  let res;
   try {
     // Corps en texte brut : pas de requête préalable CORS, qu'Apps Script ne gère pas.
     const r = await fetch(API, { method: 'POST', body: JSON.stringify({ key, action, args }), signal: ctrl.signal });
-    res = await r.json();
+    const text = await r.text();
+    try { return JSON.parse(text); } catch (e) { throw Object.assign(new Error('Google a mal répondu, réessaie'), { retry: true }); }
   } catch (e) {
-    throw new Error(e.name === 'AbortError' ? 'Le serveur ne répond pas, réessaie' : navigator.onLine ? 'Serveur injoignable, réessaie' : 'Pas de connexion internet');
+    if (e.retry) throw e;
+    throw Object.assign(new Error(e.name === 'AbortError' ? 'Le serveur ne répond pas, réessaie' : navigator.onLine ? 'Serveur injoignable, réessaie' : 'Pas de connexion internet'), { retry: true });
   } finally { clearTimeout(timer); }
+}
+async function api(action, ...args) {
+  const key = localStorage.getItem('key');
+  if (!key) { gate(); throw new Error('Clé manquante'); }
+  let res;
+  // Sur iPhone, une requête peut être coupée (retour sur l'app, réseau qui se réveille) : on retente 2 fois.
+  for (const wait of [0, 1500, 4000]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    try { res = await call(key, action, args); break; } catch (e) { if (!e.retry || wait === 4000) throw e; }
+  }
   if (res.auth) { localStorage.removeItem('key'); gate(); }
   if (res.error) throw new Error(res.error);
   return res.data;
@@ -461,18 +472,19 @@ function gate() {
 // Enregistrement sans attente : l'écran change tout de suite, le Sheet suit en arrière-plan.
 // pending = enregistrements en cours ; gen change à chaque enregistrement, pour ignorer une lecture partie avant.
 let loading = null, pending = 0, gen = 0;
-function reload() {
+function reload(manual) {
   if (loading) return loading;
   $('refresh').classList.add('spin');
   const g = gen;
-  loading = api('rows').then(d => { if (!pending && g === gen) show(d); }).catch(fail)
+  loading = api('rows').then(d => { if (!pending && g === gen) show(d); })
+    .catch(err => { if (manual || !rows.length) fail(err); }) // en fond, la liste gardée reste affichée sans message
     .finally(() => { loading = null; $('refresh').classList.remove('spin'); });
   return loading;
 }
 function save(action, args, change, onFail) {
   load(change(data.map(r => r.slice())));
   pending++; gen++;
-  api(action, ...args).then(d => { if (--pending === 0) show(d); })
+  return api(action, ...args).then(d => { if (--pending === 0) show(d); })
     .catch(err => {
       pending--;
       // Retour au dernier état confirmé par le Sheet (gardé sur le téléphone par show).
@@ -507,7 +519,9 @@ function rowFromCard(c, old) {
   r[C.soldOn] = !vente ? '' : c.soldOn ? frDate(c.soldOn) : r[C.soldOn] || today();
   return r;
 }
-const saving = uid => uid.startsWith('tmp') && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
+const adding = new Set();
+const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('');
+const saving = uid => adding.has(uid) && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
 
 function card({ r, uid, sold, binder }) {
   const keep = binder && !sold;
@@ -813,12 +827,13 @@ addForm.addEventListener('submit', e => {
                  seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · ') };
   const was = editing, old = was && data.find(r => r[C.uid] === was.uid);
   const r = rowFromCard(card, old);
-  if (!was) r[C.uid] = 'tmp' + Date.now();
+  if (!was) { card.uid = r[C.uid] = newUid(); adding.add(card.uid); }
   openSheet(false);
   // En cas d'échec, la fiche se rouvre avec ce qui avait été saisi : rien n'est perdu.
   save(was ? 'update' : 'add', was ? [was.uid, card] : [card],
     d => was ? d.map(x => x[C.uid] === was.uid ? r : x) : d.concat([r]),
-    () => openSheet(true, { uid: was ? was.uid : '', r }, !was));
+    () => openSheet(true, { uid: was ? was.uid : '', r }, !was))
+    .finally(() => adding.delete(card.uid));
   toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
   if (!was) { $('q').value = card.name; const f = card.binder ? 'binder' : 'todo'; if (filter !== f) document.querySelector('[data-f=' + f + ']').click(); else render(); }
 });
@@ -854,11 +869,12 @@ function checkUpdate() {
     if (m && m[1] !== mine) location.reload();
   }).catch(() => {});
 }
-$('refresh').addEventListener('click', () => { checkUpdate(); reload(); });
+$('refresh').addEventListener('click', () => { checkUpdate(); reload(true); });
 const bar = document.querySelector('.sticky');
 const onScroll = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0 && window.scrollY > 0);
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); reload(); } });
+// Retour sur l'app : on laisse une seconde au réseau du téléphone pour se réveiller.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) setTimeout(() => { checkUpdate(); reload(); }, 1000); });
 reload();
 })();
 </script>
