@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a2380">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
+<meta name="build" content="beta-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<title>Whatstock β</title>
+<link rel="icon" href="icon-96.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Whatstock β">
+<style>
+  /* Style Game Boy Color, comme Whatupload et WizardPrices : coque violette, encadrés crème à bord noir,
+     police pixel, ombres en escalier, lignes d'écran. Les objectifs de prix restent en dégradés de vert. */
+  :root {
+    color-scheme: light;
+    --ink: #1b1430; --creme: #f6f1da; --coque: #4a2380; --coque2: #2e1457; --bezel: #2b2b40;
+    --a: #e0245e; --jaune: #ffd23f; --turq: #2ec4b6; --vert: #5fd068; --bleu: #3a86ff; --mauve: #6b6380;
+    --pixel: 'Press Start 2P', monospace;
+    /* noms gardés pour le code existant */
+    --bg: var(--coque2); --surface: var(--creme); --surface-2: #e9e1c2; --text: var(--ink); --muted: var(--mauve);
+    --line: var(--ink); --accent: var(--a);
+    --g1: #c9f2cf; --g2: #5fd068; --g3: #1f8a4f;
+    --red: #e8572c;
+    --holo: linear-gradient(120deg, #ffd1f0, #c9d8ff, #c8ffe9, #fff3b8);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 22px/1.05 'VT323', monospace; color: var(--ink); padding-bottom: 110px;
+         background: radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0/6px 6px, var(--coque); background-attachment: fixed; }
+  /* lignes d'écran par-dessus tout */
+  body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #0000000f 2px 3px); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border-radius: 0; touch-action: manipulation; }
+  :focus-visible { outline: 3px dashed var(--jaune); outline-offset: 3px; }
+  /* encadré type menu de jeu GBC */
+  .box { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .press:active, .btn:active, .fab:active, .refresh:active, .binderBtn:active, .seg button:active, #sugg button:active, .chk span:active { transform: translate(3px, 3px); box-shadow: none; }
+
+  /* En-tête */
+  .hero { color: var(--creme); padding: calc(16px + env(safe-area-inset-top)) 14px 52px; }
+  .hero h1 { margin: 0; font: 17px/1.2 var(--pixel); text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
+  .multi span:nth-child(5n+1) { color: #ff3b4e; } .multi span:nth-child(5n+2) { color: #b07cff; } .multi span:nth-child(5n+3) { color: #4fdc6a; }
+  .multi span:nth-child(5n+4) { color: var(--jaune); } .multi span:nth-child(5n) { color: #45b4ff; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 48px; height: 48px; flex: none; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); image-rendering: pixelated; background: var(--creme); }
+  .brand > div { flex: 1; min-width: 0; }
+  .refresh, .binderBtn { flex: none; width: 42px; height: 42px; border: 3px solid var(--ink); background: var(--creme); color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink); font-size: 22px; padding: 0; }
+  .binderBtn { font-size: 19px; margin-right: 6px; }
+  .binderBtn.on { background: var(--jaune); }
+  .refresh.spin { animation: spin 1s steps(8) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gate { padding: 40px 24px; text-align: center; color: var(--creme); text-shadow: 2px 2px 0 var(--ink); }
+  .gate b { display: block; font: 12px/1.6 var(--pixel); margin-bottom: 8px; }
+  .hero p { margin: 6px 0 0; font-size: 18px; color: var(--creme); opacity: .9; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .stat { background: var(--creme); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 9px; }
+  button.stat { text-align: left; font: inherit; }
+  button.stat:active { transform: translate(3px, 3px); box-shadow: none; }
+  .stat.on { background: var(--jaune); }
+  .stat small { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
+  .stat b { font-size: 26px; font-weight: 400; white-space: nowrap; }
+
+  /* Barre collante : recherche + filtres */
+  /* La barre reste en haut ; une fois collée, fond opaque. L'encart du haut laisse la place à la barre d'état de l'iPhone. */
+  .sticky { position: sticky; top: 0; z-index: 5; padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+            margin-top: calc(-48px - env(safe-area-inset-top)); }
+  .sticky.stuck { background: var(--coque2); border-bottom: 4px solid var(--ink); }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0 12px; }
+  .search svg { flex: none; color: var(--ink); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 9px 0; font-size: 24px; -webkit-appearance: none; }
+  .search input::placeholder, .field::placeholder { color: #7d7591; }
+  #sugg { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding: 0 4px 4px 0; scrollbar-width: none; }
+  #sugg:empty { display: none; }
+  #sugg button { flex: none; border: 3px solid var(--ink); background: var(--creme); padding: 4px 10px; font-size: 20px; box-shadow: 3px 3px 0 var(--ink); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .seg button { border: 3px solid var(--ink); background: var(--creme); padding: 10px 0; font: 9px/1 var(--pixel); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .seg button.on { background: var(--a); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); }
+  #info { padding: 2px 16px 8px; color: var(--creme); font-size: 20px; text-shadow: 2px 2px 0 var(--ink); }
+
+  /* Cartes */
+  main { padding: 0 14px; }
+  .card { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 10px; margin-bottom: 14px;
+          animation: in .2s steps(3) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+  .name { font-size: 24px; line-height: 1; }
+  .date { color: var(--mauve); font-size: 18px; white-space: nowrap; padding-top: 3px; }
+  .tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .tag { font: 7px/1 var(--pixel); padding: 5px 6px; border: 2px solid var(--ink); background: var(--surface-2); color: var(--ink); }
+  .tag.holo { background: var(--holo); }
+  .ed1logo { height: 24px; width: auto; display: block; filter: invert(1); }
+  .tag.sold { background: var(--turq); }
+
+  .costs { display: flex; justify-content: space-between; margin-top: 12px; padding: 8px; border: 2px solid var(--ink); background: var(--surface-2); }
+  .costs div { text-align: center; flex: 1; }
+  .costs div + div { border-left: 2px dotted var(--ink); }
+  small.l { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
+  .costs b { font-size: 22px; font-weight: 400; }
+
+  .targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .t { border: 2px solid var(--ink); padding: 6px 7px; }
+  .t small { display: block; font: 7px/1.4 var(--pixel); opacity: .85; }
+  .t b { font-size: 24px; font-weight: 400; }
+  .t1 { background: var(--g1); color: var(--ink); }
+  .t2 { background: var(--g2); color: var(--ink); }
+  .t3 { background: var(--g3); color: var(--creme); }
+  .t.sale, .t.cost { background: var(--surface-2); color: var(--ink); }
+  /* À vendre : coût total + 3 objectifs sur une seule ligne */
+  .targets.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .targets.four .t { padding: 6px 5px; }
+  .targets.four b { font-size: 21px; white-space: nowrap; }
+
+  .sell { display: flex; gap: 8px; margin-top: 10px; }
+  .sell input { flex: 1; min-width: 0; border: 3px solid var(--ink); background: #fff; padding: 8px 10px; font-size: 22px; outline: 0; border-radius: 0; }
+  /* bouton principal = bouton A de la console */
+  .btn { border: 3px solid var(--ink); padding: 10px 14px; font: 10px/1.4 var(--pixel); color: var(--creme); background: var(--a);
+         box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
+  .btn:disabled { opacity: .6; }
+  .empty { text-align: center; color: var(--creme); padding: 40px 0; font: 10px/1.6 var(--pixel); text-shadow: 2px 2px 0 var(--ink); }
+
+  /* Bouton flottant (A rond) + feuille d'ajout */
+  .fab { position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border: 4px solid var(--ink);
+         border-radius: 50%; background: var(--a); color: var(--creme); font: 22px/1 var(--pixel); z-index: 10; padding: 0;
+         box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
+  .backdrop { position: fixed; inset: 0; background: rgba(27,20,48,.6); opacity: 0; pointer-events: none; transition: .2s; z-index: 20; touch-action: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--creme); z-index: 21; border-top: 4px solid var(--ink);
+           padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.9,.3,1);
+           display: grid; gap: 10px; max-height: 92vh; overflow-y: auto;
+           box-shadow: inset 0 0 0 3px var(--creme), inset 0 0 0 5px var(--coque);
+           overscroll-behavior: contain; } /* le défilement de la fiche ne passe pas à la page derrière */
+  body.locked { overflow: hidden; }
+  .open .backdrop { opacity: 1; pointer-events: auto; }
+  .open .sheet { transform: none; }
+  .grab { width: 44px; height: 6px; background: var(--ink); margin: 2px auto 4px; }
+  .sheet h2 { margin: 4px 0 2px; font: 13px/1.4 var(--pixel); color: var(--coque); text-shadow: 2px 2px 0 #c9b8ef; }
+  .field { width: 100%; min-width: 0; height: 46px; border: 3px solid var(--ink); background: #fff; border-radius: 0;
+           padding: 0 10px; font-size: 22px; outline: 0; -webkit-appearance: none; appearance: none; color: var(--ink); }
+  .field:focus { border-color: var(--a); }
+  /* iOS : le champ date a une largeur minimale propre, on la neutralise pour qu'il tienne dans la grille. */
+  input[type=date].field { display: block; text-align: left; }
+  input[type=date].field::-webkit-date-and-time-value { text-align: left; }
+  .row3, .row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row2 { align-items: center; }
+  .chk.b input:checked + span { background: var(--jaune); color: var(--ink); }
+  .tag.binder { background: var(--jaune); }
+  .rowSeller { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
+  select.field { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+                 background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
+  .chk input { display: none; }
+  .chk span { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 8px; background: var(--surface-2);
+              font: 9px/1 var(--pixel); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); opacity: .7; }
+  .chk input:checked + span { background: var(--a); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); opacity: 1; }
+  .chk.h input:checked + span { background: var(--holo); color: var(--ink); text-shadow: none; }
+  .sheet .btn { padding: 15px; font-size: 12px; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
+           background: var(--ink); color: var(--creme); border: 3px solid var(--a); padding: 10px 14px; font-size: 20px; transition: .2s; z-index: 30;
+           width: max-content; max-width: 88vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Images de cartes */
+  /* Même hauteur pour toutes les cartes, quels que soient les détails : chaque ligne tient sur une ligne, coupée par « … » */
+  .head { display: grid; grid-template-columns: 98px minmax(0, 1fr) auto; gap: 12px; align-items: start; width: 100%; height: 137px; overflow: hidden;
+          border: 0; background: none; padding: 0; text-align: left; }
+  .head > span { min-width: 0; }
+  .head .name, .head .set, .head .date, .head .note { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head .tags { flex-wrap: nowrap; overflow: hidden; margin-top: 4px; }
+  .head .date { padding-top: 3px; }
+  .head .note { margin-top: 1px; }
+  .note { display: block; margin-top: 4px; font-size: 18px; color: var(--mauve); }
+  .thumb { width: 64px; aspect-ratio: 63 / 88; object-fit: cover; display: block; background: var(--bezel); border: 2px solid var(--ink); }
+  .thumb.none { display: grid; place-items: center; border: 2px dashed var(--ink); background: var(--surface-2); color: var(--mauve);
+                font: 6px/1.5 var(--pixel); text-align: center; }
+  .head .thumb { width: 98px; }
+  .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
+  .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
+  .pick { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
+  .pick b { font-weight: 400; font-size: 22px; }
+  .pick .thumb { width: 56px; }
+  .pick small { display: block; color: var(--mauve); font-size: 18px; }
+  .pres { display: flex; gap: 10px; overflow-x: auto; padding: 2px 4px 6px 2px; scrollbar-width: none; }
+  .pres:empty { display: none; }
+  .pres button { flex: none; width: 92px; border: 3px solid transparent; background: none; padding: 0; text-align: center; }
+  .pres button.on { border-color: var(--a); }
+  .pres img { width: 100%; aspect-ratio: 63 / 88; display: block; background: var(--bezel); }
+  .pres span { display: block; font-size: 16px; color: var(--mauve); margin-top: 3px; line-height: 1; }
+  .pres p { margin: 0; color: var(--mauve); font-size: 18px; }
+
+  /* Autocomplétion du nom (cartes Wizards) */
+  .acWrap { position: relative; }
+  #ac { display: grid; gap: 2px; margin-top: 6px; max-height: 300px; overflow-y: auto; background: #fff; border: 3px solid var(--ink); padding: 4px; }
+  #ac:empty { display: none; }
+  #ac button { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; border: 0; background: none; padding: 5px; text-align: left; }
+  #ac button:active { background: var(--jaune); }
+  #ac img { width: 36px; aspect-ratio: 63 / 88; display: block; border: 2px solid var(--ink); }
+  #ac small { display: block; color: var(--mauve); font-size: 17px; }
+  #ac .tag { align-self: center; }
+
+  .lbl { font: 7px/1.5 var(--pixel); color: var(--mauve); margin: 4px 0 -2px; }
+  .danger { border: 3px solid transparent; padding: 12px; font: 9px/1.4 var(--pixel); background: none; color: var(--a); }
+  .danger.sure { background: var(--red); color: var(--creme); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .sheet:not(.editing) .editOnly { display: none; }
+  .rowSale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+
+  /* Onglet Stats */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px; }
+  .kpi small { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
+  .kpi b { font-size: 26px; font-weight: 400; white-space: nowrap; }
+  .panel { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 6px; font: 10px/1.4 var(--pixel); color: var(--coque); }
+  .panel > p { margin: 0 0 10px; color: var(--mauve); font-size: 18px; }
+  .mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 44px minmax(0, 1fr) minmax(0, 1fr) 58px; gap: 6px; align-items: baseline; padding: 5px 0; font-size: 20px; border-top: 2px dotted var(--ink); }
+  .mrow > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .mrow > :first-child { text-align: left; }
+  .mrow b { font-weight: 400; color: var(--g3); } .mrow b.neg { color: var(--red); }
+  .mhead { font: 6px/1.4 var(--pixel); color: var(--mauve); border-top: 0; }
+  .month { display: grid; grid-template-columns: 74px minmax(0, 1fr) 72px; gap: 10px; align-items: center; padding: 5px 0; }
+  .month span { font-size: 20px; }
+  .month span small { display: block; color: var(--mauve); font-size: 16px; }
+  .month .track { height: 14px; position: relative; }
+  .month .bar { position: absolute; top: 0; bottom: 0; left: 0; background: var(--g2); border: 2px solid var(--ink); min-width: 4px; }
+  .month .bar.neg { background: var(--red); }
+  .month b { text-align: right; font-size: 20px; font-weight: 400; white-space: nowrap; }
+  .sleep { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%;
+           border: 0; background: none; padding: 8px 0; text-align: left; border-top: 2px dotted var(--ink); }
+  .sleep img, .sleep .none { width: 40px; aspect-ratio: 63 / 88; display: block; background: var(--surface-2); border: 2px solid var(--ink); }
+  .sleep small { display: block; color: var(--mauve); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sleep > span { min-width: 0; }
+  .sleep b { white-space: nowrap; font-size: 20px; font-weight: 400; }
+  .sleep em { display: block; font-style: normal; font-size: 17px; color: var(--a); text-align: right; }
+
+  /* Binder vintage : couverture en vinyle cousue, étiquette papier, pages à 9 pochettes, anneaux métal */
+  .binder { position: relative; margin: 4px 0 24px; padding: 18px 12px 22px 30px; border-radius: 10px 18px 18px 10px;
+    background: radial-gradient(120% 80% at 30% 0%, #2b2f52 0%, #161833 55%, #0d0e22 100%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 4px);
+    background-blend-mode: overlay;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.5), inset 0 0 0 6px #1b1e3d, 0 18px 40px rgba(0,0,0,.6); }
+  .binder::before { content: ''; position: absolute; inset: 9px; border: 2px dashed rgba(255,255,255,.16); border-radius: 8px 14px 14px 8px; pointer-events: none; }
+  .binder::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-radius: 10px 0 0 10px;
+    background: linear-gradient(90deg, #0a0b1c, #23264a 60%, #0f1028); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
+  .bLabel { position: relative; z-index: 1; width: max-content; max-width: 80%; margin: 2px auto 18px; padding: 8px 18px 7px;
+    background: #efe6c8; color: #3a2f1a; transform: rotate(-1.2deg); border-radius: 2px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.45); font-family: 'Courier New', Courier, monospace; text-align: center; }
+  .bLabel b { display: block; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
+  .bLabel small { font-size: 11px; opacity: .75; }
+  .bPage { position: relative; z-index: 1; margin-bottom: 18px; padding: 12px 10px 10px 30px; border-radius: 4px 8px 8px 4px;
+    background: linear-gradient(160deg, #1d1d26, #121218); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .bRings { position: absolute; left: 7px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+  .bRings i { width: 14px; height: 14px; border-radius: 50%; background: #07070a; box-shadow: inset 0 1px 2px rgba(0,0,0,.9); position: relative; }
+  .bRings i::after { content: ''; position: absolute; left: -12px; top: 3px; width: 22px; height: 8px; border-radius: 4px;
+    background: linear-gradient(180deg, #f4f4f6, #9a9ca4 45%, #e8e8ec 60%, #6d6f78); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .pocket { position: relative; aspect-ratio: 63 / 88; padding: 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 4px;
+    background: rgba(255,255,255,.04); overflow: hidden; }
+  .pocket.emptyP { border-style: dashed; border-color: rgba(255,255,255,.07); background: none; }
+  .pocket img.cardImg { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; display: block; }
+  /* reflet de la pochette plastique + bord d'ouverture en haut */
+  .pocket::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.08) 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.18); }
+  /* holo : reflet arc-en-ciel discret */
+  .pocket.holo::before { content: ''; position: absolute; inset: 3px; border-radius: 3px; pointer-events: none; z-index: 1; mix-blend-mode: color-dodge; opacity: .35;
+    background: linear-gradient(125deg, #ff6ec7, #ffd86e, #7affb2, #6ecbff, #c58bff, #ff6ec7); background-size: 300% 300%; animation: holo 6s ease-in-out infinite; }
+  @keyframes holo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @media (prefers-reduced-motion: reduce) { .pocket.holo::before { animation: none; } }
+  .pocket .noImg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; border-radius: 3px; text-align: center;
+    background: repeating-linear-gradient(45deg, #23233a 0 6px, #1c1c30 6px 12px); color: var(--muted); font-size: 11px; font-weight: 700; }
+  .pocket .pEd1 { position: absolute; right: 5px; bottom: 5px; height: 15px; z-index: 2; filter: drop-shadow(0 1px 1px #000); }
+  /* intercalaire de série : onglet carton avec le logo officiel */
+  .bTab { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 10px 14px;
+    border-radius: 4px 14px 14px 4px; background: linear-gradient(180deg, #efe6c8, #ddd0a8); color: #3a2f1a; box-shadow: 0 3px 8px rgba(0,0,0,.45);
+    font-family: 'Courier New', Courier, monospace; }
+  .bTab b { display: block; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+  .bTab small { font-size: 11px; opacity: .8; }
+  .bLogo { height: 44px; max-width: 120px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .bSym { height: 34px; width: 34px; object-fit: contain; filter: invert(1) drop-shadow(0 1px 1px rgba(255,255,255,.4)); opacity: .85; }
+  .bPageNo { margin-top: 8px; text-align: right; font-family: 'Courier New', Courier, monospace; font-size: 11px; color: rgba(255,255,255,.4); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="brand">
+    <img src="icon-96.png" alt="">
+    <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
+    <button class="binderBtn" data-f="binder" aria-label="Mon binder" title="Mon binder">📒</button>
+    <button class="refresh" id="refresh" aria-label="Actualiser">↻</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>À vendre</small><b id="sTodo">–</b></div>
+    <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge %</small><b id="sPct">–</b></button>
+    <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge ›</small><b id="sMargin">–</b></button>
+  </div>
+</div>
+
+<div class="sticky">
+  <label class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Chercher une carte" autocomplete="off" aria-label="Chercher une carte">
+  </label>
+  <div id="sugg"></div>
+  <div class="seg" role="group" aria-label="Filtre">
+    <button data-f="todo" class="on">À vendre</button>
+    <button data-f="sold">Vendues</button>
+    <button data-f="stats">Stats</button>
+  </div>
+</div>
+<div id="info"></div>
+<main id="list"></main>
+
+<button class="fab" id="toggleAdd" aria-label="Ajouter une carte">+</button>
+<div id="sheetWrap">
+  <div class="backdrop" id="backdrop"></div>
+  <form class="sheet" id="add" aria-label="Ajouter une carte">
+    <div class="grab"></div>
+    <h2 id="formTitle">Nouvelle carte</h2>
+    <div class="acWrap">
+      <input class="field" name="name" placeholder="Nom de la carte (ex. lev)" aria-label="Nom de la carte" required autocomplete="off">
+      <div id="ac" role="listbox" aria-label="Cartes Wizards correspondantes"></div>
+    </div>
+    <div class="pick">
+      <div id="pThumb"></div>
+      <div><b id="pName">Aucune image choisie</b><small id="pSet">Choisis une carte dans la liste</small></div>
+    </div>
+    <input class="field" id="pq" type="search" placeholder="Changer l'image (ex. Leveinard)" aria-label="Chercher l'image de la carte" autocomplete="off">
+    <div class="pres" id="pres"></div>
+    <input class="field" name="date" type="date" aria-label="Date d'achat">
+    <div class="row2">
+      <label class="chk"><input type="checkbox" name="ed1"><span>ED1</span></label>
+      <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
+      <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
+    </div>
+    <div class="row3">
+      <input class="field" name="achat" inputmode="decimal" placeholder="Achat €" aria-label="Prix d'achat" required>
+      <input class="field" name="frais" inputmode="decimal" placeholder="Frais" aria-label="Frais plateforme">
+      <input class="field" name="fdp" inputmode="decimal" placeholder="FDP" aria-label="Frais de port">
+    </div>
+    <div class="rowSeller">
+      <select class="field" name="platform" aria-label="Plateforme d'achat">
+        <option value="">Plateforme</option><option>Vinted</option><option>Whatnot</option><option>eBay</option><option>Autre</option>
+      </select>
+      <input class="field" name="seller" list="sellers" placeholder="Compte du vendeur" aria-label="Compte du vendeur" autocomplete="off">
+      <datalist id="sellers"></datalist>
+    </div>
+    <input class="field" name="note" maxlength="300" placeholder="Note (facultatif), ex. petite rayure au dos" aria-label="Note" autocomplete="off">
+    <div class="lbl editOnly">Vente (net) et date — laisser vide si pas encore vendue</div>
+    <div class="rowSale editOnly">
+      <input class="field" name="vente" inputmode="decimal" placeholder="Prix de vente net €" aria-label="Prix de vente net">
+      <input class="field" name="soldOn" type="date" aria-label="Date de vente">
+    </div>
+    <button class="btn" type="submit" id="submitBtn">Ajouter au fichier</button>
+    <button class="danger editOnly" type="button" id="delBtn">Supprimer la carte</button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = "Erreur JS : " + m + " (ligne " + l + ")"; };
+</script>
+<script>
+(() => { // portée propre : évite les conflits avec les variables globales injectées par Apps Script
+// Colonnes du tableau, dans l'ordre de l'onglet
+const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18, note: 19 };
+let rows = [], filter = 'todo';
+
+// Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
+const TCG = 'https:\/\/api.tcgdex.net/v2/fr';
+// Jamais deux barres obliques dans le code hors commentaire (Apps Script croit à un commentaire) : on écrit https:\/\/.
+// Un chemin « en/... » désigne une image anglaise ; sinon c'est le français (anciens chemins sans préfixe).
+const ASSETS = 'https:\/\/assets.tcgdex.net/';
+const imgUrl = (path, q = 'low') => ASSETS + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
+let setNames = {};
+fetch(TCG + '/sets').then(r => r.json()).then(a => { setNames = Object.fromEntries(a.map(s => [s.id, s.name])); render(); }).catch(() => {});
+const setLabel = path => { const p = path.split('/').slice(-2); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
+const thumb = (path, cls = 'thumb') => path
+  ? `<img class="${cls}" src="${imgUrl(path)}" alt="" loading="lazy">`
+  : `<span class="${cls} none">Choisir<br>l'image</span>`;
+const $ = id => document.getElementById(id);
+
+// Cartes Wizards (les seules suivies) : chargées une fois, pour l'autocomplétion et le choix d'image.
+const WIZ = ['base1', 'base2', 'base3', 'base5', 'neo1', 'neo2', 'neo3', 'neo4', 'basep'];
+const HOLO_MAX = { base1: 16, base2: 16, base3: 15, base5: 17, neo1: 19, neo2: 18, neo3: 16, neo4: 22, basep: 0 }; // les holos ont les plus petits numéros
+// Pas de regex ici : le préprocesseur d'Apps Script s'y perd et casse la suite du script.
+const key = s => [...norm(String(s).split('œ').join('oe').split('Œ').join('oe'))].filter(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')).join('');
+let wiz = null;
+function loadWiz() {
+  const get = (lang, id) => fetch(TCG.replace('/fr', '/' + lang) + '/sets/' + id).then(r => r.json()).catch(() => null);
+  // Liste anglaise (complète, avec images) + noms et images français quand ils existent.
+  if (!wiz) wiz = Promise.all(WIZ.map(id => Promise.all([get('fr', id), get('en', id)]).then(([fr, en]) => {
+      const frById = Object.fromEntries(((fr && fr.cards) || []).map(c => [c.localId, c]));
+      const cards = (en && en.cards) || (fr && fr.cards) || [];
+      return cards.map(c => {
+        const f = frById[c.localId], img = f && f.image ? f.image.split('/fr/')[1] : c.image && c.image.split('.net/')[1];
+        const name = f ? f.name : c.name;
+        return img && { name, key: key(name), set: id, n: +c.localId || 0, holo: (+c.localId || 0) <= HOLO_MAX[id], path: img };
+      }).filter(Boolean);
+    })))
+    .then(sets => sets.flat())
+    .then(list => { if (!list.length) wiz = null; return list; });
+  return wiz;
+}
+function matchWiz(list, q) {
+  const k = key(q);
+  if (k.length < 2) return [];
+  return list.filter(c => c.key.includes(k)).sort((a, b) => (b.key.startsWith(k) - a.key.startsWith(k))
+    || WIZ.indexOf(a.set) - WIZ.indexOf(b.set) || a.n - b.n);
+}
+
+// Couleur de marge : rouge si négative, puis de l'orange (0 %) au vert foncé (+100 % et plus).
+function marginStyle(pctText) {
+  const p = num(pctText);
+  if (p < 0) return 'background:var(--red);color:#fff';
+  const t = Math.min(p, 100) / 100, h = Math.round(25 + t * 115), l = Math.round(52 - t * 26);
+  return 'background:hsl(' + h + ' 70% ' + (l + 6) + '%);color:' + (l > 40 ? '#1b1430' : '#f6f1da');
+}
+
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function num(v) { return parseFloat(String(v || '').replace(/[^\d,.-]/g, '').replace(',', '.')) || 0; }
+const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
+const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
+
+let data = [];
+function load(values) {
+  data = values;
+  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
+    .slice(1).filter(x => x.key);
+  rows.forEach(x => x.tab = x.sold ? 'sold' : x.binder ? 'binder' : 'todo');
+  const sellers = rows.map(x => (x.r[C.seller] || '').split(' · ').pop().trim()).filter(Boolean);
+  $('sellers').innerHTML = [...new Set(sellers)].sort().map(n => `<option value="${esc(n)}">`).join('');
+  // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
+  const inTab = t => rows.filter(x => x.tab === t), todo = inTab('todo'), sold = inTab('sold'), kept = inTab('binder');
+  $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues · ${kept.length} au binder`;
+  $('sTodo').textContent = todo.length;
+  // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
+  const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
+  $('sPct').textContent = soldCost ? (soldMargin / soldCost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
+  $('sMargin').textContent = money(soldMargin, 0);
+  render();
+}
+
+// Adresse de l'API (Apps Script) et clé : la clé arrive une fois par le lien d'installation (#k=…) puis reste sur le téléphone.
+const API = 'https://script.google.com/macros/s/AKfycbwiuqAcIA44wmhd6Zt2j2jttcE-ocy9GS48g8bZ3lDq-gN8K-MMTf47OX0c4OHX1cR4Lg/exec';
+const hashKey = new URLSearchParams(location.hash.slice(1)).get('k');
+// La clé reste dans l'adresse : sur iPhone, l'icône d'écran d'accueil enregistre l'adresse affichée
+// mais ne partage pas la mémoire de Safari. Sans la clé dans l'adresse, l'icône ouvrirait l'app sans accès.
+if (hashKey) localStorage.setItem('key', hashKey);
+else if (localStorage.getItem('key')) history.replaceState(null, '', location.pathname + '#k=' + localStorage.getItem('key'));
+window.addEventListener('hashchange', () => location.reload()); // lien d'installation ouvert alors que l'app est déjà ouverte
+
+// Un essai : renvoie la réponse, ou lève une erreur « passagère » (marquée retry) qu'on peut retenter sans risque,
+// car le serveur ignore un ajout ou une suppression déjà faits.
+async function call(key, action, args) {
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    // Corps en texte brut : pas de requête préalable CORS, qu'Apps Script ne gère pas.
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ key, action, args }), signal: ctrl.signal });
+    const text = await r.text();
+    try { return JSON.parse(text); } catch (e) { throw Object.assign(new Error('Google a mal répondu, réessaie'), { retry: true }); }
+  } catch (e) {
+    if (e.retry) throw e;
+    throw Object.assign(new Error(e.name === 'AbortError' ? 'Le serveur ne répond pas, réessaie' : navigator.onLine ? 'Serveur injoignable, réessaie' : 'Pas de connexion internet'), { retry: true });
+  } finally { clearTimeout(timer); }
+}
+async function api(action, ...args) {
+  const key = localStorage.getItem('key');
+  if (!key) { gate(); throw new Error('Clé manquante'); }
+  let res;
+  // Sur iPhone, une requête peut être coupée (retour sur l'app, réseau qui se réveille) : on retente 2 fois.
+  for (const wait of [0, 1500, 4000]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    try { res = await call(key, action, args); break; } catch (e) { if (!e.retry || wait === 4000) throw e; }
+  }
+  if (res.auth) { localStorage.removeItem('key'); gate(); }
+  if (res.error) throw new Error(res.error);
+  return res.data;
+}
+function show(values) {
+  try { localStorage.setItem('rows', JSON.stringify(values)); } catch (e) {}
+  load(values);
+}
+
+function gate() {
+  $('sub').textContent = 'App non activée';
+  $('list').innerHTML = '<div class="gate"><b>Ouvre le lien d\'installation</b>Il contient ta clé d\'accès. Ensuite, l\'app s\'en souvient.</div>';
+}
+
+// Enregistrement sans attente : l'écran change tout de suite, le Sheet suit en arrière-plan.
+// pending = enregistrements en cours ; gen change à chaque enregistrement, pour ignorer une lecture partie avant.
+let loading = null, pending = 0, gen = 0;
+function reload(manual) {
+  if (loading) return loading;
+  $('refresh').classList.add('spin');
+  const g = gen;
+  loading = api('rows').then(d => { if (!pending && g === gen) show(d); })
+    .catch(err => { if (manual || !rows.length) fail(err); }) // en fond, la liste gardée reste affichée sans message
+    .finally(() => { loading = null; $('refresh').classList.remove('spin'); });
+  return loading;
+}
+function save(action, args, change, onFail) {
+  load(change(data.map(r => r.slice())));
+  pending++; gen++;
+  return api(action, ...args).then(d => { if (--pending === 0) show(d); })
+    .catch(err => {
+      pending--;
+      // Retour au dernier état confirmé par le Sheet (gardé sur le téléphone par show).
+      if (!pending) try { load(JSON.parse(localStorage.getItem('rows'))); } catch (e) {}
+      toast('Pas enregistré : ' + String(err && err.message || err));
+      if (onFail) onFail();
+    });
+}
+const today = () => new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const frDate = iso => iso ? iso.split('-').reverse().join('/') : '';
+const dec2 = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Marge et marge % comme le Sheet (le Sheet renvoie ensuite ses propres valeurs).
+function setSale(r, vente) {
+  const cost = num(r[C.total]), v = num(vente);
+  r[C.vente] = vente;
+  r[C.marge] = vente === '' ? '' : r[C.total] === '…' ? '…' : money(v - cost);
+  r[C.margePct] = vente === '' || !cost ? (vente === '' ? '' : '…') : ((v - cost) / cost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '%';
+}
+// Ligne affichée tout de suite à partir du formulaire ; les objectifs +15/30/50 % attendent le calcul du Sheet (« … »).
+function rowFromCard(c, old) {
+  const r = old ? old.slice() : Array(C.note + 1).fill('');
+  const costChanged = !old || ['achat', 'frais', 'fdp'].some(k => num(old[C[k]]) !== num(c[k]));
+  Object.assign(r, { [C.name]: c.name, [C.date]: frDate(c.date), [C.ed1]: c.ed1 ? 'x' : '', [C.holo]: c.holo ? 'x' : '',
+    [C.achat]: c.achat, [C.frais]: c.frais, [C.fdp]: c.fdp, [C.img]: c.id, [C.seller]: c.seller,
+    [C.binder]: c.binder ? 'x' : '', [C.note]: c.note.trim() });
+  if (costChanged) {
+    r[C.total] = dec2(num(c.achat) + num(c.frais) + num(c.fdp));
+    r[C.p15] = r[C.p30] = r[C.p50] = '…';
+  }
+  const vente = (c.vente || '').trim();
+  setSale(r, vente);
+  r[C.soldOn] = !vente ? '' : c.soldOn ? frDate(c.soldOn) : r[C.soldOn] || today();
+  return r;
+}
+const adding = new Set();
+const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('');
+const saving = uid => adding.has(uid) && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
+
+function card({ r, uid, sold, tab }) {
+  const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
+  const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
+  return `<div class="card">
+    <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
+      ${thumb(img)}
+      <span>
+        <span class="name">${esc(r[C.name])}</span>
+        ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
+        ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
+        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
+        <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (days != null ? ' (' + days + ' j)' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
+      </span>
+      <span class="edit" aria-hidden="true">✎</span>
+    </button>
+    ${sold || keep ? `<div class="costs">
+      <div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
+      <div><small class="l">Frais + FDP</small><b>${money(num(r[C.frais]) + num(r[C.fdp]))}</b></div>
+      <div class="total"><small class="l">Coût total</small><b>${eur(r[C.total])}</b></div>
+    </div>` : ''}
+    ${keep ? '' : `<div class="targets${sold ? '' : ' four'}">${sold ? `
+      <div class="t sale"><small>Vendue (net)</small><b>${eur(r[C.vente])}</b></div>
+      <div class="t" style="${ms}"><small>Marge</small><b>${eur(r[C.marge])}</b></div>
+      <div class="t" style="${ms}"><small>Marge %</small><b>${esc(r[C.margePct] || '–')}</b></div>` : `
+      <div class="t cost"><small>Coût</small><b>${r[C.total] ? money(Math.ceil(num(r[C.total]) - 1e-9) || 0, 0) : '–'}</b></div>
+      <div class="t t1"><small>+15 %</small><b>${eur(r[C.p15])}</b></div>
+      <div class="t t2"><small>+30 %</small><b>${eur(r[C.p30])}</b></div>
+      <div class="t t3"><small>+50 %</small><b>${eur(r[C.p50])}</b></div>`}
+    </div>`}${sold || keep ? '' : `
+    <form class="sell" data-uid="${esc(uid)}">
+      <input name="price" inputmode="decimal" placeholder="Vendue à (net) €" aria-label="Prix de vente net" required>
+      <button class="btn">Vendue</button>
+    </form>`}
+  </div>`;
+}
+
+// Dates du Sheet « jj/mm/aaaa » → Date (null si vide ou illisible).
+function parseDay(s) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim());
+  return m ? new Date(+m[3], m[2] - 1, +m[1]) : null;
+}
+function daysBetween(a, b) {
+  const x = parseDay(a), y = b instanceof Date ? b : parseDay(b);
+  return x && y ? Math.max(0, Math.round((y - x) / 864e5)) : null;
+}
+const SLEEP_DAYS = 60; // une carte invendue depuis plus longtemps « dort »
+
+function stats() {
+  const sold = rows.filter(x => x.sold), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
+  // Marge par mois de vente, 12 derniers mois avec au moins une vente.
+  const byMonth = new Map();
+  dated.forEach(x => {
+    const d = parseDay(x.r[C.soldOn]), k = d.getFullYear() * 100 + d.getMonth();
+    const m = byMonth.get(k) || { d, n: 0, marge: 0 };
+    m.n++; m.marge += num(x.r[C.marge]); byMonth.set(k, m);
+  });
+  const months = [...byMonth.entries()].sort((a, b) => b[0] - a[0]).slice(0, 12).map(e => e[1]);
+  const max = Math.max(1, ...months.map(m => Math.abs(m.marge)));
+  const now = new Date(), thisMonth = byMonth.get(now.getFullYear() * 100 + now.getMonth());
+  const delays = dated.map(x => daysBetween(x.r[C.date], x.r[C.soldOn])).filter(d => d != null);
+  const avgDelay = delays.length ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : null;
+  const sleeping = rows.filter(x => x.tab === 'todo').map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
+    .filter(o => o.age != null && o.age > SLEEP_DAYS).sort((a, b) => b.age - a.age);
+  const label = d => d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+  const undated = sold.length - dated.length;
+
+  return `<div class="kpis">
+      <div class="kpi"><small>Marge ce mois</small><b>${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
+      <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
+      <div class="kpi"><small>Cartes qui dorment</small><b>${sleeping.length}</b></div>
+    </div>
+    <div class="panel">
+      <h3>Marge réalisée par mois</h3>
+      <p>Mois de vente${undated ? ' · ' + undated + ' vente' + (undated > 1 ? 's' : '') + ' plus ancienne' + (undated > 1 ? 's' : '') + ' sans date, non comptée' + (undated > 1 ? 's' : '') : ''}</p>
+      ${months.length ? months.map(m => `<div class="month">
+        <span>${esc(label(m.d))}<small>${m.n} vente${m.n > 1 ? 's' : ''}</small></span>
+        <div class="track"><div class="bar${m.marge < 0 ? ' neg' : ''}" style="width:${(Math.abs(m.marge) / max * 100).toFixed(1)}%"></div></div>
+        <b>${money(m.marge, 0)}</b>
+      </div>`).join('') : '<p class="empty">Les prochaines ventes apparaîtront ici avec leur date.</p>'}
+    </div>
+    <div class="panel">
+      <h3>Cartes qui dorment</h3>
+      <p>Invendues depuis plus de ${SLEEP_DAYS} jours, les plus anciennes en premier</p>
+      ${sleeping.length ? sleeping.map(({ x, age }) => `<button class="sleep" data-edit="${esc(x.uid)}">
+        ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
+        <span><b>${esc(x.r[C.name])}</b><small>Achetée le ${esc(x.r[C.date])} · coût ${eur(x.r[C.total])}</small></span>
+        <span><b>${age} j</b><em>+15 % : ${eur(x.r[C.p15])}</em></span>
+      </button>`).join('') : '<p class="empty">Aucune, bravo.</p>'}
+    </div>`;
+}
+
+// Page Marge : ouverte depuis les KPI de marge de l'en-tête.
+function margeView() {
+  const sold = rows.filter(x => x.sold);
+  if (!sold.length) return '<p class="empty">Aucune vente pour l\'instant.</p>';
+  const sum = (list, col) => list.reduce((s, x) => s + num(x.r[col]), 0);
+  const pct = (m, c) => c ? (m / c * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
+  const ca = sum(sold, C.vente), cost = sum(sold, C.total), marge = sum(sold, C.marge);
+  // Regroupe les ventes et donne, par groupe : nombre, CA, marge, marge %.
+  const group = keyOf => {
+    const g = new Map();
+    sold.forEach(x => { const k = keyOf(x); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+    return [...g.entries()].map(([k, l]) => ({ k, n: l.length, ca: sum(l, C.vente), cost: sum(l, C.total), marge: sum(l, C.marge) }));
+  };
+  const table = (title, sub, list) => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
+    <div class="mrow mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
+    ${list.map(g => `<div class="mrow"><span>${esc(g.k)}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${pct(g.marge, g.cost)}</span></div>`).join('')}</div>`;
+  const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
+  const months = group(monthKey).sort((a, b) => b.k - a.k)
+    .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
+  const platforms = group(x => (x.r[C.seller] || '').split(' · ')[0].trim() || 'Non précisée').sort((a, b) => b.marge - a.marge);
+  const kinds = group(x => x.r[C.ed1] && x.r[C.holo] ? 'ED1 holo' : x.r[C.ed1] ? 'ED1' : x.r[C.holo] ? 'Holo' : 'Autres').sort((a, b) => b.marge - a.marge);
+  const ranked = sold.slice().sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge]));
+  const line = x => `<button class="sleep" data-edit="${esc(x.uid)}">
+      ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
+      <span><b>${esc(x.r[C.name])}</b><small>Coût ${eur(x.r[C.total])} → vendue ${eur(x.r[C.vente])}</small></span>
+      <span><b>${eur(x.r[C.marge])}</b><em>${esc(x.r[C.margePct] || '')}</em></span>
+    </button>`;
+  return `<div class="kpis">
+      <div class="kpi"><small>Chiffre d'affaires</small><b>${money(ca, 0)}</b></div>
+      <div class="kpi"><small>Coût des ventes</small><b>${money(cost, 0)}</b></div>
+      <div class="kpi"><small>Marge</small><b>${money(marge, 0)}</b></div>
+      <div class="kpi"><small>Marge %</small><b>${pct(marge, cost)}</b></div>
+      <div class="kpi"><small>Ventes</small><b>${sold.length}</b></div>
+      <div class="kpi"><small>Marge / vente</small><b>${money(marge / sold.length, 0)}</b></div>
+    </div>
+    ${table('Par mois de vente', '', months)}
+    ${table('Par plateforme d\'achat', 'Où la carte a été achetée', platforms)}
+    ${table('Par type de carte', '', kinds)}
+    <div class="panel"><h3>Meilleures marges</h3>${ranked.slice(0, 5).map(line).join('')}</div>
+    <div class="panel"><h3>Moins bonnes marges</h3>${ranked.slice(-5).reverse().map(line).join('')}</div>`;
+}
+function render() {
+  if (filter === 'stats' || filter === 'marge') {
+    $('sugg').innerHTML = ''; $('info').textContent = '';
+    $('list').innerHTML = filter === 'stats' ? stats() : margeView();
+    return;
+  }
+  const q = norm($('q').value);
+  const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)));
+  const shown = match.slice();
+  // Tri par défaut : prix de vente décroissant pour les vendues, prix d'achat décroissant sinon.
+  const sortCol = filter === 'sold' ? C.vente : C.achat;
+  shown.sort((a, b) => num(b.r[sortCol]) - num(a.r[sortCol]));
+
+  // Suggestions : noms distincts qui contiennent la recherche
+  const names = [...new Set(match.map(x => x.r[C.name].trim()))];
+  $('sugg').innerHTML = q && !names.some(n => norm(n) === q)
+    ? names.slice(0, 12).map(n => `<button>${esc(n)}</button>`).join('') : '';
+
+  const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
+  $('info').textContent = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
+  $('list').innerHTML = filter === 'binder' ? binderView(shown, cost)
+    : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
+}
+
+// Type de chaque carte Wizards (TCGdex, figé le 14/12/2026) : G plante, R feu, W eau, L électrique, P psy, F combat,
+// D obscurité, M métal, C incolore, T dresseur, E énergie. Clé : série puis numéro.
+const WIZ_TYPES = {"base1":{"1":"P","2":"W","3":"C","4":"R","5":"C","6":"W","7":"F","8":"F","9":"L","10":"P","11":"G","12":"R","13":"W","14":"L","15":"G","16":"L","17":"G","18":"C","19":"F","20":"L","21":"L","22":"C","23":"R","24":"R","25":"W","26":"C","27":"C","28":"R","29":"P","30":"G","31":"P","32":"P","33":"G","34":"F","35":"W","36":"R","37":"G","38":"W","39":"C","40":"C","41":"W","42":"W","43":"P","44":"G","45":"G","46":"R","47":"F","48":"C","49":"P","50":"P","51":"G","52":"F","53":"L","54":"G","55":"G","56":"F","57":"C","58":"L","59":"W","60":"R","61":"C","62":"F","63":"W","64":"W","65":"W","66":"G","67":"L","68":"R","69":"G","70":"T","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"T","81":"T","82":"T","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"E","97":"E","98":"E","99":"E","100":"E","101":"E","102":"E"},"base2":{"1":"C","2":"L","3":"R","4":"L","5":"C","6":"P","7":"G","8":"C","9":"G","10":"G","11":"C","12":"W","13":"G","14":"G","15":"G","16":"C","17":"C","18":"L","19":"R","20":"L","21":"C","22":"P","23":"G","24":"C","25":"G","26":"G","27":"C","28":"W","29":"G","30":"G","31":"G","32":"C","33":"G","34":"C","35":"G","36":"C","37":"G","38":"C","39":"F","40":"G","41":"G","42":"C","43":"F","44":"R","45":"F","46":"W","47":"C","48":"G","49":"G","50":"F","51":"C","52":"G","53":"W","54":"C","55":"F","56":"C","57":"G","58":"G","59":"G","60":"L","61":"F","62":"C","63":"G","64":"T"},"base3":{"1":"F","2":"W","3":"C","4":"C","5":"P","6":"P","7":"F","8":"P","9":"F","10":"W","11":"L","12":"R","13":"G","14":"L","15":"L","16":"F","17":"W","18":"C","19":"C","20":"P","21":"P","22":"F","23":"P","24":"F","25":"W","26":"L","27":"R","28":"G","29":"L","30":"L","31":"G","32":"W","33":"P","34":"G","35":"W","36":"F","37":"F","38":"W","39":"R","40":"W","41":"F","42":"W","43":"P","44":"W","45":"G","46":"G","47":"F","48":"G","49":"W","50":"F","51":"W","52":"W","53":"W","54":"W","55":"P","56":"W","57":"G","58":"T","59":"T","60":"T","61":"T","62":"T"},"base5":{"1":"P","2":"G","3":"W","4":"R","5":"C","6":"F","7":"G","8":"W","9":"P","10":"F","11":"L","12":"P","13":"G","14":"G","15":"T","16":"T","17":"E","18":"P","19":"G","20":"W","21":"R","22":"C","23":"F","24":"G","25":"W","26":"P","27":"F","28":"L","29":"P","30":"G","31":"G","32":"R","33":"C","34":"L","35":"R","36":"G","37":"W","38":"L","39":"P","40":"F","41":"G","42":"C","43":"F","44":"R","45":"W","46":"W","47":"W","48":"C","49":"P","50":"R","51":"C","52":"F","53":"C","54":"P","55":"C","56":"G","57":"G","58":"G","59":"F","60":"L","61":"F","62":"C","63":"G","64":"R","65":"W","66":"C","67":"P","68":"W","69":"L","70":"G","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"E","81":"E","82":"E","83":"L"},"neo1":{"1":"L","2":"W","3":"G","4":"W","5":"W","6":"G","7":"G","8":"W","9":"C","10":"G","11":"G","12":"L","13":"M","14":"P","15":"M","16":"C","17":"R","18":"R","19":"E","20":"C","21":"F","22":"L","23":"R","24":"D","25":"D","26":"C","27":"G","28":"G","29":"G","30":"C","31":"W","32":"W","33":"L","34":"L","35":"C","36":"G","37":"C","38":"L","39":"G","40":"R","41":"C","42":"C","43":"F","44":"W","45":"W","46":"R","47":"R","48":"W","49":"G","50":"G","51":"C","52":"P","53":"G","54":"G","55":"L","56":"R","57":"R","58":"P","59":"F","60":"C","61":"G","62":"W","63":"G","64":"W","65":"L","66":"W","67":"P","68":"G","69":"F","70":"L","71":"C","72":"G","73":"P","74":"C","75":"G","76":"C","77":"F","78":"G","79":"W","80":"W","81":"W","82":"W","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"E","105":"E","106":"E","107":"E","108":"E","109":"E","110":"E","111":"E"},"neo2":{"1":"P","2":"M","3":"F","4":"D","5":"R","6":"W","7":"M","8":"W","9":"F","10":"M","11":"C","12":"D","13":"D","14":"P","15":"C","16":"P","17":"G","18":"G","19":"G","20":"P","21":"M","22":"F","23":"D","24":"R","25":"W","26":"M","27":"W","28":"F","29":"M","30":"C","31":"D","32":"D","33":"P","34":"C","35":"P","36":"G","37":"W","38":"C","39":"D","40":"C","41":"G","42":"G","43":"F","44":"W","45":"F","46":"G","47":"P","48":"P","49":"P","50":"P","51":"P","52":"P","53":"G","54":"C","55":"G","56":"W","57":"F","58":"L","59":"P","60":"F","61":"G","62":"W","63":"C","64":"G","65":"C","66":"F","67":"P","68":"P","69":"P","70":"G","71":"W","72":"T","73":"T","74":"T","75":"T"},"neo3":{"1":"L","2":"C","3":"P","4":"G","5":"C","6":"R","7":"R","8":"D","9":"G","10":"M","11":"P","12":"C","13":"L","14":"W","15":"F","16":"G","17":"R","18":"C","19":"W","20":"P","21":"L","22":"L","23":"M","24":"D","25":"P","26":"F","27":"W","28":"L","29":"G","30":"F","31":"W","32":"L","33":"R","34":"W","35":"G","36":"F","37":"W","38":"C","39":"P","40":"P","41":"C","42":"L","43":"C","44":"F","45":"W","46":"D","47":"G","48":"W","49":"W","50":"W","51":"F","52":"G","53":"R","54":"P","55":"C","56":"W","57":"F","58":"P","59":"G","60":"T","61":"T","62":"T","63":"T","64":"T","65":"W","66":"W"},"neo4":{"1":"L","2":"G","3":"F","4":"P","5":"W","6":"P","7":"R","8":"C","9":"M","10":"R","11":"F","12":"R","13":"W","14":"C","15":"C","16":"E","17":"G","18":"R","19":"W","20":"P","21":"C","22":"C","23":"L","24":"G","25":"F","26":"W","27":"P","28":"P","29":"P","30":"P","31":"C","32":"W","33":"P","34":"L","35":"G","36":"P","37":"W","38":"F","39":"R","40":"C","41":"G","42":"F","43":"D","44":"C","45":"W","46":"R","47":"W","48":"L","49":"F","50":"R","51":"P","52":"W","53":"G","54":"C","55":"G","56":"C","57":"P","58":"P","59":"P","60":"P","61":"R","62":"W","63":"C","64":"P","65":"P","66":"C","67":"F","68":"R","69":"F","70":"F","71":"G","72":"G","73":"F","74":"W","75":"L","76":"F","77":"G","78":"C","79":"W","80":"W","81":"W","82":"R","83":"G","84":"W","85":"W","86":"P","87":"P","88":"P","89":"P","90":"G","91":"R","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"T","105":"T","106":"G","107":"R","108":"F","109":"P","110":"C","111":"L","112":"M","113":"D"},"basep":{"1":"L","2":"L","3":"P","4":"L","5":"C","6":"R","7":"C","8":"P","9":"P","10":"C","11":"C","12":"P","13":"G","14":"P","15":"C","16":"T","17":"C","18":"C","19":"P","20":"W","21":"R","22":"W","23":"L","24":"L","25":"L","26":"L","27":"L","28":"L","29":"W","30":"C","31":"C","32":"C","33":"M","34":"R","35":"L","36":"C","37":"F","38":"P","39":"P","40":"T","41":"T","42":"T","43":"F","44":"R","45":"G","46":"L","47":"P","48":"W","49":"C","50":"G","51":"R","52":"R","53":"W"}};
+const TYPE_ORDER = 'GRWLPFDMNCTE';
+const SET_DIR = { base1: 'base', base2: 'base', base3: 'base', base5: 'base', basep: 'base', neo1: 'neo', neo2: 'neo', neo3: 'neo', neo4: 'neo' };
+// Logo officiel : français s'il existe, sinon anglais ; les promos n'ont qu'un symbole.
+function setLogo(set) {
+  if (set === 'basep') return `<img class="bSym" src="${ASSETS}univ/base/basep/symbol.webp" alt="">`;
+  const p = SET_DIR[set] + '/' + set + '/logo.webp';
+  return `<img class="bLogo" src="${ASSETS}${set === 'base1' ? 'en' : 'fr'}/${p}" data-en="${ASSETS}en/${p}" alt="" onerror="if(this.dataset.en&&this.src!==this.dataset.en)this.src=this.dataset.en;else this.remove()">`;
+}
+// Binder : une section par série (logo en tête), cartes rangées par couleur puis par numéro, 9 par page.
+function binderView(list, cost) {
+  if (!list.length) return '<p class="empty">Aucune carte dans le binder</p>';
+  const groups = {};
+  for (const x of list) {
+    const p = (x.r[C.img] || '').split('/').slice(-2), t = WIZ_TYPES[p[0]] && WIZ_TYPES[p[0]][p[1]];
+    const g = t ? p[0] : 'autres';
+    (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, ti: t ? TYPE_ORDER.indexOf(t) : 99 });
+  }
+  const order = WIZ.filter(id => groups[id]).concat(groups.autres ? ['autres'] : []);
+  const pocket = x => { const r = x.r, img = r[C.img];
+    return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
+      ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
+      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}</button>`; };
+  const sections = order.map(g => {
+    const cards = groups[g].sort((a, b) => a.ti - b.ti || a.n - b.n || a.x.key.localeCompare(b.x.key)).map(c => c.x);
+    const pages = [];
+    for (let i = 0; i < cards.length; i += 9) pages.push(cards.slice(i, i + 9));
+    return { g, cards, pages };
+  });
+  const total = sections.reduce((s, x) => s + x.pages.length, 0);
+  let pageNo = 0;
+  return `<div class="binder"><div class="bLabel"><b>Ma collection</b><small>${list.length} carte${list.length > 1 ? 's' : ''} · ${money(cost, 0)}</small></div>${
+    sections.map(({ g, cards, pages }) => {
+      const owned = new Set(cards.map(x => (x.r[C.img] || '').split('/').pop())).size, size = g === 'autres' ? 0 : Object.keys(WIZ_TYPES[g]).length;
+      const name = g === 'autres' ? 'Autres cartes' : g === 'basep' ? 'Promos Black Star' : setNames[g] || g;
+      return `<div class="bTab">${g === 'autres' ? '' : setLogo(g)}<div><b>${esc(name)}</b><small>${size ? `${owned} / ${size} cartes` : `${cards.length} carte${cards.length > 1 ? 's' : ''}`}</small></div></div>${
+        pages.map(p => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
+          p.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.length)}</div><div class="bPageNo">page ${++pageNo} / ${total}</div></section>`).join('')}`;
+    }).join('')
+  }</div>`;
+}
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+const fail = err => toast(String(err && err.message || err));
+
+let qTimer;
+$('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => setFilter(filter === 'stats' || filter === 'marge' ? 'todo' : filter), 120); });
+$('sugg').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; render(); }
+});
+// Onglets achat-revente + bouton Binder de l'en-tête ; un 2e appui sur Binder revient à « À vendre ».
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+  render();
+}
+document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => setFilter(btn.dataset.f === filter && !btn.closest('.seg') ? 'todo' : btn.dataset.f)));
+
+// Feuille d'ajout / de modification
+const addForm = $('add'), el = addForm.elements;
+let editing = null, picked = '';   // editing = { uid } en modification, null en ajout
+
+const toInputDate = d => parseDay(d) ? d.trim().split('/').reverse().join('-') : '';
+const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.', ',');
+
+function setPicked(path) {
+  picked = path || '';
+  $('pThumb').innerHTML = thumb(picked);
+  $('pName').textContent = picked ? 'Image choisie' : 'Aucune image choisie';
+  $('pSet').textContent = picked ? setLabel(picked) : 'Choisis une carte dans la liste';
+  document.querySelectorAll('#pres button').forEach(b => b.classList.toggle('on', b.dataset.p === picked));
+}
+
+let searchTimer;
+function runPicker() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    const q = $('pq').value.trim();
+    if (q.length < 2) { $('pres').innerHTML = ''; return; }
+    $('pres').innerHTML = '<p>Recherche…</p>';
+    try {
+      // Uniquement les blocs Wizards : si le nom complet ne donne rien (« Pikachu joues rouges »), on retire des mots à la fin.
+      const list = await loadWiz(), words = q.split(' ');
+      let res = [];
+      while (words.length && !res.length) { res = matchWiz(list, words.join(' ')).map(c => c.path); words.pop(); }
+      if ($('pq').value.trim() !== q) return; // une recherche plus récente a été lancée
+      $('pres').innerHTML = res.length ? res.slice(0, 40).map(p =>
+        `<button type="button" data-p="${esc(p)}" class="${p === picked ? 'on' : ''}"><img src="${imgUrl(p)}" alt="" loading="lazy"><span>${esc(setLabel(p))}</span></button>`).join('')
+        : '<p>Aucune carte trouvée, essaie un autre nom.</p>';
+    } catch (e) { $('pres').innerHTML = '<p>Images indisponibles pour le moment.</p>'; }
+  }, 300);
+}
+// Recherche d'image à partir du nom saisi : « Leveinard (Neo) » → « Leveinard »
+const imgQuery = name => name.split('(')[0].replace(/\b(25 ans|promo|lumineux|fossile|jap)\b/gi, '').trim();
+$('pq').addEventListener('input', runPicker);
+// Autocomplétion du nom : cartes Wizards qui correspondent, avec image, série et holo.
+let acList = [];
+async function runAc() {
+  const q = el.name.value, list = await loadWiz();
+  if (el.name.value !== q) return; // une saisie plus récente a pris le relais
+  acList = document.activeElement === el.name ? matchWiz(list, q).slice(0, 12) : [];
+  $('ac').innerHTML = acList.map((c, i) => `<button type="button" data-i="${i}"><img src="${imgUrl(c.path)}" alt="" loading="lazy"><span><b>${esc(c.name)}</b><small>${esc(setLabel(c.path))}</small></span>${c.holo ? '<span class="tag holo">Holo</span>' : ''}</button>`).join('');
+}
+el.name.addEventListener('input', runAc);
+el.name.addEventListener('focus', runAc);
+el.name.addEventListener('blur', () => setTimeout(() => { $('ac').innerHTML = ''; }, 150));
+$('ac').addEventListener('pointerdown', e => e.preventDefault()); // garde le focus pour que le clic arrive
+$('ac').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = acList[+b.dataset.i];
+  el.name.value = c.name; el.holo.checked = c.holo; setPicked(c.path);
+  $('pq').value = c.name; runPicker();
+  $('ac').innerHTML = ''; el.name.blur();
+});
+$('pres').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) setPicked(b.dataset.p === picked ? '' : b.dataset.p);
+});
+
+function openSheet(open, x, asNew) {
+  $('sheetWrap').classList.toggle('open', open);
+  document.body.classList.toggle('locked', open);
+  addForm.style.transform = '';
+  if (!open) return;
+  editing = x && !asNew ? { uid: x.uid } : null;
+  addForm.reset();
+  addForm.classList.toggle('editing', !!editing);
+  $('formTitle').textContent = editing ? 'Modifier la carte' : 'Nouvelle carte';
+  $('submitBtn').textContent = editing ? 'Enregistrer' : 'Ajouter au fichier';
+  $('delBtn').classList.remove('sure'); $('delBtn').textContent = 'Supprimer la carte';
+  if (x) {
+    const r = x.r;
+    el.name.value = r[C.name].trim(); el.date.value = toInputDate(r[C.date]);
+    el.ed1.checked = !!r[C.ed1]; el.binder.checked = !!(r[C.binder] || '').trim(); el.note.value = r[C.note] || ''; el.holo.checked = !!r[C.holo];
+    el.achat.value = toInputNum(r[C.achat]); el.frais.value = toInputNum(r[C.frais]);
+    el.fdp.value = toInputNum(r[C.fdp]); el.vente.value = toInputNum(r[C.vente]); el.soldOn.value = toInputDate(r[C.soldOn]);
+    const sm = /^(Vinted|Whatnot|eBay|Autre) · (.*)$/.exec((r[C.seller] || '').trim());
+    el.platform.value = sm ? sm[1] : ''; el.seller.value = sm ? sm[2] : (r[C.seller] || '').trim();
+  } else {
+    el.date.valueAsDate = new Date();
+    setTimeout(() => el.name.focus(), 250);
+  }
+  setPicked(x ? x.r[C.img] : '');
+  $('ac').innerHTML = '';
+  $('pq').value = x ? imgQuery(x.r[C.name]) : '';
+  runPicker();
+  loadWiz();
+}
+$('toggleAdd').addEventListener('click', () => openSheet(true));
+$('backdrop').addEventListener('click', () => openSheet(false));
+// Glisser la fiche vers le bas (quand elle est tout en haut) la ferme, au lieu de faire défiler la page derrière.
+$('backdrop').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+let dragY = null, dragX = 0, dragDy = 0;
+addForm.addEventListener('touchstart', e => {
+  // Pas depuis les listes qui défilent elles-mêmes (suggestions de nom, images).
+  const inList = e.target.closest('#ac, #pres');
+  dragY = addForm.scrollTop <= 0 && !inList ? e.touches[0].clientY : null;
+  dragX = e.touches[0].clientX; dragDy = 0;
+}, { passive: true });
+addForm.addEventListener('touchmove', e => {
+  if (dragY == null) return;
+  dragDy = e.touches[0].clientY - dragY;
+  if (dragDy <= 0 || Math.abs(e.touches[0].clientX - dragX) > dragDy) { dragY = null; addForm.style.transform = ''; return; } // vers le haut : défilement normal de la fiche
+  e.preventDefault();
+  addForm.style.transition = 'none';
+  addForm.style.transform = 'translateY(' + dragDy + 'px)';
+}, { passive: false });
+addForm.addEventListener('touchend', () => {
+  if (dragY == null) return;
+  addForm.style.transition = '';
+  if (dragDy > 90) openSheet(false); else addForm.style.transform = '';
+  dragY = null;
+});
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-edit]');
+  if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x && saving(x.uid)) return; if (x) openSheet(true, x); else reload(); }
+});
+
+addForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, binder: el.binder.checked, note: el.note.value, holo: el.holo.checked,
+                 achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, soldOn: el.soldOn.value, id: picked,
+                 seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · ') };
+  const was = editing, old = was && data.find(r => r[C.uid] === was.uid);
+  const r = rowFromCard(card, old);
+  if (!was) { card.uid = r[C.uid] = newUid(); adding.add(card.uid); }
+  openSheet(false);
+  // En cas d'échec, la fiche se rouvre avec ce qui avait été saisi : rien n'est perdu.
+  save(was ? 'update' : 'add', was ? [was.uid, card] : [card],
+    d => was ? d.map(x => x[C.uid] === was.uid ? r : x) : d.concat([r]),
+    () => openSheet(true, { uid: was ? was.uid : '', r }, !was))
+    .finally(() => adding.delete(card.uid));
+  toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
+  if (!was) { $('q').value = card.name; setFilter(card.binder ? 'binder' : 'todo'); }
+});
+
+// Suppression en deux appuis, pour éviter les erreurs
+$('delBtn').addEventListener('click', () => {
+  const b = $('delBtn');
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; return; }
+  const uid = editing.uid;
+  openSheet(false);
+  save('delete', [uid], d => d.filter(r => r[C.uid] !== uid));
+  toast('Carte supprimée');
+});
+
+// Marquer une carte vendue
+$('list').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, uid = f.dataset.uid, price = f.price.value.trim();
+  if (saving(uid)) return;
+  save('sold', [uid, price], d => d.map(r => {
+    if (r[C.uid] !== uid) return r;
+    setSale(r, price); r[C.soldOn] = today(); return r;
+  }));
+  toast('Vente enregistrée ✓');
+});
+
+try { const cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cached) load(cached); } catch (e) {}
+// L'icône d'écran d'accueil garde l'ancienne page en mémoire : on compare la version publiée et on recharge si elle a changé.
+function checkUpdate() {
+  const mine = document.querySelector('meta[name=build]').content;
+  fetch(location.pathname, { cache: 'no-cache' }).then(r => r.text()).then(t => {
+    const m = t.match(/<meta name="build" content="([^"]+)"/);
+    if (m && m[1] !== mine) location.reload();
+  }).catch(() => {});
+}
+$('refresh').addEventListener('click', () => { checkUpdate(); reload(true); });
+const bar = document.querySelector('.sticky');
+const onScroll = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0 && window.scrollY > 0);
+window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+// Retour sur l'app (si le réseau dort encore, api() réessaie).
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); reload(); } });
+reload();
+// Ouverture instantanée, même sans réseau (voir sw.js)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
