@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-8"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-9"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -308,6 +308,7 @@
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="icon-180.png" alt=""><b class="multi"><span>W</span><span>H</span><span>A</span><span>T</span><span>S</span><span>T</span><span>O</span><span>C</span><span>K</span></b><i></i></div>
+<script>/* Sécurité : même si le reste du code plante, l'écran de chargement s'en va. */ setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 4000);</script>
 <div class="hero">
   <div class="brand">
     <img src="icon-96.png" alt="">
@@ -349,7 +350,7 @@
     </div>
     <div class="pick">
       <div id="pThumb"></div>
-      <div><b id="pName">Aucune image</b><small id="pSet">D'après le nom</small></div>
+      <div><b id="pName">Aucune image</b><small id="pSet">D’après le nom</small></div>
       <button type="button" class="chg" id="chgImg">Changer</button>
     </div>
     <div id="picker" hidden>
@@ -814,7 +815,7 @@ function setPicked(path) {
   picked = path || '';
   $('pThumb').innerHTML = thumb(picked);
   $('pName').textContent = picked ? 'Image choisie' : 'Aucune image';
-  $('pSet').textContent = picked ? setLabel(picked) : 'D'après le nom';
+  $('pSet').textContent = picked ? setLabel(picked) : 'D’après le nom';
   document.querySelectorAll('#pres button').forEach(b => b.classList.toggle('on', b.dataset.p === picked));
 }
 
