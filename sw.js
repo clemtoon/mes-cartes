@@ -1,11 +1,13 @@
 // Service worker : l'app s'ouvre tout de suite depuis le téléphone, même sans réseau, puis se met à jour en fond.
 // - La page : toujours prise en ligne d'abord (une version cassée gardée en cache bloquait l'app), le cache seulement
 //   sans réseau ou si le réseau traîne plus de 3 s.
-// - Les icônes, les polices et les données (wiz.json, dex-fr.json) : servies depuis le cache, rafraîchies en arrière-plan.
+// - Les données (wiz.json, dex-fr.json) : en ligne d'abord comme la page (un fichier gardé trop longtemps sur l'iPhone
+//   privait l'app de la rareté), le cache seulement sans réseau ou si le réseau traîne.
+// - Les icônes et les polices : servies depuis le cache, rafraîchies en arrière-plan.
 // - Le serveur des cartes (Supabase) : jamais mis en cache, l'app garde déjà la dernière liste de son côté.
 // - Les images de cartes et les sprites Pokémon : gardés ici pour toujours (elles ne changent jamais). Le cache du navigateur ne suffit pas :
 //   sur iPhone, l'app d'écran d'accueil a le sien, petit et souvent vidé, d'où des photos retéléchargées à chaque ouverture.
-const CACHE = 'whatstock-v5', IMG = 'whatstock-img';
+const CACHE = 'whatstock-v6', IMG = 'whatstock-img';
 const SHELL = ['./', 'index.html', 'icon-180.png', 'icon-96.png', 'ed1.png', 'wiz.json', 'dex-fr.json', 'fonts/vt323.woff2', 'fonts/press-start-2p.woff2'];
 
 self.addEventListener('install', e => {
@@ -57,7 +59,7 @@ self.addEventListener('fetch', e => {
     // Toutes les adresses de la page (avec #k=…, ?r=…) partagent la même entrée.
     const isPage = req.mode === 'navigate' || url.pathname === scope.pathname || url.pathname.endsWith('/index.html');
     const key = isPage ? scope.pathname : url.pathname;
-    return e.respondWith(isPage ? networkFirst(e, key) : staleWhileRevalidate(e, key));
+    return e.respondWith(isPage || url.pathname.endsWith('.json') ? networkFirst(e, key) : staleWhileRevalidate(e, key));
   }
   // Sprites Pokémon (PokeAPI sur GitHub) : eux aussi ne changent jamais.
   if (url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/PokeAPI/sprites/')) return e.respondWith(cacheFirst(req).catch(() => fetch(req)));
