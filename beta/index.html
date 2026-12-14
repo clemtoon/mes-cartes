@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-24"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-25"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -284,7 +284,8 @@
   .fgrid small { display: block; font: 7px/1.6 var(--pixel); color: var(--mauve); }
   .fgrid select { width: 100%; min-width: 0; }
   .filters p { margin: 8px 12px 12px; color: var(--mauve); font-size: 16px; }
-  .filters .chg { margin: 10px 12px 0; }
+  .filters .fx { float: right; margin: -6px -4px 0 0; border: 2px solid var(--ink); background: var(--creme); font: 9px/1 var(--pixel); padding: 4px 6px; color: var(--ink); }
+  .filters .fgrid { padding-bottom: 12px; }
   /* Couleurs des analyses : pastilles de marge %, de délai, liseré des KPI et des titres. */
   .pp { font-style: normal; padding: 1px 4px 0; border: 2px solid var(--ink); font-size: 18px; }
   .pneg { background: var(--red); color: var(--creme); } .plow { background: #ffcf8a; }
@@ -330,30 +331,28 @@
   .sleep em { display: block; font-style: normal; font-size: 17px; color: var(--a); text-align: right; }
 
   /* Binder vintage : couverture en vinyle cousue, étiquette papier, pages à 9 pochettes, anneaux métal */
-  .binder { position: relative; margin: 4px 0 24px; padding: 18px 12px 22px 30px; border-radius: 10px 18px 18px 10px;
-    background: radial-gradient(120% 80% at 30% 0%, #2b2f52 0%, #161833 55%, #0d0e22 100%),
-                repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 4px);
-    background-blend-mode: overlay;
-    box-shadow: inset 0 0 0 2px rgba(0,0,0,.5), inset 0 0 0 6px #1b1e3d, 0 18px 40px rgba(0,0,0,.6); }
-  .binder::before { content: ''; position: absolute; inset: 9px; border: 2px dashed rgba(255,255,255,.16); border-radius: 8px 14px 14px 8px; pointer-events: none; }
-  .binder::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-radius: 10px 0 0 10px;
-    background: linear-gradient(90deg, #0a0b1c, #23264a 60%, #0f1028); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
-  .bLabel { position: relative; z-index: 1; width: max-content; max-width: 80%; margin: 2px auto 18px; padding: 8px 18px 7px;
-    background: #efe6c8; color: #3a2f1a; transform: rotate(-1.2deg); border-radius: 2px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.45); font-family: 'VT323', monospace; text-align: center; }
-  .bLabel b { display: block; font: 13px/1.4 var(--pixel); letter-spacing: .08em; text-transform: uppercase; }
-  .bLabel small { font-size: 17px; opacity: .75; }
-  .bPage { position: relative; z-index: 1; margin-bottom: 18px; padding: 12px 10px 10px 30px; border-radius: 4px 8px 8px 4px;
-    background: linear-gradient(160deg, #1d1d26, #121218); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
-  .bRings { position: absolute; left: 7px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+  /* Classeur d'époque : simili-cuir rouge patiné, coutures, dos plus sombre. */
+  .binder { position: relative; margin: 4px -6px 24px; padding: 14px 7px 16px 24px; border-radius: 8px 16px 16px 8px;
+    background: radial-gradient(90% 60% at 25% 8%, rgba(255,190,160,.18), transparent 60%),
+                radial-gradient(120% 90% at 80% 100%, rgba(0,0,0,.35), transparent 60%),
+                repeating-radial-gradient(circle at 30% 40%, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+                linear-gradient(160deg, #b3262c 0%, #8e1a20 45%, #6a1217 100%);
+    box-shadow: inset 0 0 0 2px rgba(40,0,0,.6), inset 0 0 18px rgba(30,0,0,.55), 0 18px 40px rgba(0,0,0,.6); }
+  .binder::before { content: ''; position: absolute; inset: 6px 6px 6px 26px; border: 2px dashed rgba(255,214,170,.38); border-radius: 6px 12px 12px 6px; pointer-events: none; }
+  .binder::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; border-radius: 8px 0 0 8px;
+    background: linear-gradient(90deg, #3d070b, #7d141a 55%, #4c0a0e); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
+  .bsort { margin: 0 0 12px; }
+  .bPage { position: relative; z-index: 1; margin-bottom: 14px; padding: 8px 5px 6px 24px; border-radius: 3px 6px 6px 3px;
+    background: linear-gradient(160deg, #24211d, #14120f); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .bRings { position: absolute; left: 5px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
   .bRings i { width: 14px; height: 14px; border-radius: 50%; background: #07070a; box-shadow: inset 0 1px 2px rgba(0,0,0,.9); position: relative; }
   .bRings i::after { content: ''; position: absolute; left: -12px; top: 3px; width: 22px; height: 8px; border-radius: 4px;
     background: linear-gradient(180deg, #f4f4f6, #9a9ca4 45%, #e8e8ec 60%, #6d6f78); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
-  .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  .pocket { position: relative; aspect-ratio: 63 / 88; padding: 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 4px;
-    background: rgba(255,255,255,.04); overflow: hidden; }
+  .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .pocket { position: relative; aspect-ratio: 63 / 88; padding: 2px; border: 1px solid rgba(255,236,200,.2); border-radius: 3px;
+    background: rgba(255,236,190,.06); overflow: hidden; }
   .pocket.emptyP { border-style: dashed; border-color: rgba(255,255,255,.07); background: none; }
-  .pocket img.cardImg { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; display: block; }
+  .pocket img.cardImg { width: 100%; height: 100%; object-fit: contain; border-radius: 3px; display: block; } /* carte entière, jamais rognée */
   /* reflet de la pochette plastique + bord d'ouverture en haut */
   .pocket::after { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.08) 100%);
@@ -374,7 +373,7 @@
   .bTab small { font-size: 17px; opacity: .8; }
   .bLogo { height: 44px; max-width: 120px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
   .bSym { height: 34px; width: 34px; object-fit: contain; filter: invert(1) drop-shadow(0 1px 1px rgba(255,255,255,.4)); opacity: .85; }
-  .bPageNo { margin-top: 8px; text-align: right; font-family: 'VT323', monospace; font-size: 17px; color: rgba(255,255,255,.4); }
+  .bPageNo { margin-top: 6px; padding-right: 4px; text-align: right; font-family: 'VT323', monospace; font-size: 17px; color: rgba(255,255,255,.4); }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -795,13 +794,13 @@ const analysed = () => rows.filter(x => (!af.set || setOf(x) === af.set) && (!af
 function filtersBar(st, fields, note) {
   const n = Object.values(st).filter(Boolean).length;
   const sel = ([k, label, all, opts]) => `<label><small>${label}</small><select class="field" data-af="${k}"><option value="">${all}</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${st[k] === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-  return `<details class="filters${n ? ' on' : ''}"${n || afOpen ? ' open' : ''}><summary>Filtres${n ? ` · ${n} actif${n > 1 ? 's' : ''}` : ''}</summary>
-    <div class="fgrid">${fields.map(sel).join('')}</div>${n ? '<button type="button" class="chg" id="afReset">Effacer les filtres</button>' : ''}
+  return `<details class="filters${n ? ' on' : ''}"${n || afOpen ? ' open' : ''}><summary>Filtres${n ? ` · ${n} actif${n > 1 ? 's' : ''}<button type="button" class="fx" id="afReset" aria-label="Effacer les filtres">✕</button>` : ''}</summary>
+    <div class="fgrid">${fields.map(sel).join('')}</div>
     ${note ? `<p>${note}</p>` : ''}</details>`;
 }
 function wireFilters(st) {
   document.querySelectorAll('[data-af]').forEach(sel => sel.addEventListener('change', () => { st[sel.dataset.af] = sel.value; afOpen = true; render(); }));
-  $('afReset')?.addEventListener('click', () => { Object.keys(st).forEach(k => st[k] = ''); render(); });
+  $('afReset')?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); Object.keys(st).forEach(k => st[k] = ''); render(); }); // sans replier le bloc
   document.querySelector('.filters').addEventListener('toggle', e => afOpen = e.target.open);
 }
 const statFilters = () => filtersBar(af, [
@@ -966,9 +965,12 @@ function render() {
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
-  $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown)
+  $('list').innerHTML = filter === 'binder' ? binderFilters() + `<div class="mode bsort"><button type="button" data-bsort="set"${bsort === 'set' ? ' class="on"' : ''}>Par série</button><button type="button" data-bsort="gen"${bsort === 'gen' ? ' class="on"' : ''}>Par génération</button></div>` + binderView(shown)
     : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
-  if (filter === 'binder') wireFilters(bf);
+  if (filter === 'binder') {
+    wireFilters(bf);
+    document.querySelectorAll('[data-bsort]').forEach(b => b.addEventListener('click', () => { bsort = b.dataset.bsort; localStorage.setItem('bsort', bsort); render(); }));
+  }
 }
 
 // Type de chaque carte Wizards (TCGdex, figé le 14/12/2026) : G plante, R feu, W eau, L électrique, P psy, F combat,
@@ -982,35 +984,49 @@ function setLogo(set) {
   const p = SET_DIR[set] + '/' + set + '/logo.webp';
   return `<img class="bLogo" src="${ASSETS}${set === 'base1' ? 'en' : 'fr'}/${p}" data-en="${ASSETS}en/${p}" alt="" onerror="if(this.dataset.en&&this.src!==this.dataset.en)this.src=this.dataset.en;else this.remove()">`;
 }
-// Binder : une section par série (logo en tête), cartes rangées par couleur puis par numéro, 9 par page.
+// Binder : une section par série (logo en tête) ou par génération de Pokémon (1 = n° 1 à 151, 2 = 152 à 251).
+// Dans chaque section : par type (Plante, Feu…) puis par n° du Pokédex ; un type ne partage jamais sa page avec un autre. 9 cartes par page.
+let bsort = localStorage.getItem('bsort') === 'gen' ? 'gen' : 'set';
+const GEN = { g1: ['Génération 1', 'Kanto', 151], g2: ['Génération 2', 'Johto', 100], tr: ['Dresseurs et énergies', '', 0] };
 function binderView(list) {
   if (!list.length) return '<p class="empty">Aucune carte</p>';
   const groups = {};
   for (const x of list) {
-    const p = (x.r[C.img] || '').split('/').slice(-2), t = WIZ_TYPES[p[0]] && WIZ_TYPES[p[0]][p[1]];
-    const g = t ? p[0] : 'autres';
-    (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, ti: t ? TYPE_ORDER.indexOf(t) : 99, d: dexOf(wizName.get(x.r[C.img]), x.r[C.name]) || 999 });
+    const p = (x.r[C.img] || '').split('/').slice(-2), t = tcgType(x), d = dexOf(wizName.get(x.r[C.img]), x.r[C.name]);
+    const g = bsort === 'gen' ? (!d ? (t ? 'tr' : 'autres') : d <= 151 ? 'g1' : 'g2') : t ? p[0] : 'autres';
+    (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, t, ti: t ? TYPE_ORDER.indexOf(t) : 99, d: d || 999, si: WIZ.indexOf(p[0]) });
   }
-  const order = WIZ.filter(id => groups[id]).concat(groups.autres ? ['autres'] : []);
+  const order = (bsort === 'gen' ? ['g1', 'g2', 'tr'] : WIZ).filter(id => groups[id]).concat(groups.autres ? ['autres'] : []);
   const pocket = x => { const r = x.r, img = r[C.img];
     return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
       ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}</button>`; };
   const sections = order.map(g => {
-    const cards = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.n - b.n || a.x.key.localeCompare(b.x.key)).map(c => c.x);
+    const sorted = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.si - b.si || a.n - b.n || a.x.key.localeCompare(b.x.key));
     const pages = [];
-    for (let i = 0; i < cards.length; i += 9) pages.push(cards.slice(i, i + 9));
-    return { g, cards, pages };
+    sorted.forEach((c, i) => { // nouvelle page quand la page est pleine ou que le type change
+      if (!i || c.t !== sorted[i - 1].t || pages[pages.length - 1].cards.length === 9) pages.push({ t: c.t, cards: [] });
+      pages[pages.length - 1].cards.push(c.x);
+    });
+    return { g, cards: sorted.map(c => c.x), pages };
   });
   const total = sections.reduce((s, x) => s + x.pages.length, 0);
   let pageNo = 0;
-  return `<div class="binder"><div class="bLabel"><b>Ma collection</b><small>${list.length} carte${list.length > 1 ? 's' : ''}</small></div>${
+  return `<div class="binder">${
     sections.map(({ g, cards, pages }) => {
-      const owned = new Set(cards.map(x => (x.r[C.img] || '').split('/').pop())).size, size = g === 'autres' ? 0 : Object.keys(WIZ_TYPES[g]).length;
-      const name = g === 'autres' ? 'Autres cartes' : g === 'basep' ? 'Promos Black Star' : setNames[g] || g;
-      return `<div class="bTab">${g === 'autres' ? '' : setLogo(g)}<div><b>${esc(name)}</b><small>${size ? `${owned} / ${size} cartes` : `${cards.length} carte${cards.length > 1 ? 's' : ''}`}</small></div></div>${
+      const nb = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
+      let head;
+      if (GEN[g]) { // génération : nombre de Pokémon différents sur le total de la génération
+        const [title, region, size] = GEN[g], species = new Set(cards.map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name]))).size;
+        head = `<div><b>${title}</b><small>${size ? `${region} · ${species} / ${size} Pokémon` : nb}</small></div>`;
+      } else {
+        const owned = new Set(cards.map(x => (x.r[C.img] || '').split('/').pop())).size, size = g === 'autres' ? 0 : Object.keys(WIZ_TYPES[g]).length;
+        const name = g === 'autres' ? 'Autres cartes' : g === 'basep' ? 'Promos Black Star' : setNames[g] || g;
+        head = `${g === 'autres' ? '' : setLogo(g)}<div><b>${esc(name)}</b><small>${size ? `${owned} / ${size} cartes` : nb}</small></div>`;
+      }
+      return `<div class="bTab">${head}</div>${
         pages.map(p => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
-          p.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.length)}</div><div class="bPageNo">page ${++pageNo} / ${total}</div></section>`).join('')}`;
+          p.cards.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.cards.length)}</div><div class="bPageNo">${p.t && TCG_TYPE[p.t] ? TCG_TYPE[p.t] + ' · ' : ''}page ${++pageNo} / ${total}</div></section>`).join('')}`;
     }).join('')
   }</div>`;
 }
