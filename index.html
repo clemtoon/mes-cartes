@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-17"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-18"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -550,6 +550,8 @@ const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
 let data = [];
+const subLine = () => { $('sub').textContent = `${rows.length} cartes · ${rows.filter(x => x.sold).length} vendues`
+  + (outbox.length ? ` · ⏳ ${outbox.length} en attente` : ''); };
 function load(values) {
   data = values;
   rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
@@ -559,7 +561,7 @@ function load(values) {
   $('sellers').innerHTML = [...new Set(sellers)].sort().map(n => `<option value="${esc(n)}">`).join('');
   // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
   const inTab = t => rows.filter(x => x.tab === t), todo = inTab('todo'), sold = inTab('sold'), kept = inTab('binder');
-  $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues`;
+  subLine();
   $('sTodo').textContent = todo.length;
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
@@ -601,7 +603,7 @@ async function api(action, ...args) {
     if (wait) await new Promise(r => setTimeout(r, wait));
     try { res = await call(key, action, args); break; } catch (e) { if (!e.retry || wait === 4000) throw e; }
   }
-  if (res.auth) { localStorage.removeItem('key'); gate(); }
+  if (res.auth) { localStorage.removeItem('key'); gate(); throw Object.assign(new Error(res.error), { auth: true }); }
   if (res.error) throw new Error(res.error);
   return res.data;
 }
@@ -625,30 +627,60 @@ function gate() {
 }
 
 // Enregistrement sans attente : l'écran change tout de suite, la base suit en arrière-plan.
-// pending = enregistrements en cours ; gen change à chaque enregistrement, pour ignorer une lecture partie avant.
-let loading = null, pending = 0, gen = 0;
+// Chaque modification entre dans une file gardée sur le téléphone, envoyée dans l'ordre dès que le réseau le permet :
+// sans réseau (live, métro), rien n'est perdu, même si l'app est fermée. Renvoyer une opération est sans danger
+// (ajout et suppression déjà faits sont ignorés par la base, une modification réécrit les mêmes valeurs).
+// gen change à chaque enregistrement, pour ignorer une lecture partie avant.
+let loading = null, gen = 0, outbox = [];
+try { outbox = JSON.parse(localStorage.getItem('outbox') || '[]'); } catch (e) {}
+const keepOutbox = () => { try { localStorage.setItem('outbox', JSON.stringify(outbox)); } catch (e) {} };
+const failHandlers = new Map(); // opération → rouvrir la fiche si la base la refuse (pendant cette session seulement)
+let flushing = null, retryTimer = null;
 function reload(manual) {
   if (!localStorage.getItem('key')) return Promise.resolve(gate());
   if (loading) return loading;
   $('refresh').classList.add('spin');
   const g = gen;
-  loading = api('rows').then(d => { if (!pending && g === gen) show(d); })
+  loading = api('rows').then(d => { if (!outbox.length && g === gen) show(d); })
     .catch(err => { if (manual || !rows.length) fail(err); }) // en fond, la liste gardée reste affichée sans message
     .finally(() => { loading = null; $('refresh').classList.remove('spin'); });
   return loading;
 }
 function save(action, args, change, onFail) {
+  const id = newUid();
+  outbox.push({ id, action, args }); keepOutbox(); gen++;
+  if (onFail) failHandlers.set(id, onFail);
   load(change(data.map(r => r.slice())));
-  pending++; gen++;
-  return api(action, ...args).then(d => { if (--pending === 0) show(d); })
-    .catch(err => {
-      pending--;
-      // Retour au dernier état confirmé par la base (gardé sur le téléphone par show).
-      if (!pending) try { load(JSON.parse(localStorage.getItem('rows'))); } catch (e) {}
-      toast('Pas enregistré : ' + String(err && err.message || err));
-      if (onFail) onFail();
-    });
+  try { localStorage.setItem('rows', JSON.stringify(data)); } catch (e) {} // rouverte, l'app montre aussi ce qui attend
+  flush();
 }
+// Envoie la file dans l'ordre. Réseau absent : on garde tout et on réessaie (retour du réseau, retour sur l'app, 30 s).
+// Refus de la base (donnée invalide, carte supprimée ailleurs) : l'opération est retirée et la liste revient à la base.
+function flush() {
+  if (flushing || !outbox.length || !localStorage.getItem('key')) return flushing;
+  clearTimeout(retryTimer);
+  flushing = (async () => {
+    let last = null;
+    while (outbox.length) {
+      const op = outbox[0];
+      try { last = await api(op.action, ...op.args); }
+      catch (err) {
+        if (err.retry || err.auth) { retryTimer = setTimeout(flush, 30000); subLine(); return; }
+        toast('Pas enregistré : ' + String(err && err.message || err));
+        const f = failHandlers.get(op.id); if (f) f();
+        last = null;
+      }
+      outbox.shift(); keepOutbox(); failHandlers.delete(op.id);
+    }
+    gen++;
+    // Après un refus : relire la base (après une lecture déjà en cours, dont le résultat sera ignoré car partie avant).
+    if (last) show(last); else { subLine(); Promise.resolve(loading).then(() => reload()); }
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+// Message après un enregistrement : sans réseau, dire que c'est gardé.
+const done = msg => toast(navigator.onLine ? msg : 'Pas de réseau : gardé sur le téléphone, envoi automatique au retour');
+window.addEventListener('online', () => flush());
 const today = () => new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const frDate = iso => iso ? iso.split('-').reverse().join('/') : '';
 const dec2 = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -675,9 +707,7 @@ function rowFromCard(c, old) {
   r[C.soldOn] = !vente ? '' : c.soldOn ? frDate(c.soldOn) : r[C.soldOn] || today();
   return r;
 }
-const adding = new Set();
 const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('');
-const saving = uid => adding.has(uid) && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
 
 function card({ r, uid, sold, tab }) {
   const dex = tab === 'todo' ? dexOf(wizName.get(r[C.img]), r[C.name]) : 0;
@@ -1117,7 +1147,7 @@ addForm.addEventListener('touchend', () => {
 });
 $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]');
-  if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x && saving(x.uid)) return; if (x) openSheet(true, x); else reload(); }
+  if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x) openSheet(true, x); else reload(); }
 });
 
 // État facultatif : retoucher l'état choisi le désélectionne.
@@ -1134,14 +1164,15 @@ addForm.addEventListener('submit', e => {
                  cond: (addForm.querySelector('[name=cond]:checked') || {}).value || '' };
   const was = editing, old = was && data.find(r => r[C.uid] === was.uid);
   const r = rowFromCard(card, old);
-  if (!was) { card.uid = r[C.uid] = newUid(); adding.add(card.uid); }
+  if (!was) card.uid = r[C.uid] = newUid();
+  // Date de vente fixée maintenant : envoyée plus tard, la vente garde son jour.
+  if (card.vente.trim() && !card.soldOn) card.soldOn = toInputDate(r[C.soldOn]);
   openSheet(false);
   // En cas d'échec, la fiche se rouvre avec ce qui avait été saisi : rien n'est perdu.
   save(was ? 'update' : 'add', was ? [was.uid, card] : [card],
     d => was ? d.map(x => x[C.uid] === was.uid ? r : x) : d.concat([r]),
-    () => openSheet(true, { uid: was ? was.uid : '', r }, !was))
-    .finally(() => adding.delete(card.uid));
-  toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
+    () => openSheet(true, { uid: was ? was.uid : '', r }, !was));
+  done(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
   if (!was) { $('q').value = card.name; setFilter(card.binder ? 'binder' : 'todo'); }
 });
 
@@ -1152,19 +1183,18 @@ $('delBtn').addEventListener('click', () => {
   const uid = editing.uid;
   openSheet(false);
   save('delete', [uid], d => d.filter(r => r[C.uid] !== uid));
-  toast('Carte supprimée');
+  done('Carte supprimée');
 });
 
 // Marquer une carte vendue
 $('list').addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, uid = f.dataset.uid, price = f.price.value.trim();
-  if (saving(uid)) return;
-  save('sold', [uid, price], d => d.map(r => {
+  save('sold', [uid, price, toInputDate(today())], d => d.map(r => {
     if (r[C.uid] !== uid) return r;
     setSale(r, price); r[C.soldOn] = today(); return r;
   }));
-  toast('Vente enregistrée ✓');
+  done('Vente enregistrée ✓');
 });
 
 let cached = null;
@@ -1177,7 +1207,7 @@ function checkUpdate() {
     if (m && m[1] !== mine) location.reload();
   }).catch(() => {});
 }
-$('refresh').addEventListener('click', () => { checkUpdate(); reload(true); });
+$('refresh').addEventListener('click', () => { checkUpdate(); flush(); reload(true); });
 const bar = document.querySelector('.sticky');
 let lastY = 0;
 const onScroll = () => {
@@ -1187,7 +1217,8 @@ const onScroll = () => {
 };
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 // Retour sur l'app (si le réseau dort encore, api() réessaie).
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); reload(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); flush(); reload(); } });
+flush(); // ce qui attendait depuis la dernière fois
 const first = reload();
 // Écran de chargement : retiré quand les polices sont prêtes et la liste affichée (gardée, sinon reçue), 0,4 s mini, 2,5 s maxi.
 const t0 = Date.now();
