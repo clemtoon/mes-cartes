@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-26"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-27"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -254,7 +254,9 @@
   .sheet:not(.editing) .editOnly { display: none; }
   .sheet.editing .newOnly { display: none; }
   .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  /* En lot, frais et port se saisissent une fois en haut : pas de case par carte. */
+  .sheet.lotOn .row3 { grid-template-columns: 1fr; } .sheet.lotOn .row3 [name=frais], .sheet.lotOn .row3 [name=fdp] { display: none; }
   #lotInfo { display: block; color: var(--mauve); font-size: 16px; margin: 4px 0 2px; }
   .rowSale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 
@@ -431,7 +433,11 @@
         <input class="field" id="lotN" inputmode="numeric" placeholder="Nb de cartes" aria-label="Nombre de cartes du lot">
         <input class="field" id="lotPrix" inputmode="decimal" placeholder="Prix du lot €" aria-label="Prix total du lot">
       </div>
-      <small id="lotInfo">Frais et port : ceux du lot entier, divisés entre les cartes.</small>
+      <div class="lotRow">
+        <input class="field" id="lotFrais" inputmode="decimal" placeholder="Frais du lot €" aria-label="Frais plateforme du lot entier">
+        <input class="field" id="lotFdp" inputmode="decimal" placeholder="Port du lot €" aria-label="Frais de port du lot entier">
+      </div>
+      <small id="lotInfo">Frais et port du lot entier : divisés entre les cartes.</small>
     </div>
     <div class="acWrap">
       <input class="field" name="name" placeholder="Nom de la carte" aria-label="Nom de la carte" required autocomplete="off">
@@ -1143,7 +1149,7 @@ function setMode(m) {
   lotMode = m === 'lot';
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $('lotBox').hidden = !lotMode;
-  el.frais.placeholder = lotMode ? 'Frais lot' : 'Frais'; el.fdp.placeholder = lotMode ? 'FDP lot' : 'FDP';
+  addForm.classList.toggle('lotOn', lotMode);
   lotLabels();
 }
 // Prix proposé pour la carte en cours : ce qui reste du prix du lot, divisé par les cartes restantes.
@@ -1156,11 +1162,12 @@ function lotLabels() {
   const n = lot ? lot.n : lotN(), k = lot ? lot.k : 1;
   $('formTitle').textContent = editing ? $('formTitle').textContent : lotMode && n ? `Lot · carte ${k} / ${n}` : 'Nouvelle carte';
   if (!editing) $('submitBtn').textContent = lotMode && n ? `Ajouter la carte ${k} / ${n}` : 'Ajouter la carte';
-  const prix = $('lotPrix').value.trim();
-  $('lotInfo').textContent = (n ? n + ' cartes' + (prix ? ' · ' + prix + ' € le lot' : '') + '. ' : '') + 'Frais et port : ceux du lot entier, divisés entre les cartes.';
+  const prix = $('lotPrix').value.trim(), fr = num($('lotFrais').value), fd = num($('lotFdp').value);
+  const part = n && (fr || fd) ? ' Par carte : ' + [fr && 'frais ' + toField(fr / n) + ' €', fd && 'port ' + toField(fd / n) + ' €'].filter(Boolean).join(', ') + '.' : '';
+  $('lotInfo').textContent = (n ? n + ' cartes' + (prix ? ' · ' + prix + ' € le lot' : '') + '.' : 'Frais et port du lot entier : divisés entre les cartes.') + part;
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (!lot) setMode(b.dataset.mode); }));
-['lotN', 'lotPrix'].forEach(id => $(id).addEventListener('input', () => { el.achat.value = lotShare(); lotLabels(); }));
+['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).addEventListener('input', () => { el.achat.value = lotShare(); lotLabels(); }));
 
 function openSheet(open, x, asNew) {
   $('sheetWrap').classList.toggle('open', open);
@@ -1196,10 +1203,10 @@ function openSheet(open, x, asNew) {
   // Carte suivante d'un lot : les informations communes restent, verrouillées pour garder la répartition juste.
   if (!x && lot) {
     $('lotN').value = lot.n; $('lotPrix').value = lot.prixText;
-    el.frais.value = lot.fraisText; el.fdp.value = lot.fdpText; el.date.value = lot.date;
+    $('lotFrais').value = lot.fraisText; $('lotFdp').value = lot.fdpText; el.date.value = lot.date;
     el.platform.value = lot.platform; el.seller.value = lot.seller; el.binder.checked = lot.binder;
   }
-  ['lotN', 'lotPrix', 'frais', 'fdp'].forEach(id => ($(id) || el[id]).readOnly = !!lot);
+  ['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).readOnly = !!lot);
   setMode(!x && lot ? 'lot' : 'one');
   if (!x && lot) el.achat.value = lotShare();
   loadWiz();
@@ -1251,8 +1258,8 @@ addForm.addEventListener('submit', e => {
     if (!lot) {
       const n = lotN();
       if (!n) return toast('Indique le nombre de cartes du lot (2 à 50)');
-      lot = { n, k: 1, paid: 0, fraisDone: 0, fdpDone: 0, prixText: $('lotPrix').value, fraisText: el.frais.value, fdpText: el.fdp.value,
-              frais: num(el.frais.value), fdp: num(el.fdp.value), date: el.date.value, platform: el.platform.value, seller: el.seller.value, binder: el.binder.checked };
+      lot = { n, k: 1, paid: 0, fraisDone: 0, fdpDone: 0, prixText: $('lotPrix').value, fraisText: $('lotFrais').value, fdpText: $('lotFdp').value,
+              frais: num($('lotFrais').value), fdp: num($('lotFdp').value), date: el.date.value, platform: el.platform.value, seller: el.seller.value, binder: el.binder.checked };
     }
     // Frais à parts égales ; la dernière carte prend le reste, pour que la somme fasse exactement le total du lot.
     const last = lot.k === lot.n, fr = last ? lot.frais - lot.fraisDone : r2(lot.frais / lot.n), fd = last ? lot.fdp - lot.fdpDone : r2(lot.fdp / lot.n);
