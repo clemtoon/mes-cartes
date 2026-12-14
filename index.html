@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-15"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-16"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -172,7 +172,7 @@
 
   .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
            background: var(--ink); color: var(--creme); border: 3px solid var(--a); padding: 10px 14px; font-size: 20px; transition: .2s; z-index: 30;
-           width: max-content; max-width: 88vw; text-align: center; }
+           width: max-content; max-width: 88vw; text-align: center; pointer-events: none; } /* même invisible, il recouvrait le bouton Enregistrer */
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* Images de cartes */
