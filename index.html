@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-14"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-15"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -151,8 +151,8 @@
            padding: 0 10px; font-size: 22px; outline: 0; -webkit-appearance: none; appearance: none; color: var(--ink); }
   .field:focus { border-color: var(--a); }
   /* iOS : le champ date a une largeur minimale propre, on la neutralise pour qu'il tienne dans la grille. */
-  input[type=date].field { display: block; text-align: left; }
-  input[type=date].field::-webkit-date-and-time-value { text-align: left; }
+  input[type=date].field { display: block; text-align: center; }
+  input[type=date].field::-webkit-date-and-time-value { text-align: center; }
   .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .row2 { display: grid; grid-template-columns: 136px repeat(3, minmax(0, 1fr)); gap: 6px; }
   .row2 .field { padding-left: 6px; padding-right: 4px; min-width: 0; }
@@ -251,6 +251,40 @@
   .rowSale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 
   /* Onglet Stats */
+  /* Séparateur des milliers : VT323 n'a pas d'espace fine, la police de secours la rend aussi large qu'un chiffre. */
+  .th { display: inline-block; width: .2em; }
+  /* État de la carte (couleurs de l'échelle Cardmarket) */
+  .c-MT { --cc: #2fb6c9; }
+  .c-NM { --cc: #3fae49; }
+  .c-EX { --cc: #9cc43b; }
+  .c-GD { --cc: #e2b93b; }
+  .c-LP { --cc: #f0952e; }
+  .c-PL { --cc: #e0583a; }
+  .c-PO { --cc: #b8322e; }
+  .tag.cond { background: var(--cc); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+  .conds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cond input { display: none; }
+  .cond span { display: block; text-align: center; font: 8px/1 var(--pixel); padding: 12px 0 10px; background: var(--surface-2); border: 3px solid var(--ink); border-bottom-width: 6px; border-bottom-color: var(--cc); }
+  .cond input:checked + span { background: var(--cc); color: #fff; text-shadow: 1px 1px 0 var(--ink); border-bottom-color: var(--ink); }
+  /* Filtres facultatifs des pages Stats et Marge */
+  .filters { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin-bottom: 14px; }
+  .filters summary { font: 9px/1 var(--pixel); padding: 12px; cursor: pointer; color: var(--coque); list-style: none; }
+  .filters summary::before { content: '▸ '; } .filters[open] summary::before { content: '▾ '; }
+  .filters.on summary { background: var(--jaune); }
+  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
+  .fgrid small { display: block; font: 7px/1.6 var(--pixel); color: var(--mauve); }
+  .fgrid select { width: 100%; min-width: 0; }
+  .filters p { margin: 8px 12px 12px; color: var(--mauve); font-size: 16px; }
+  .filters .chg { margin: 10px 12px 0; }
+  /* Couleurs des analyses : pastilles de marge %, de délai, liseré des KPI et des titres. */
+  .pp { font-style: normal; padding: 1px 4px 0; border: 2px solid var(--ink); font-size: 18px; }
+  .pneg { background: var(--red); color: var(--creme); } .plow { background: #ffcf8a; }
+  .fast { background: var(--g2); } .mid { background: var(--jaune); } .slow { background: #ff9a7a; }
+  .kpis .kpi { box-shadow: 4px 4px 0 var(--ink), inset 0 5px 0 var(--k, var(--a)); padding-top: 12px; }
+  .kpis .kpi:nth-child(3n+2) { --k: var(--jaune); } .kpis .kpi:nth-child(3n) { --k: var(--g2); }
+  .kpi b.pos { color: var(--g3); } .kpi b.neg { color: var(--red); }
+  .panel h3::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; background: var(--h, var(--a)); box-shadow: 2px 2px 0 var(--ink); }
+  .panel:nth-of-type(3n+2) h3::before { --h: var(--jaune); } .panel:nth-of-type(3n) h3::before { --h: var(--g2); }
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
   .kpi { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px; }
   .kpi small { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
@@ -258,7 +292,7 @@
   .panel { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px; margin-bottom: 14px; }
   .panel h3 { margin: 0 0 6px; font: 10px/1.4 var(--pixel); color: var(--coque); }
   .panel > p { margin: 0 0 10px; color: var(--mauve); font-size: 18px; }
-  .mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 44px minmax(0, 1fr) minmax(0, 1fr) 58px; gap: 6px; align-items: baseline; padding: 5px 0; font-size: 20px; border-top: 2px dotted var(--ink); }
+  .mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 40px minmax(0, 1fr) minmax(0, 1fr) 70px; gap: 6px; align-items: baseline; padding: 5px 0; font-size: 20px; border-top: 2px dotted var(--ink); }
   .mrow > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
   .mrow > :first-child { text-align: left; }
   .mrow b { font-weight: 400; color: var(--g3); } .mrow b.neg { color: var(--red); }
@@ -400,6 +434,9 @@
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
       <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
     </div>
+    <div class="conds" role="radiogroup" aria-label="État de la carte (facultatif)">
+      <label class="cond c-MT" title="Mint"><input type="radio" name="cond" value="MT"><span>MT</span></label><label class="cond c-NM" title="Near Mint"><input type="radio" name="cond" value="NM"><span>NM</span></label><label class="cond c-EX" title="Excellent"><input type="radio" name="cond" value="EX"><span>EX</span></label><label class="cond c-GD" title="Good"><input type="radio" name="cond" value="GD"><span>GD</span></label><label class="cond c-LP" title="Light Played"><input type="radio" name="cond" value="LP"><span>LP</span></label><label class="cond c-PL" title="Played"><input type="radio" name="cond" value="PL"><span>PL</span></label><label class="cond c-PO" title="Poor"><input type="radio" name="cond" value="PO"><span>PO</span></label>
+    </div>
     <div class="row3">
       <input class="field" name="achat" inputmode="decimal" placeholder="Achat €" aria-label="Prix d'achat" required>
       <input class="field" name="frais" inputmode="decimal" placeholder="Frais" aria-label="Frais plateforme">
@@ -430,7 +467,7 @@ window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = 
 <script>
 (() => { // portée propre : évite les conflits avec les variables globales injectées par Apps Script
 // Colonnes du tableau, dans l'ordre de l'onglet
-const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18, note: 19 };
+const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18, note: 19, cond: 20 };
 let rows = [], filter = 'todo';
 
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
@@ -507,7 +544,9 @@ function marginStyle(pctText) {
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function num(v) { return parseFloat(String(v || '').replace(/[^\d,.-]/g, '').replace(',', '.')) || 0; }
-const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
+const CONDS = [["MT","Mint"],["NM","Near Mint"],["EX","Excellent"],["GD","Good"],["LP","Light Played"],["PL","Played"],["PO","Poor"]]; // état de la carte, échelle Cardmarket
+const CONDNAME = Object.fromEntries(CONDS);
+const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/[\s\u202f]/g, '<i class="th"></i>') + ' €'; // HTML : à mettre en innerHTML
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
 let data = [];
@@ -525,7 +564,7 @@ function load(values) {
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
   $('sPct').textContent = soldCost ? (soldMargin / soldCost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
-  $('sMargin').textContent = money(soldMargin, 0);
+  $('sMargin').innerHTML = money(soldMargin, 0);
   render();
 }
 
@@ -617,16 +656,16 @@ const dec2 = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumF
 function setSale(r, vente) {
   const cost = num(r[C.total]), v = num(vente);
   r[C.vente] = vente;
-  r[C.marge] = vente === '' ? '' : r[C.total] === '…' ? '…' : money(v - cost);
+  r[C.marge] = vente === '' ? '' : r[C.total] === '…' ? '…' : dec2(v - cost) + ' €';
   r[C.margePct] = vente === '' || !cost ? (vente === '' ? '' : '…') : ((v - cost) / cost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '%';
 }
 // Ligne affichée tout de suite à partir du formulaire ; les objectifs +15/30/50 % attendent le calcul du Sheet (« … »).
 function rowFromCard(c, old) {
-  const r = old ? old.slice() : Array(C.note + 1).fill('');
+  const r = old ? old.slice() : Array(C.cond + 1).fill('');
   const costChanged = !old || ['achat', 'frais', 'fdp'].some(k => num(old[C[k]]) !== num(c[k]));
   Object.assign(r, { [C.name]: c.name, [C.date]: frDate(c.date), [C.ed1]: c.ed1 ? 'x' : '', [C.holo]: c.holo ? 'x' : '',
     [C.achat]: c.achat, [C.frais]: c.frais, [C.fdp]: c.fdp, [C.img]: c.id, [C.seller]: c.seller,
-    [C.binder]: c.binder ? 'x' : '', [C.note]: c.note.trim() });
+    [C.binder]: c.binder ? 'x' : '', [C.note]: c.note.trim(), [C.cond]: c.cond });
   if (costChanged) {
     r[C.total] = dec2(num(c.achat) + num(c.frais) + num(c.fdp));
     r[C.p15] = r[C.p30] = r[C.p50] = '…';
@@ -652,7 +691,7 @@ function card({ r, uid, sold, tab }) {
         <span class="name">${esc(r[C.name])}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
-        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
+        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
         <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex)}" alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
@@ -690,8 +729,38 @@ function daysBetween(a, b) {
 }
 const SLEEP_DAYS = 60; // une carte invendue depuis plus longtemps « dort »
 
+// Filtres facultatifs des pages Stats et Marge, gardés le temps de la session.
+const af = { period: '', set: '', kind: '', cond: '' };
+let afOpen = false;
+const kindOf = x => x.r[C.ed1] && x.r[C.holo] ? 'ED1 holo' : x.r[C.ed1] ? 'ED1' : x.r[C.holo] ? 'Holo' : 'Autres';
+const PERIODS = { 30: ['30 derniers jours', 30], 90: ['3 derniers mois', 91], 365: ['12 derniers mois', 365], y: ['Cette année'] };
+function inPeriod(day) {
+  if (!af.period) return true;
+  if (!day) return false;
+  const now = new Date();
+  return af.period === 'y' ? day.getFullYear() === now.getFullYear() : (now - day) / 864e5 <= PERIODS[af.period][1];
+}
+// Ventes : filtrées par date de vente ; stock : par date d'achat.
+const analysed = () => rows.filter(x => (!af.set || setOf(x) === af.set) && (!af.kind || kindOf(x) === af.kind)
+  && (!af.cond || (x.r[C.cond] || '') === af.cond) && inPeriod(parseDay(x.r[x.sold ? C.soldOn : C.date])));
+function filtersBar() {
+  const n = Object.values(af).filter(Boolean).length;
+  const sel = (k, label, all, opts) => `<label><small>${label}</small><select class="field" data-af="${k}"><option value="">${all}</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${af[k] === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const sets = [...new Set(rows.map(setOf))].sort((a, b) => a.localeCompare(b, 'fr'));
+  return `<details class="filters${n ? ' on' : ''}"${n || afOpen ? ' open' : ''}><summary>Filtres${n ? ` · ${n} actif${n > 1 ? 's' : ''}` : ''}</summary>
+    <div class="fgrid">
+      ${sel('period', 'Période', 'Tout', Object.entries(PERIODS).map(([k, [t]]) => [k, t]))}
+      ${sel('set', 'Extension', 'Toutes', sets.map(x => [x, x]))}
+      ${sel('kind', 'Type', 'Tous', ['ED1 holo', 'ED1', 'Holo', 'Autres'].map(x => [x, x]))}
+      ${sel('cond', 'Etat', 'Tous', CONDS.map(([c, t]) => [c, c + ' · ' + t]))}
+    </div>${n ? '<button type="button" class="chg" id="afReset">Effacer les filtres</button>' : ''}
+    <p>Ventes filtrées par date de vente, stock par date d'achat.</p></details>`;
+}
+const tierOf = p => p < 0 ? 'pneg' : p < .15 ? 'plow' : p < .3 ? 't1' : p < .5 ? 't2' : 't3';
+const speedOf = d => d <= 14 ? 'fast' : d <= 45 ? 'mid' : 'slow';
 function stats() {
-  const sold = rows.filter(x => x.sold), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
+  const R = analysed();
+  const sold = R.filter(x => x.sold), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
   // Marge par mois de vente, 12 derniers mois avec au moins une vente.
   const byMonth = new Map();
   dated.forEach(x => {
@@ -704,16 +773,16 @@ function stats() {
   const now = new Date(), thisMonth = byMonth.get(now.getFullYear() * 100 + now.getMonth());
   const delays = dated.map(x => daysBetween(x.r[C.date], x.r[C.soldOn])).filter(d => d != null);
   const avgDelay = delays.length ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : null;
-  const sleeping = rows.filter(x => x.tab === 'todo').map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
+  const sleeping = R.filter(x => x.tab === 'todo').map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
     .filter(o => o.age != null && o.age > SLEEP_DAYS).sort((a, b) => b.age - a.age);
   const label = d => d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
   // Valeur du stock à vendre : ce qu'il a coûté, et ce qu'il rapporterait vendu à chaque palier.
-  const todo = rows.filter(x => x.tab === 'todo'), sumOf = (l, col) => l.reduce((t, x) => t + num(x.r[col]), 0);
+  const todo = R.filter(x => x.tab === 'todo'), sumOf = (l, col) => l.reduce((t, x) => t + num(x.r[col]), 0);
   const stockCost = sumOf(todo, C.total);
   const tiers = [['+15 %', C.p15], ['+30 %', C.p30], ['+50 %', C.p50]].map(([k, col]) => ({ k, ca: sumOf(todo, col) }));
   // Par extension : cartes en stock et leur coût, cartes vendues et délai moyen de vente (ventes datées).
   const bySet = new Map();
-  rows.filter(x => x.tab !== 'binder').forEach(x => {
+  R.filter(x => x.tab !== 'binder').forEach(x => {
     const k = setOf(x), g = bySet.get(k) || { k, stock: 0, cost: 0, sold: 0, days: [] };
     if (x.sold) { g.sold++; const d = daysBetween(x.r[C.date], x.r[C.soldOn]); if (d != null) g.days.push(d); }
     else { g.stock++; g.cost += num(x.r[C.total]); }
@@ -723,21 +792,21 @@ function stats() {
   const undated = sold.length - dated.length;
 
   return `<div class="kpis">
-      <div class="kpi"><small>Marge ce mois</small><b>${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
+      <div class="kpi"><small>Marge ce mois</small><b class="${thisMonth ? (thisMonth.marge < 0 ? 'neg' : 'pos') : ''}">${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
       <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
-      <div class="kpi"><small>Cartes qui dorment</small><b>${sleeping.length}</b></div>
+      <div class="kpi"><small>Cartes qui dorment</small><b class="${sleeping.length ? 'neg' : 'pos'}">${sleeping.length}</b></div>
     </div>
     <div class="panel">
       <h3>Valeur du stock</h3>
       <p>${todo.length} cartes à vendre · coût ${money(stockCost, 0)}</p>
       <div class="vrow vhead"><span>Vendu à</span><span>Rapporterait</span><span>Marge</span></div>
-      ${tiers.map(t => `<div class="vrow"><span>${t.k}</span><span>${money(t.ca, 0)}</span><b>+${money(t.ca - stockCost, 0)}</b></div>`).join('')}
+      ${tiers.map(t => `<div class="vrow"><span><em class="pp ${['t1', 't2', 't3'][tiers.indexOf(t)]}">${t.k}</em></span><span>${money(t.ca, 0)}</span><b>+${money(t.ca - stockCost, 0)}</b></div>`).join('')}
     </div>
     <div class="panel">
       <h3>Par extension</h3>
       <p>Stock à vendre et vitesse de vente (délai sur les ventes datées)</p>
       <div class="mrow ext mhead"><span></span><span>Stock</span><span>Coût</span><span>Vend.</span><span>Délai</span></div>
-      ${sets.map(g => `<div class="mrow ext"><span>${esc(g.k)}</span><span>${g.stock}</span><span>${money(g.cost, 0)}</span><span>${g.sold}</span><span>${g.days.length ? Math.round(g.days.reduce((a, b) => a + b, 0) / g.days.length) + ' j' : '–'}</span></div>`).join('')}
+      ${sets.map(g => `<div class="mrow ext"><span>${esc(g.k)}</span><span>${g.stock}</span><span>${money(g.cost, 0)}</span><span>${g.sold}</span><span>${g.days.length ? ((d) => `<em class="pp ${speedOf(d)}">${d} j</em>`)(Math.round(g.days.reduce((a, b) => a + b, 0) / g.days.length)) : '–'}</span></div>`).join('')}
     </div>
     <div class="panel">
       <h3>Marge par mois</h3>
@@ -761,8 +830,9 @@ function stats() {
 
 // Page Marge : ouverte depuis les KPI de marge de l'en-tête.
 function margeView() {
-  const sold = rows.filter(x => x.sold);
-  if (!sold.length) return '<p class="empty">Aucune vente pour l\'instant.</p>';
+  const R = analysed();
+  const sold = R.filter(x => x.sold);
+  if (!sold.length) return `<p class="empty">${rows.some(x => x.sold) ? 'Aucune vente avec ces filtres.' : 'Aucune vente pour l\'instant.'}</p>`;
   const sum = (list, col) => list.reduce((s, x) => s + num(x.r[col]), 0);
   const pct = (m, c) => c ? (m / c * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
   const ca = sum(sold, C.vente), cost = sum(sold, C.total), marge = sum(sold, C.marge);
@@ -774,23 +844,25 @@ function margeView() {
   };
   const table = (title, sub, list, cls = '') => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
     <div class="mrow${cls} mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
-    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${pct(g.marge, g.cost)}</span></div>`).join('')}</div>`;
+    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${g.cost ? `<em class="pp ${tierOf(g.marge / g.cost)}">${pct(g.marge, g.cost)}</em>` : '–'}</span></div>`).join('')}</div>`;
   const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
   const months = group(monthKey).sort((a, b) => b.k - a.k)
     .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
   const platforms = group(x => (x.r[C.seller] || '').split(' · ')[0].trim() || 'Inconnu').sort((a, b) => b.marge - a.marge);
   const sets = group(setOf).sort((a, b) => b.marge - a.marge);
+  const byCond = group(x => CONDNAME[x.r[C.cond]] ? x.r[C.cond] + ' · ' + CONDNAME[x.r[C.cond]] : 'Sans état')
+    .sort((a, b) => (CONDNAME[a.k.slice(0, 2)] ? CONDS.findIndex(c => c[0] === a.k.slice(0, 2)) : 99) - (CONDNAME[b.k.slice(0, 2)] ? CONDS.findIndex(c => c[0] === b.k.slice(0, 2)) : 99));
   const kinds = group(x => x.r[C.ed1] && x.r[C.holo] ? 'ED1 holo' : x.r[C.ed1] ? 'ED1' : x.r[C.holo] ? 'Holo' : 'Autres').sort((a, b) => b.marge - a.marge);
   const ranked = sold.slice().sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge]));
   const line = x => `<button class="sleep" data-edit="${esc(x.uid)}">
       ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
       <span><b>${esc(x.r[C.name])}</b><small>Coût ${eur(x.r[C.total])} → vendue ${eur(x.r[C.vente])}</small></span>
-      <span><b>${eur(x.r[C.marge])}</b><em>${esc(x.r[C.margePct] || '')}</em></span>
+      <span><b>${eur(x.r[C.marge])}</b><em class="pp ${tierOf(num(x.r[C.margePct]) / 100)}">${esc(x.r[C.margePct] || '')}</em></span>
     </button>`;
   return `<div class="kpis">
       <div class="kpi"><small>Chiffre d'affaires</small><b>${money(ca, 0)}</b></div>
       <div class="kpi"><small>Coût des ventes</small><b>${money(cost, 0)}</b></div>
-      <div class="kpi"><small>Marge</small><b>${money(marge, 0)}</b></div>
+      <div class="kpi"><small>Marge</small><b class="${marge < 0 ? 'neg' : 'pos'}">${money(marge, 0)}</b></div>
       <div class="kpi"><small>Marge %</small><b>${pct(marge, cost)}</b></div>
       <div class="kpi"><small>Ventes</small><b>${sold.length}</b></div>
       <div class="kpi"><small>Marge / vente</small><b>${money(marge / sold.length, 0)}</b></div>
@@ -799,6 +871,7 @@ function margeView() {
     ${table('Par plateforme d\'achat', 'Où la carte a été achetée', platforms)}
     ${table('Par extension', '', sets, ' ext')}
     ${table('Par type de carte', '', kinds)}
+    ${table('Par état', '', byCond, ' ext')}
     <div class="panel"><h3>Meilleures marges</h3>${ranked.slice(0, 5).map(line).join('')}</div>
     <div class="panel"><h3>Moins bonnes marges</h3>${ranked.slice(-5).reverse().map(line).join('')}</div>`;
 }
@@ -806,7 +879,10 @@ function render() {
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
-    $('list').innerHTML = filter === 'stats' ? stats() : '<button class="back" id="back">‹ Retour</button>' + margeView();
+    $('list').innerHTML = filter === 'stats' ? filtersBar() + stats() : '<button class="back" id="back">‹ Retour</button>' + filtersBar() + margeView();
+    document.querySelectorAll('[data-af]').forEach(sel => sel.addEventListener('change', () => { af[sel.dataset.af] = sel.value; afOpen = true; render(); }));
+    $('afReset')?.addEventListener('click', () => { Object.keys(af).forEach(k => af[k] = ''); render(); });
+    document.querySelector('.filters').addEventListener('toggle', e => afOpen = e.target.open);
     if (filter === 'marge') $('back').addEventListener('click', () => setFilter('todo'));
     return;
   }
@@ -823,7 +899,7 @@ function render() {
     ? names.slice(0, 12).map(n => `<button>${esc(n)}</button>`).join('') : '';
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
-  $('info').textContent = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
+  $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
   $('list').innerHTML = filter === 'binder' ? binderView(shown, cost)
     : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
 }
@@ -995,6 +1071,7 @@ function openSheet(open, x, asNew) {
     el.date.valueAsDate = new Date();
     setTimeout(() => el.name.focus(), 250);
   }
+  conds.forEach(i => { i.checked = !!x && i.value === (x.r[C.cond] || ''); i.dataset.was = i.checked ? '1' : ''; });
   setPicked(x ? x.r[C.img] : '');
   manualPick = !!picked; // une carte existante garde son image
   $('ac').innerHTML = ''; $('picker').hidden = true; $('pres').innerHTML = '';
@@ -1030,11 +1107,18 @@ $('list').addEventListener('click', e => {
   if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x && saving(x.uid)) return; if (x) openSheet(true, x); else reload(); }
 });
 
+// État facultatif : retoucher l'état choisi le désélectionne.
+const conds = [...addForm.querySelectorAll('[name=cond]')];
+conds.forEach(i => i.addEventListener('click', () => {
+  if (i.dataset.was) i.checked = false;
+  conds.forEach(o => o.dataset.was = o.checked ? '1' : '');
+}));
 addForm.addEventListener('submit', e => {
   e.preventDefault();
   const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, binder: el.binder.checked, note: el.note.value, holo: el.holo.checked,
                  achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, soldOn: el.soldOn.value, id: picked,
-                 seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · ') };
+                 seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · '),
+                 cond: (addForm.querySelector('[name=cond]:checked') || {}).value || '' };
   const was = editing, old = was && data.find(r => r[C.uid] === was.uid);
   const r = rowFromCard(card, old);
   if (!was) { card.uid = r[C.uid] = newUid(); adding.add(card.uid); }
