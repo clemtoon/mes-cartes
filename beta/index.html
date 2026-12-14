@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4a2380">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-18"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="build" content="beta-19"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,6 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Whatstock β">
 <style>
+  /* Polices (licence OFL), sous-ensemble latin : français, €, œ. */
+  @font-face { font-family: 'VT323'; src: url(fonts/vt323.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Press Start 2P'; src: url(fonts/press-start-2p.woff2) format('woff2'); font-display: swap; }
   /* Style Game Boy Color, comme Whatupload et WizardPrices : coque violette, encadrés crème à bord noir,
      police pixel, ombres en escalier, lignes d'écran. Les objectifs de prix restent en dégradés de vert. */
   :root {
@@ -471,13 +474,16 @@ const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total
 let rows = [], filter = 'todo';
 
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
-const TCG = 'https:\/\/api.tcgdex.net/v2/fr';
 // Jamais deux barres obliques dans le code hors commentaire (Apps Script croit à un commentaire) : on écrit https:\/\/.
 // Un chemin « en/... » désigne une image anglaise ; sinon c'est le français (anciens chemins sans préfixe).
 const ASSETS = 'https:\/\/assets.tcgdex.net/';
 const imgUrl = (path, q = 'low') => ASSETS + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
 let setNames = {};
-fetch(TCG + '/sets').then(r => r.json()).then(a => { setNames = Object.fromEntries(a.map(s => [s.id, s.name])); render(); }).catch(() => {});
+// Cartes Wizards et noms d'extension, figés depuis TCGdex dans wiz.json (outil : tools/buildwiz.js, hors du site).
+let wizP = null;
+const wizData = () => wizP || (wizP = fetch('wiz.json').then(r => { if (!r.ok) throw new Error('wiz.json ' + r.status); return r.json(); })
+  .catch(e => { wizP = null; throw e; })); // échec (hors ligne à la 1re ouverture) : on réessaiera au prochain besoin
+wizData().then(d => { setNames = d.sets; renderSoon(); }).catch(() => {});
 const setOf = x => { const p = (x.r[C.img] || '').split('/').slice(-2)[0]; return p ? setNames[p] || p : 'Sans image'; };
 const setLabel = path => { const p = path.split('/').slice(-2); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
 const thumb = (path, cls = 'thumb') => path
@@ -485,26 +491,16 @@ const thumb = (path, cls = 'thumb') => path
   : `<span class="${cls} none">Choisir<br>l'image</span>`;
 const $ = id => document.getElementById(id);
 
-// Cartes Wizards (les seules suivies) : chargées une fois, pour l'autocomplétion et le choix d'image.
+// Cartes Wizards (les seules suivies) : pour l'autocomplétion, le choix d'image, les sprites et les noms d'extension.
 const WIZ = ['base1', 'base2', 'base3', 'base5', 'neo1', 'neo2', 'neo3', 'neo4', 'basep'];
 const HOLO_MAX = { base1: 16, base2: 16, base3: 15, base5: 17, neo1: 19, neo2: 18, neo3: 16, neo4: 22, basep: 0 }; // les holos ont les plus petits numéros
 // Pas de regex ici : le préprocesseur d'Apps Script s'y perd et casse la suite du script.
 const key = s => [...norm(String(s).split('œ').join('oe').split('Œ').join('oe'))].filter(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')).join('');
 let wiz = null;
 function loadWiz() {
-  const get = (lang, id) => fetch(TCG.replace('/fr', '/' + lang) + '/sets/' + id).then(r => r.json()).catch(() => null);
-  // Liste anglaise (complète, avec images) + noms et images français quand ils existent.
-  if (!wiz) wiz = Promise.all(WIZ.map(id => Promise.all([get('fr', id), get('en', id)]).then(([fr, en]) => {
-      const frById = Object.fromEntries(((fr && fr.cards) || []).map(c => [c.localId, c]));
-      const cards = (en && en.cards) || (fr && fr.cards) || [];
-      return cards.map(c => {
-        const f = frById[c.localId], img = f && f.image ? f.image.split('/fr/')[1] : c.image && c.image.split('.net/')[1];
-        const name = f ? f.name : c.name;
-        return img && { name, key: key(name), set: id, n: +c.localId || 0, holo: (+c.localId || 0) <= HOLO_MAX[id], path: img };
-      }).filter(Boolean);
-    })))
-    .then(sets => sets.flat())
-    .then(list => { if (!list.length) wiz = null; return list; });
+  if (!wiz) wiz = wizData().then(d => WIZ.flatMap(id => (d.cards[id] || []).map(([lid, name, path]) =>
+    ({ name, key: key(name), set: id, n: +lid || 0, holo: (+lid || 0) <= HOLO_MAX[id], path }))))
+    .catch(e => { wiz = null; throw e; });
   return wiz;
 }
 // Sprites Pokémon Cristal (Game Boy Color), n° 1 à 251 : déduit du nom officiel de la carte (TCGdex), sinon du nom saisi.
@@ -522,9 +518,9 @@ function dexOf(...names) {
 }
 const TYPE_LABEL = { normal: 'Normal', combat: 'Combat', vol: 'Vol', poison: 'Poison', sol: 'Sol', roche: 'Roche', insecte: 'Insecte', spectre: 'Spectre', acier: 'Acier', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik', psy: 'Psy', glace: 'Glace', dragon: 'Dragon', tenebres: 'Ténèbres', fee: 'Fée' };
 let dexInfo = []; // n° - 1 → [type, catégorie, description]
-fetch('dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') render(); }).catch(() => {});
+fetch('dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') renderSoon(); }).catch(() => {});
 let wizName = new Map(); // image de la carte → nom officiel, une fois la liste Wizards chargée
-loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); if (filter === 'todo') render(); }).catch(() => {});
+loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); if (filter === 'todo') renderSoon(); }).catch(() => {});
 
 function matchWiz(list, q) {
   const k = key(q);
@@ -905,7 +901,10 @@ function margeView() {
     <div class="panel"><h3>Meilleures marges</h3>${ranked.slice(0, 5).map(line).join('')}</div>
     <div class="panel"><h3>Moins bonnes marges</h3>${ranked.slice(-5).reverse().map(line).join('')}</div>`;
 }
+let renderQueued = 0;
+const renderSoon = () => { renderQueued = renderQueued || requestAnimationFrame(() => { renderQueued = 0; render(); }); };
 function render() {
+  if (renderQueued) { cancelAnimationFrame(renderQueued); renderQueued = 0; } // un rendu direct remplace celui prévu
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';

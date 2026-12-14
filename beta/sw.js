@@ -1,13 +1,12 @@
 // Service worker : l'app s'ouvre tout de suite depuis le téléphone, même sans réseau, puis se met à jour en fond.
 // - La page : toujours prise en ligne d'abord (une version cassée gardée en cache bloquait l'app), le cache seulement
 //   sans réseau ou si le réseau traîne plus de 3 s.
-// - Les icônes et les polices : servies depuis le cache, rafraîchies en arrière-plan.
-// - Les listes TCGdex (extensions, cartes Wizards) : idem, elles changent rarement et l'API ne les met jamais en cache.
+// - Les icônes, les polices et les données (wiz.json, dex-fr.json) : servies depuis le cache, rafraîchies en arrière-plan.
 // - Le serveur des cartes (Supabase) : jamais mis en cache, l'app garde déjà la dernière liste de son côté.
 // - Les images de cartes et les sprites Pokémon : gardés ici pour toujours (elles ne changent jamais). Le cache du navigateur ne suffit pas :
 //   sur iPhone, l'app d'écran d'accueil a le sien, petit et souvent vidé, d'où des photos retéléchargées à chaque ouverture.
-const CACHE = 'whatstock-v3', IMG = 'whatstock-img';
-const SHELL = ['./', 'index.html', 'icon-180.png', 'icon-96.png', 'ed1.png'];
+const CACHE = 'whatstock-v4', IMG = 'whatstock-img';
+const SHELL = ['./', 'index.html', 'icon-180.png', 'icon-96.png', 'ed1.png', 'wiz.json', 'dex-fr.json', 'fonts/vt323.woff2', 'fonts/press-start-2p.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -63,7 +62,4 @@ self.addEventListener('fetch', e => {
   // Sprites Pokémon (PokeAPI sur GitHub) : eux aussi ne changent jamais.
   if (url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/PokeAPI/sprites/')) return e.respondWith(cacheFirst(req).catch(() => fetch(req)));
   if (url.hostname === 'assets.tcgdex.net') return e.respondWith(cacheFirst(req).catch(() => fetch(req)));
-  if (url.hostname === 'api.tcgdex.net' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    return e.respondWith(staleWhileRevalidate(e, req.url));
-  }
 });
