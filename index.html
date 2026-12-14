@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-20"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-21"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -102,6 +102,7 @@
   .tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .tag { font: 7px/1 var(--pixel); padding: 5px 6px; border: 2px solid var(--ink); background: var(--surface-2); color: var(--ink); }
   .tag.holo { background: var(--holo); }
+  .tag.ref { font-size: 10px; background: var(--jaune); white-space: nowrap; }
   .ed1logo { height: 22px; width: auto; display: block; }
   .ed1in { height: 16px; width: auto; vertical-align: -3px; }
   .chk .ed1in { height: 26px; vertical-align: middle; }
@@ -470,7 +471,7 @@ window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = 
 <script>
 (() => { // portée propre : évite les conflits avec les variables globales injectées par Apps Script
 // Colonnes du tableau, dans l'ordre de l'onglet
-const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18, note: 19, cond: 20 };
+const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18, note: 19, cond: 20, ref: 21 };
 let rows = [], filter = 'todo';
 
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
@@ -550,7 +551,7 @@ const subLine = () => { $('sub').textContent = `${rows.length} cartes · ${rows.
   + (outbox.length ? ` · ⏳ ${outbox.length} en attente` : ''); };
 function load(values) {
   data = values;
-  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
+  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name] + ' ' + (r[C.ref] || '')), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
     .slice(1).filter(x => x.key);
   rows.forEach(x => x.tab = x.sold ? 'sold' : x.binder ? 'binder' : 'todo');
   const sellers = rows.map(x => (x.r[C.seller] || '').split(' · ').pop().trim()).filter(Boolean);
@@ -689,11 +690,13 @@ function setSale(r, vente) {
 }
 // Ligne affichée tout de suite à partir du formulaire ; les objectifs +15/30/50 % attendent le calcul du Sheet (« … »).
 function rowFromCard(c, old) {
-  const r = old ? old.slice() : Array(C.cond + 1).fill('');
+  const r = old ? old.slice() : Array(C.ref + 1).fill('');
   const costChanged = !old || ['achat', 'frais', 'fdp'].some(k => num(old[C[k]]) !== num(c[k]));
   Object.assign(r, { [C.name]: c.name, [C.date]: frDate(c.date), [C.ed1]: c.ed1 ? 'x' : '', [C.holo]: c.holo ? 'x' : '',
     [C.achat]: c.achat, [C.frais]: c.frais, [C.fdp]: c.fdp, [C.img]: c.id, [C.seller]: c.seller,
-    [C.binder]: c.binder ? 'x' : '', [C.note]: c.note.trim(), [C.cond]: c.cond });
+    [C.binder]: c.binder ? 'x' : '', [C.note]: c.note.trim(), [C.cond]: c.cond,
+    // Le code est donné par la base : « … » le temps de l'envoi, sauf si la carte (son image) n'a pas changé.
+    [C.ref]: old && old[C.img] === c.id ? old[C.ref] : c.id ? '…' : '' });
   if (costChanged) {
     r[C.total] = dec2(num(c.achat) + num(c.frais) + num(c.fdp));
     r[C.p15] = r[C.p30] = r[C.p50] = '…';
@@ -717,7 +720,7 @@ function card({ r, uid, sold, tab }) {
         <span class="name">${esc(r[C.name])}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
-        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
+        <span class="tags">${r[C.ref] ? `<span class="tag ref">${esc(r[C.ref])}</span>` : ''}${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
         <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex)}" alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
@@ -1098,7 +1101,7 @@ function openSheet(open, x, asNew) {
   editing = x && !asNew ? { uid: x.uid } : null;
   addForm.reset();
   addForm.classList.toggle('editing', !!editing);
-  $('formTitle').textContent = editing ? 'Modifier la carte' : 'Nouvelle carte';
+  $('formTitle').textContent = editing ? 'Modifier la carte' + (x.r[C.ref] ? ' · ' + x.r[C.ref] : '') : 'Nouvelle carte';
   $('submitBtn').textContent = editing ? 'Enregistrer' : 'Ajouter la carte';
   $('delBtn').classList.remove('sure'); $('delBtn').textContent = 'Supprimer la carte';
   if (x) {
