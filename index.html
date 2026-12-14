@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
-<meta name="build" content="2026-12-14-7"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-14-8"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -165,17 +165,18 @@
 
   /* Images de cartes */
   /* Même hauteur pour toutes les cartes, quels que soient les détails : chaque ligne tient sur une ligne, coupée par « … » */
-  .head { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; align-items: start; width: 100%; height: 144px; overflow: hidden;
+  .head { display: grid; grid-template-columns: 98px minmax(0, 1fr) auto; gap: 12px; align-items: start; width: 100%; height: 137px; overflow: hidden;
           border: 0; background: none; padding: 0; text-align: left; }
   .head > span { min-width: 0; }
   .head .name, .head .set, .head .date, .head .note { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .head .tags { flex-wrap: nowrap; overflow: hidden; }
-  .head .date { padding-top: 6px; }
+  .head .tags { flex-wrap: nowrap; overflow: hidden; margin-top: 4px; }
+  .head .date { padding-top: 3px; }
+  .head .note { margin-top: 1px; }
   .note { display: block; margin-top: 4px; font-size: 18px; color: var(--mauve); }
   .thumb { width: 64px; aspect-ratio: 63 / 88; object-fit: cover; display: block; background: var(--bezel); border: 2px solid var(--ink); }
   .thumb.none { display: grid; place-items: center; border: 2px dashed var(--ink); background: var(--surface-2); color: var(--mauve);
                 font: 6px/1.5 var(--pixel); text-align: center; }
-  .head .thumb { width: 80px; }
+  .head .thumb { width: 98px; }
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
   .pick { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
