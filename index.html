@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-13-10"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-14-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -41,6 +41,9 @@
   .brand > div { flex: 1; min-width: 0; }
   .refresh { flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; }
   .refresh.spin { animation: spin 1s linear infinite; }
+  /* Binder à part de l'achat-revente : bouton dans l'en-tête, pas dans les onglets */
+  .binderBtn { flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: rgba(255,255,255,.14); font-size: 19px; margin-right: 8px; }
+  .binderBtn.on { background: linear-gradient(135deg, #f0b429, #c47f00); color: #1a1206; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .gate { padding: 40px 24px; text-align: center; color: var(--muted); }
   .gate b { display: block; color: var(--text); font-size: 18px; margin-bottom: 8px; }
@@ -65,7 +68,7 @@
   #sugg:empty { display: none; }
   #sugg button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
                  padding: 7px 13px; font-size: 14px; box-shadow: var(--shadow); }
-  .seg { display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(22,19,31,.85); backdrop-filter: blur(12px);
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(22,19,31,.85); backdrop-filter: blur(12px);
          border-radius: 14px; padding: 4px; margin-top: 10px; box-shadow: inset 0 0 0 1px var(--line); }
   .seg button { border: 0; background: none; padding: 9px 0; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--muted); transition: .2s; }
   .seg button.on { background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,.35); }
@@ -219,6 +222,7 @@
   <div class="brand">
     <img src="icon-96.png" alt="">
     <div><h1>Mes cartes</h1><p id="sub">Chargement…</p></div>
+    <button class="binderBtn" data-f="binder" aria-label="Mon binder" title="Mon binder">📒</button>
     <button class="refresh" id="refresh" aria-label="Actualiser">↻</button>
   </div>
   <div class="stats">
@@ -237,7 +241,6 @@
   <div class="seg" role="group" aria-label="Filtre">
     <button data-f="todo" class="on">À vendre</button>
     <button data-f="sold">Vendues</button>
-    <button data-f="binder">Binder</button>
     <button data-f="stats">Stats</button>
   </div>
 </div>
@@ -584,12 +587,12 @@ $('q').addEventListener('input', () => { if (filter === 'stats') document.queryS
 $('sugg').addEventListener('click', e => {
   if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; render(); }
 });
-document.querySelector('.seg').addEventListener('click', e => {
-  if (!e.target.dataset.f) return;
-  filter = e.target.dataset.f;
-  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b === e.target));
+// Onglets achat-revente + bouton Binder de l'en-tête ; un 2e appui sur Binder revient à « À vendre ».
+document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => {
+  filter = btn.dataset.f === 'binder' && filter === 'binder' ? 'todo' : btn.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
   render();
-});
+}));
 
 // Feuille d'ajout / de modification
 const addForm = $('add'), el = addForm.elements;
@@ -724,7 +727,7 @@ addForm.addEventListener('submit', e => {
     d => was ? d.map(x => x[C.uid] === was.uid ? r : x) : d.concat([r]),
     () => openSheet(true, { uid: was ? was.uid : '', r }, !was));
   toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
-  if (!was) { $('q').value = card.name; document.querySelector(card.binder ? '[data-f=binder]' : '[data-f=todo]').click(); }
+  if (!was) { $('q').value = card.name; const f = card.binder ? 'binder' : 'todo'; if (filter !== f) document.querySelector('[data-f=' + f + ']').click(); else render(); }
 });
 
 // Suppression en deux appuis, pour éviter les erreurs
