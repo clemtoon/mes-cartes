@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-12"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-13"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -192,17 +192,34 @@
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
   .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: 100%; }
-  /* Mini-Pokédex : boîtier rouge, gros voyant bleu + 3 petits, écran clair avec le sprite, numéro du Pokédex. */
-  .dex { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 70px; padding: 4px 4px 3px; margin: 0 3px 3px 0;
-         background: #d8343a; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
-  .dex .lights { display: flex; align-items: center; gap: 3px; align-self: flex-start; height: 10px; }
-  .dex .lights i { width: 5px; height: 5px; border: 1px solid var(--ink); background: #ff6b6b; }
-  .dex .lights i:nth-child(3) { background: var(--jaune); } .dex .lights i:nth-child(4) { background: #5fd068; }
-  .dex .lights .lens { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #bfe6ff, #2f7fe0 60%); }
-  .dex .scr { display: block; width: 58px; height: 50px; overflow: hidden; background: #e4ecd2; border: 2px solid var(--ink);
-              box-shadow: inset 0 0 0 2px #fff6; }
-  .dex .scr img { display: block; width: 56px; height: 56px; margin: -4px 0 0; image-rendering: pixelated; }
-  .dex b { font: 7px/1 var(--pixel); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); font-weight: 400; }
+  .sprite { display: block; width: 56px; height: 56px; image-rendering: pixelated; margin: 0 auto -4px; }
+  .side { align-items: center; }
+  .side .edit { align-self: flex-end; }
+  .type { font: 7px/1 var(--pixel); padding: 3px 4px 2px; color: #fff; background: var(--tc); border: 2px solid var(--ink); text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
+  /* Courte description du Pokédex, toujours sur 3 lignes pour garder des cadres de même hauteur. */
+  .desc { margin: 10px 0 0; padding: 4px 8px; height: calc(3 * 18px + 8px); overflow: hidden; font-size: 17px; line-height: 18px; color: var(--ink);
+          background: #fffdf3e6; border: 2px dashed var(--tc); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .desc b { font-weight: 400; color: var(--tc); }
+  /* Thèmes de type : couleur de fond pâle (--c1), motif un ton plus foncé (--c2) qui évoque le type, couleur franche (--tc). */
+  .card.ty { background-color: var(--c1); border-color: var(--ink); }
+  .ty-eau { --c1: #d6e9ff; --c2: #b3d4fb; --tc: #2f7fe0; background-image: radial-gradient(circle at 50% 0, transparent 7px, var(--c2) 8px 10px, transparent 11px); background-size: 22px 12px; }
+  .ty-feu { --c1: #ffe1cc; --c2: #ffc39e; --tc: #e8572c; background-image: linear-gradient(45deg, transparent 75%, var(--c2) 75%), linear-gradient(-45deg, transparent 75%, var(--c2) 75%); background-size: 16px 16px; }
+  .ty-plante { --c1: #ddf3d3; --c2: #bfe6b0; --tc: #3f9c3a; background-image: radial-gradient(ellipse 7px 3px at 50% 50%, var(--c2) 95%, transparent), radial-gradient(ellipse 3px 7px at 50% 50%, var(--c2) 95%, transparent); background-size: 20px 20px; background-position: 0 0, 10px 10px; }
+  .ty-electrik { --c1: #fff5c2; --c2: #ffe680; --tc: #d9a400; background-image: linear-gradient(135deg, var(--c2) 25%, transparent 25%), linear-gradient(225deg, var(--c2) 25%, transparent 25%), linear-gradient(315deg, var(--c2) 25%, transparent 25%), linear-gradient(45deg, var(--c2) 25%, transparent 25%); background-size: 16px 16px; background-position: -8px 0, -8px 0, 0 0, 0 0; }
+  .ty-psy { --c1: #f4dcf3; --c2: #e8bfe6; --tc: #c2389a; background-image: repeating-radial-gradient(circle at 100% 0, var(--c1) 0 9px, var(--c2) 9px 12px); }
+  .ty-combat { --c1: #f6dccd; --c2: #ecc0a6; --tc: #b5482c; background-image: repeating-linear-gradient(-45deg, var(--c1) 0 10px, var(--c2) 10px 15px); }
+  .ty-poison { --c1: #ecdaf4; --c2: #d6b7e6; --tc: #8e44ad; background-image: radial-gradient(circle, var(--c2) 3px, transparent 4px), radial-gradient(circle, var(--c2) 2px, transparent 3px); background-size: 18px 18px; background-position: 0 0, 9px 9px; }
+  .ty-sol { --c1: #f3e6c8; --c2: #e2cc98; --tc: #a8772e; background-image: radial-gradient(var(--c2) 1.5px, transparent 2px), radial-gradient(var(--c2) 1px, transparent 1.5px); background-size: 9px 9px, 13px 13px; }
+  .ty-roche { --c1: #ebe3cf; --c2: #d7cbab; --tc: #8b7a4a; background-image: conic-gradient(var(--c2) 25%, transparent 0 50%, var(--c2) 0 75%, transparent 0); background-size: 18px 18px; }
+  .ty-insecte { --c1: #eaf3c8; --c2: #d3e59a; --tc: #7c9a14; background-image: radial-gradient(circle, transparent 5px, var(--c2) 6px 7px, transparent 8px); background-size: 16px 14px; }
+  .ty-spectre { --c1: #e3dcf2; --c2: #cbbfe6; --tc: #5b4596; background-image: repeating-radial-gradient(circle at 0 100%, var(--c1) 0 14px, var(--c2) 14px 16px); }
+  .ty-acier { --c1: #e6eaee; --c2: #cdd4dc; --tc: #6b7a8a; background-image: repeating-linear-gradient(45deg, var(--c2) 0 1px, transparent 1px 8px), repeating-linear-gradient(-45deg, var(--c2) 0 1px, transparent 1px 8px); }
+  .ty-glace { --c1: #dcf4f7; --c2: #ffffff; --tc: #3aaebf; background-image: radial-gradient(var(--c2) 2px, transparent 2.5px), radial-gradient(var(--c2) 1px, transparent 1.5px); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+  .ty-dragon { --c1: #dcdcf7; --c2: #bfbfee; --tc: #4b3fc6; background-image: radial-gradient(circle at 50% 100%, transparent 6px, var(--c2) 7px 9px, transparent 10px); background-size: 16px 10px; }
+  .ty-tenebres { --c1: #ddd8d6; --c2: #c6bfbc; --tc: #4a3f3a; background-image: repeating-linear-gradient(135deg, var(--c1) 0 6px, var(--c2) 6px 8px); }
+  .ty-fee { --c1: #fde2ee; --c2: #ffffff; --tc: #e0669b; background-image: radial-gradient(var(--c2) 2px, transparent 2.5px), conic-gradient(from 45deg at 50% 50%, transparent 0 25%, var(--c2) 0 26%, transparent 0 50%, var(--c2) 0 51%, transparent 0); background-size: 14px 14px, 28px 28px; }
+  .ty-normal { --c1: #f1ecdc; --c2: #e3dcc4; --tc: #8a8270; background-image: repeating-linear-gradient(0deg, var(--c1) 0 8px, var(--c2) 8px 10px); }
+  .ty-vol { --c1: #dcecfb; --c2: #ffffff; --tc: #5a8fd6; background-image: radial-gradient(circle at 50% 100%, var(--c2) 6px, transparent 7px), radial-gradient(circle at 30% 100%, var(--c2) 4px, transparent 5px); background-size: 26px 14px; }
   .pick { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
   .pick b { font-weight: 400; font-size: 22px; }
   .pick .thumb { width: 56px; }
@@ -457,6 +474,9 @@ function dexOf(...names) {
   }
   return 0;
 }
+const TYPE_LABEL = { normal: 'Normal', combat: 'Combat', vol: 'Vol', poison: 'Poison', sol: 'Sol', roche: 'Roche', insecte: 'Insecte', spectre: 'Spectre', acier: 'Acier', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik', psy: 'Psy', glace: 'Glace', dragon: 'Dragon', tenebres: 'Ténèbres', fee: 'Fée' };
+let dexInfo = []; // n° - 1 → [type, catégorie, description]
+fetch('dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') render(); }).catch(() => {});
 let wizName = new Map(); // image de la carte → nom officiel, une fois la liste Wizards chargée
 loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); if (filter === 'todo') render(); }).catch(() => {});
 
@@ -615,7 +635,8 @@ function card({ r, uid, sold, tab }) {
   const dex = tab === 'todo' ? dexOf(wizName.get(r[C.img]), r[C.name]) : 0;
   const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
   const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
-  return `<div class="card">
+  const info = dex && dexInfo[dex - 1];
+  return `<div class="card${info ? ' ty ty-' + info[0] : ''}">
     <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
       ${thumb(img)}
       <span>
@@ -625,8 +646,9 @@ function card({ r, uid, sold, tab }) {
         <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
         <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
-      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<span class="dex" aria-hidden="true"><span class="lights"><i class="lens"></i><i></i><i></i><i></i></span><span class="scr"><img src="${sprite(dex)}" alt="" loading="lazy"></span><b>N°${String(dex).padStart(3, '0')}</b></span>` : ''}</span>
-    </button>
+      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex)}" alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
+    </button>${info ? `
+    <p class="desc"><b>${esc(info[1])}</b> · ${esc(info[2])}</p>` : ''}
     ${sold || keep ? `<div class="costs">
       <div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
       <div><small class="l">Frais + FDP</small><b>${money(num(r[C.frais]) + num(r[C.fdp]))}</b></div>
