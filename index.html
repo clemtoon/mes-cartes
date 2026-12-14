@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-10"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-11"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -191,6 +191,8 @@
   .head .thumb { width: 98px; }
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
+  .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: 100%; }
+  .sprite { width: 56px; height: 56px; image-rendering: pixelated; margin-right: -6px; }
   .pick { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
   .pick b { font-weight: 400; font-size: 22px; }
   .pick .thumb { width: 56px; }
@@ -432,6 +434,22 @@ function loadWiz() {
     .then(list => { if (!list.length) wiz = null; return list; });
   return wiz;
 }
+// Sprites Pokémon Cristal (Game Boy Color), n° 1 à 251 : déduit du nom officiel de la carte (TCGdex), sinon du nom saisi.
+// Le nom le plus long gagne (« Mewtwo » avant « Mew », « Kadabra » avant « Abra »). Dresseurs et énergies : pas de sprite.
+const DEX = 'Bulbizarre,Herbizarre,Florizarre,Salamèche,Reptincel,Dracaufeu,Carapuce,Carabaffe,Tortank,Chenipan,Chrysacier,Papilusion,Aspicot,Coconfort,Dardargnan,Roucool,Roucoups,Roucarnage,Rattata,Rattatac,Piafabec,Rapasdepic,Abo,Arbok,Pikachu,Raichu,Sabelette,Sablaireau,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Mélofée,Mélodelfe,Goupix,Feunard,Rondoudou,Grodoudou,Nosferapti,Nosferalto,Mystherbe,Ortide,Rafflesia,Paras,Parasect,Mimitoss,Aéromite,Taupiqueur,Triopikeur,Miaouss,Persian,Psykokwak,Akwakwak,Férosinge,Colossinge,Caninos,Arcanin,Ptitard,Têtarte,Tartard,Abra,Kadabra,Alakazam,Machoc,Machopeur,Mackogneur,Chétiflor,Boustiflor,Empiflor,Tentacool,Tentacruel,Racaillou,Gravalanch,Grolem,Ponyta,Galopa,Ramoloss,Flagadoss,Magnéti,Magnéton,Canarticho,Doduo,Dodrio,Otaria,Lamantine,Tadmorv,Grotadmorv,Kokiyas,Crustabri,Fantominus,Spectrum,Ectoplasma,Onix,Soporifik,Hypnomade,Krabby,Krabboss,Voltorbe,Électrode,Noeunoeuf,Noadkoko,Osselait,Ossatueur,Kicklee,Tygnon,Excelangue,Smogo,Smogogo,Rhinocorne,Rhinoféros,Leveinard,Saquedeneu,Kangourex,Hypotrempe,Hypocéan,Poissirène,Poissoroy,Stari,Staross,M. Mime,Insécateur,Lippoutou,Élektek,Magmar,Scarabrute,Tauros,Magicarpe,Léviator,Lokhlass,Métamorph,Évoli,Aquali,Voltali,Pyroli,Porygon,Amonita,Amonistar,Kabuto,Kabutops,Ptéra,Ronflex,Artikodin,Électhor,Sulfura,Minidraco,Draco,Dracolosse,Mewtwo,Mew,Germignon,Macronium,Méganium,Héricendre,Feurisson,Typhlosion,Kaiminus,Crocrodil,Aligatueur,Fouinette,Fouinar,Hoothoot,Noarfang,Coxy,Coxyclaque,Mimigal,Migalos,Nostenfer,Loupio,Lanturn,Pichu,Mélo,Toudoudou,Togepi,Togetic,Natu,Xatu,Wattouat,Lainergie,Pharamp,Joliflor,Marill,Azumarill,Simularbre,Tarpaud,Granivol,Floravol,Cotovol,Capumain,Tournegrin,Héliatronc,Yanma,Axoloto,Maraiste,Mentali,Noctali,Cornèbre,Roigada,Feuforêve,Zarbi,Qulbutoké,Girafarig,Pomdepik,Foretress,Insolourdo,Scorplane,Steelix,Snubbull,Granbull,Qwilfish,Cizayox,Caratroc,Scarhino,Farfuret,Teddiursa,Ursaring,Limagma,Volcaropod,Marcacrin,Cochignon,Corayon,Rémoraid,Octillery,Cadoizo,Démanta,Airmure,Malosse,Démolosse,Hyporoi,Phanpy,Donphan,Porygon2,Cerfrousse,Queulorior,Debugant,Kapoera,Lippouti,Élekid,Magby,Écrémeuh,Leuphorie,Raikou,Entei,Suicune,Embrylex,Ymphect,Tyranocif,Lugia,Ho-Oh,Celebi'.split(',');
+let dexKeys = null; // préparé au premier usage (norm/key ne sont pas encore prêts ici)
+const sprite = n => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/crystal/transparent/' + n + '.png';
+function dexOf(...names) {
+  for (const name of names) {
+    const k = key(name || ''); let best = 0, len = 0;
+    (dexKeys = dexKeys || DEX.map(key)).forEach((d, i) => { if (d.length > len && k.includes(d)) { best = i + 1; len = d.length; } });
+    if (best) return best;
+  }
+  return 0;
+}
+let wizName = new Map(); // image de la carte → nom officiel, une fois la liste Wizards chargée
+loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); if (filter === 'todo') render(); }).catch(() => {});
+
 function matchWiz(list, q) {
   const k = key(q);
   if (k.length < 2) return [];
@@ -584,6 +602,7 @@ const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.t
 const saving = uid => adding.has(uid) && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
 
 function card({ r, uid, sold, tab }) {
+  const dex = tab === 'todo' ? dexOf(wizName.get(r[C.img]), r[C.name]) : 0;
   const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
   const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
   return `<div class="card">
@@ -596,7 +615,7 @@ function card({ r, uid, sold, tab }) {
         <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
         <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
-      <span class="edit" aria-hidden="true">✎</span>
+      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex)}" alt="" loading="lazy">` : ''}</span>
     </button>
     ${sold || keep ? `<div class="costs">
       <div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
