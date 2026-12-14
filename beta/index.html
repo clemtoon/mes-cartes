@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-2"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-3"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -445,10 +445,12 @@ function load(values) {
   render();
 }
 
-// Adresse de l'API (Apps Script) et clé d'accès. La clé reste sur l'appareil, jamais dans l'adresse affichée
+// Adresse de l'API (fonction api() de la base Supabase) et clé d'accès. La clé reste sur l'appareil, jamais dans l'adresse affichée
 // (une adresse se partage ou s'affiche facilement). Elle arrive par le lien d'installation (#k=…) ou en la collant
 // une fois sur l'écran d'accès (sur iPhone, l'icône d'écran d'accueil a sa propre mémoire, séparée de Safari).
-const API = 'https://script.google.com/macros/s/AKfycbwiuqAcIA44wmhd6Zt2j2jttcE-ocy9GS48g8bZ3lDq-gN8K-MMTf47OX0c4OHX1cR4Lg/exec';
+const API = 'https://kgxxqzmpqseaukqybikt.supabase.co/rest/v1/rpc/api';
+// Clé publique du projet : elle ne donne accès à rien sans la clé de l'app (la table n'est lisible que par api()).
+const ANON = 'sb_publishable_MCrPiyRtaoLVGOaCpLfQWQ_2EeBnpuU';
 const hashKey = new URLSearchParams(location.hash.slice(1)).get('k');
 if (hashKey) localStorage.setItem('key', hashKey);
 if (location.hash) history.replaceState(null, '', location.pathname); // retire la clé de l'adresse
@@ -459,10 +461,9 @@ window.addEventListener('hashchange', () => location.reload()); // lien d'instal
 async function call(key, action, args) {
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
   try {
-    // Corps en texte brut : pas de requête préalable CORS, qu'Apps Script ne gère pas.
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ key, action, args }), signal: ctrl.signal });
-    const text = await r.text();
-    try { return JSON.parse(text); } catch (e) { throw Object.assign(new Error('Google a mal répondu, réessaie'), { retry: true }); }
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON }, body: JSON.stringify({ key, action, args }), signal: ctrl.signal });
+    if (!r.ok) throw Object.assign(new Error('Le serveur a mal répondu (' + r.status + '), réessaie'), { retry: true });
+    try { return await r.json(); } catch (e) { throw Object.assign(new Error('Le serveur a mal répondu, réessaie'), { retry: true }); }
   } catch (e) {
     if (e.retry) throw e;
     throw Object.assign(new Error(e.name === 'AbortError' ? 'Le serveur ne répond pas, réessaie' : navigator.onLine ? 'Serveur injoignable, réessaie' : 'Pas de connexion internet'), { retry: true });
@@ -500,7 +501,7 @@ function gate() {
   });
 }
 
-// Enregistrement sans attente : l'écran change tout de suite, le Sheet suit en arrière-plan.
+// Enregistrement sans attente : l'écran change tout de suite, la base suit en arrière-plan.
 // pending = enregistrements en cours ; gen change à chaque enregistrement, pour ignorer une lecture partie avant.
 let loading = null, pending = 0, gen = 0;
 function reload(manual) {
@@ -519,7 +520,7 @@ function save(action, args, change, onFail) {
   return api(action, ...args).then(d => { if (--pending === 0) show(d); })
     .catch(err => {
       pending--;
-      // Retour au dernier état confirmé par le Sheet (gardé sur le téléphone par show).
+      // Retour au dernier état confirmé par la base (gardé sur le téléphone par show).
       if (!pending) try { load(JSON.parse(localStorage.getItem('rows'))); } catch (e) {}
       toast('Pas enregistré : ' + String(err && err.message || err));
       if (onFail) onFail();
@@ -528,7 +529,7 @@ function save(action, args, change, onFail) {
 const today = () => new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const frDate = iso => iso ? iso.split('-').reverse().join('/') : '';
 const dec2 = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-// Marge et marge % comme le Sheet (le Sheet renvoie ensuite ses propres valeurs).
+// Marge et marge % comme la base (elle renvoie ensuite ses propres valeurs).
 function setSale(r, vente) {
   const cost = num(r[C.total]), v = num(vente);
   r[C.vente] = vente;
