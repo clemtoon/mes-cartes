@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-13"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-14"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -263,6 +263,14 @@
   .mrow > :first-child { text-align: left; }
   .mrow b { font-weight: 400; color: var(--g3); } .mrow b.neg { color: var(--red); }
   .mhead { font: 6px/1.4 var(--pixel); color: var(--mauve); border-top: 0; }
+  .vrow { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 5px 0; font-size: 20px; border-top: 2px dotted var(--ink); }
+  .vrow > * { text-align: right; white-space: nowrap; } .vrow > :first-child { text-align: left; }
+  .vrow b { font-weight: 400; color: var(--g3); }
+  .vhead, .vhead > * { border-top: 0; font: 7px/1.4 var(--pixel); color: var(--mauve); }
+  /* Par extension : le nom prend toute la ligne, les chiffres en dessous (les noms sont trop longs pour une colonne). */
+  .mrow.ext { grid-template-columns: 0 repeat(4, minmax(0, 1fr)); row-gap: 2px; }
+  .mrow.ext > :first-child { grid-column: 1 / -1; }
+  .mrow.ext.mhead > :first-child { display: none; } .mrow.ext > :nth-child(2) { grid-column: 2; }
   .month { display: grid; grid-template-columns: 74px minmax(0, 1fr) 72px; gap: 10px; align-items: center; padding: 5px 0; }
   .month span { font-size: 20px; }
   .month span small { display: block; color: var(--mauve); font-size: 16px; }
@@ -433,6 +441,7 @@ const ASSETS = 'https:\/\/assets.tcgdex.net/';
 const imgUrl = (path, q = 'low') => ASSETS + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
 let setNames = {};
 fetch(TCG + '/sets').then(r => r.json()).then(a => { setNames = Object.fromEntries(a.map(s => [s.id, s.name])); render(); }).catch(() => {});
+const setOf = x => { const p = (x.r[C.img] || '').split('/').slice(-2)[0]; return p ? setNames[p] || p : 'Sans image'; };
 const setLabel = path => { const p = path.split('/').slice(-2); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
 const thumb = (path, cls = 'thumb') => path
   ? `<img class="${cls}" src="${imgUrl(path)}" alt="" loading="lazy">`
@@ -698,12 +707,37 @@ function stats() {
   const sleeping = rows.filter(x => x.tab === 'todo').map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
     .filter(o => o.age != null && o.age > SLEEP_DAYS).sort((a, b) => b.age - a.age);
   const label = d => d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+  // Valeur du stock à vendre : ce qu'il a coûté, et ce qu'il rapporterait vendu à chaque palier.
+  const todo = rows.filter(x => x.tab === 'todo'), sumOf = (l, col) => l.reduce((t, x) => t + num(x.r[col]), 0);
+  const stockCost = sumOf(todo, C.total);
+  const tiers = [['+15 %', C.p15], ['+30 %', C.p30], ['+50 %', C.p50]].map(([k, col]) => ({ k, ca: sumOf(todo, col) }));
+  // Par extension : cartes en stock et leur coût, cartes vendues et délai moyen de vente (ventes datées).
+  const bySet = new Map();
+  rows.filter(x => x.tab !== 'binder').forEach(x => {
+    const k = setOf(x), g = bySet.get(k) || { k, stock: 0, cost: 0, sold: 0, days: [] };
+    if (x.sold) { g.sold++; const d = daysBetween(x.r[C.date], x.r[C.soldOn]); if (d != null) g.days.push(d); }
+    else { g.stock++; g.cost += num(x.r[C.total]); }
+    bySet.set(k, g);
+  });
+  const sets = [...bySet.values()].sort((a, b) => b.cost - a.cost || b.sold - a.sold);
   const undated = sold.length - dated.length;
 
   return `<div class="kpis">
       <div class="kpi"><small>Marge ce mois</small><b>${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
       <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
       <div class="kpi"><small>Cartes qui dorment</small><b>${sleeping.length}</b></div>
+    </div>
+    <div class="panel">
+      <h3>Valeur du stock</h3>
+      <p>${todo.length} cartes à vendre · coût ${money(stockCost, 0)}</p>
+      <div class="vrow vhead"><span>Vendu à</span><span>Rapporterait</span><span>Marge</span></div>
+      ${tiers.map(t => `<div class="vrow"><span>${t.k}</span><span>${money(t.ca, 0)}</span><b>+${money(t.ca - stockCost, 0)}</b></div>`).join('')}
+    </div>
+    <div class="panel">
+      <h3>Par extension</h3>
+      <p>Stock à vendre et vitesse de vente (délai sur les ventes datées)</p>
+      <div class="mrow ext mhead"><span></span><span>Stock</span><span>Coût</span><span>Vend.</span><span>Délai</span></div>
+      ${sets.map(g => `<div class="mrow ext"><span>${esc(g.k)}</span><span>${g.stock}</span><span>${money(g.cost, 0)}</span><span>${g.sold}</span><span>${g.days.length ? Math.round(g.days.reduce((a, b) => a + b, 0) / g.days.length) + ' j' : '–'}</span></div>`).join('')}
     </div>
     <div class="panel">
       <h3>Marge par mois</h3>
@@ -738,13 +772,14 @@ function margeView() {
     sold.forEach(x => { const k = keyOf(x); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
     return [...g.entries()].map(([k, l]) => ({ k, n: l.length, ca: sum(l, C.vente), cost: sum(l, C.total), marge: sum(l, C.marge) }));
   };
-  const table = (title, sub, list) => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
-    <div class="mrow mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
-    ${list.map(g => `<div class="mrow"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${pct(g.marge, g.cost)}</span></div>`).join('')}</div>`;
+  const table = (title, sub, list, cls = '') => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
+    <div class="mrow${cls} mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
+    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${pct(g.marge, g.cost)}</span></div>`).join('')}</div>`;
   const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
   const months = group(monthKey).sort((a, b) => b.k - a.k)
     .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
   const platforms = group(x => (x.r[C.seller] || '').split(' · ')[0].trim() || 'Inconnu').sort((a, b) => b.marge - a.marge);
+  const sets = group(setOf).sort((a, b) => b.marge - a.marge);
   const kinds = group(x => x.r[C.ed1] && x.r[C.holo] ? 'ED1 holo' : x.r[C.ed1] ? 'ED1' : x.r[C.holo] ? 'Holo' : 'Autres').sort((a, b) => b.marge - a.marge);
   const ranked = sold.slice().sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge]));
   const line = x => `<button class="sleep" data-edit="${esc(x.uid)}">
@@ -762,6 +797,7 @@ function margeView() {
     </div>
     ${table('Par mois de vente', '', months)}
     ${table('Par plateforme d\'achat', 'Où la carte a été achetée', platforms)}
+    ${table('Par extension', '', sets, ' ext')}
     ${table('Par type de carte', '', kinds)}
     <div class="panel"><h3>Meilleures marges</h3>${ranked.slice(0, 5).map(line).join('')}</div>
     <div class="panel"><h3>Moins bonnes marges</h3>${ranked.slice(-5).reverse().map(line).join('')}</div>`;
