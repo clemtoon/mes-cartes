@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-4"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-5"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -282,9 +282,19 @@
   .bLogo { height: 44px; max-width: 120px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
   .bSym { height: 34px; width: 34px; object-fit: contain; filter: invert(1) drop-shadow(0 1px 1px rgba(255,255,255,.4)); opacity: .85; }
   .bPageNo { margin-top: 8px; text-align: right; font-family: 'Courier New', Courier, monospace; font-size: 11px; color: rgba(255,255,255,.4); }
+  /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
+  #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash img { width: 96px; height: 96px; image-rendering: pixelated; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  #splash b { font-family: var(--pixel); font-size: 15px; }
+  #splash i { width: 140px; height: 14px; border: 3px solid var(--ink); background: var(--creme) linear-gradient(var(--jaune), var(--jaune)) no-repeat;
+    background-size: 0 100%; animation: fill 1.2s steps(7) infinite; }
+  @keyframes fill { to { background-size: 100% 100%; } }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="icon-180.png" alt=""><b class="multi"><span>W</span><span>H</span><span>A</span><span>T</span><span>S</span><span>T</span><span>O</span><span>C</span><span>K</span></b><i></i></div>
 <div class="hero">
   <div class="brand">
     <img src="icon-96.png" alt="">
@@ -935,7 +945,8 @@ $('list').addEventListener('submit', e => {
   toast('Vente enregistrée ✓');
 });
 
-try { const cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cached) load(cached); } catch (e) {}
+let cached = null;
+try { cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cached) load(cached); } catch (e) {}
 // L'icône d'écran d'accueil garde l'ancienne page en mémoire : on compare la version publiée et on recharge si elle a changé.
 function checkUpdate() {
   const mine = document.querySelector('meta[name=build]').content;
@@ -950,7 +961,11 @@ const onScroll = () => bar.classList.toggle('stuck', bar.getBoundingClientRect()
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 // Retour sur l'app (si le réseau dort encore, api() réessaie).
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); reload(); } });
-reload();
+const first = reload();
+// Écran de chargement : retiré quand les polices sont prêtes et la liste affichée (gardée, sinon reçue), 0,4 s mini, 2,5 s maxi.
+const t0 = Date.now();
+Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, cached ? 0 : first]), new Promise(r => setTimeout(r, 2500))])
+  .then(() => setTimeout(() => { $('splash').classList.add('out'); setTimeout(() => $('splash').remove(), 300); }, Math.max(0, 400 - (Date.now() - t0))));
 // Ouverture instantanée, même sans réseau (voir sw.js)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
