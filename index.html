@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-14-2"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-14-3"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -253,6 +253,14 @@
   .pocket .noImg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; border-radius: 3px; text-align: center;
     background: repeating-linear-gradient(45deg, #23233a 0 6px, #1c1c30 6px 12px); color: var(--muted); font-size: 11px; font-weight: 700; }
   .pocket .pEd1 { position: absolute; right: 5px; bottom: 5px; height: 15px; z-index: 2; filter: drop-shadow(0 1px 1px #000); }
+  /* intercalaire de série : onglet carton avec le logo officiel */
+  .bTab { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 10px 14px;
+    border-radius: 4px 14px 14px 4px; background: linear-gradient(180deg, #efe6c8, #ddd0a8); color: #3a2f1a; box-shadow: 0 3px 8px rgba(0,0,0,.45);
+    font-family: 'Courier New', Courier, monospace; }
+  .bTab b { display: block; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+  .bTab small { font-size: 11px; opacity: .8; }
+  .bLogo { height: 44px; max-width: 120px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .bSym { height: 34px; width: 34px; object-fit: contain; filter: invert(1) drop-shadow(0 1px 1px rgba(255,255,255,.4)); opacity: .85; }
   .bPageNo { margin-top: 8px; text-align: right; font-family: 'Courier New', Courier, monospace; font-size: 11px; color: rgba(255,255,255,.4); }
 </style>
 </head>
@@ -617,20 +625,48 @@ function render() {
     : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
 }
 
-// Binder : rangé comme une vraie collection (série puis numéro), 9 cartes par page.
+// Type de chaque carte Wizards (TCGdex, figé le 14/12/2026) : G plante, R feu, W eau, L électrique, P psy, F combat,
+// D obscurité, M métal, C incolore, T dresseur, E énergie. Clé : série puis numéro.
+const WIZ_TYPES = {"base1":{"1":"P","2":"W","3":"C","4":"R","5":"C","6":"W","7":"F","8":"F","9":"L","10":"P","11":"G","12":"R","13":"W","14":"L","15":"G","16":"L","17":"G","18":"C","19":"F","20":"L","21":"L","22":"C","23":"R","24":"R","25":"W","26":"C","27":"C","28":"R","29":"P","30":"G","31":"P","32":"P","33":"G","34":"F","35":"W","36":"R","37":"G","38":"W","39":"C","40":"C","41":"W","42":"W","43":"P","44":"G","45":"G","46":"R","47":"F","48":"C","49":"P","50":"P","51":"G","52":"F","53":"L","54":"G","55":"G","56":"F","57":"C","58":"L","59":"W","60":"R","61":"C","62":"F","63":"W","64":"W","65":"W","66":"G","67":"L","68":"R","69":"G","70":"T","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"T","81":"T","82":"T","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"E","97":"E","98":"E","99":"E","100":"E","101":"E","102":"E"},"base2":{"1":"C","2":"L","3":"R","4":"L","5":"C","6":"P","7":"G","8":"C","9":"G","10":"G","11":"C","12":"W","13":"G","14":"G","15":"G","16":"C","17":"C","18":"L","19":"R","20":"L","21":"C","22":"P","23":"G","24":"C","25":"G","26":"G","27":"C","28":"W","29":"G","30":"G","31":"G","32":"C","33":"G","34":"C","35":"G","36":"C","37":"G","38":"C","39":"F","40":"G","41":"G","42":"C","43":"F","44":"R","45":"F","46":"W","47":"C","48":"G","49":"G","50":"F","51":"C","52":"G","53":"W","54":"C","55":"F","56":"C","57":"G","58":"G","59":"G","60":"L","61":"F","62":"C","63":"G","64":"T"},"base3":{"1":"F","2":"W","3":"C","4":"C","5":"P","6":"P","7":"F","8":"P","9":"F","10":"W","11":"L","12":"R","13":"G","14":"L","15":"L","16":"F","17":"W","18":"C","19":"C","20":"P","21":"P","22":"F","23":"P","24":"F","25":"W","26":"L","27":"R","28":"G","29":"L","30":"L","31":"G","32":"W","33":"P","34":"G","35":"W","36":"F","37":"F","38":"W","39":"R","40":"W","41":"F","42":"W","43":"P","44":"W","45":"G","46":"G","47":"F","48":"G","49":"W","50":"F","51":"W","52":"W","53":"W","54":"W","55":"P","56":"W","57":"G","58":"T","59":"T","60":"T","61":"T","62":"T"},"base5":{"1":"P","2":"G","3":"W","4":"R","5":"C","6":"F","7":"G","8":"W","9":"P","10":"F","11":"L","12":"P","13":"G","14":"G","15":"T","16":"T","17":"E","18":"P","19":"G","20":"W","21":"R","22":"C","23":"F","24":"G","25":"W","26":"P","27":"F","28":"L","29":"P","30":"G","31":"G","32":"R","33":"C","34":"L","35":"R","36":"G","37":"W","38":"L","39":"P","40":"F","41":"G","42":"C","43":"F","44":"R","45":"W","46":"W","47":"W","48":"C","49":"P","50":"R","51":"C","52":"F","53":"C","54":"P","55":"C","56":"G","57":"G","58":"G","59":"F","60":"L","61":"F","62":"C","63":"G","64":"R","65":"W","66":"C","67":"P","68":"W","69":"L","70":"G","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"E","81":"E","82":"E","83":"L"},"neo1":{"1":"L","2":"W","3":"G","4":"W","5":"W","6":"G","7":"G","8":"W","9":"C","10":"G","11":"G","12":"L","13":"M","14":"P","15":"M","16":"C","17":"R","18":"R","19":"E","20":"C","21":"F","22":"L","23":"R","24":"D","25":"D","26":"C","27":"G","28":"G","29":"G","30":"C","31":"W","32":"W","33":"L","34":"L","35":"C","36":"G","37":"C","38":"L","39":"G","40":"R","41":"C","42":"C","43":"F","44":"W","45":"W","46":"R","47":"R","48":"W","49":"G","50":"G","51":"C","52":"P","53":"G","54":"G","55":"L","56":"R","57":"R","58":"P","59":"F","60":"C","61":"G","62":"W","63":"G","64":"W","65":"L","66":"W","67":"P","68":"G","69":"F","70":"L","71":"C","72":"G","73":"P","74":"C","75":"G","76":"C","77":"F","78":"G","79":"W","80":"W","81":"W","82":"W","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"E","105":"E","106":"E","107":"E","108":"E","109":"E","110":"E","111":"E"},"neo2":{"1":"P","2":"M","3":"F","4":"D","5":"R","6":"W","7":"M","8":"W","9":"F","10":"M","11":"C","12":"D","13":"D","14":"P","15":"C","16":"P","17":"G","18":"G","19":"G","20":"P","21":"M","22":"F","23":"D","24":"R","25":"W","26":"M","27":"W","28":"F","29":"M","30":"C","31":"D","32":"D","33":"P","34":"C","35":"P","36":"G","37":"W","38":"C","39":"D","40":"C","41":"G","42":"G","43":"F","44":"W","45":"F","46":"G","47":"P","48":"P","49":"P","50":"P","51":"P","52":"P","53":"G","54":"C","55":"G","56":"W","57":"F","58":"L","59":"P","60":"F","61":"G","62":"W","63":"C","64":"G","65":"C","66":"F","67":"P","68":"P","69":"P","70":"G","71":"W","72":"T","73":"T","74":"T","75":"T"},"neo3":{"1":"L","2":"C","3":"P","4":"G","5":"C","6":"R","7":"R","8":"D","9":"G","10":"M","11":"P","12":"C","13":"L","14":"W","15":"F","16":"G","17":"R","18":"C","19":"W","20":"P","21":"L","22":"L","23":"M","24":"D","25":"P","26":"F","27":"W","28":"L","29":"G","30":"F","31":"W","32":"L","33":"R","34":"W","35":"G","36":"F","37":"W","38":"C","39":"P","40":"P","41":"C","42":"L","43":"C","44":"F","45":"W","46":"D","47":"G","48":"W","49":"W","50":"W","51":"F","52":"G","53":"R","54":"P","55":"C","56":"W","57":"F","58":"P","59":"G","60":"T","61":"T","62":"T","63":"T","64":"T","65":"W","66":"W"},"neo4":{"1":"L","2":"G","3":"F","4":"P","5":"W","6":"P","7":"R","8":"C","9":"M","10":"R","11":"F","12":"R","13":"W","14":"C","15":"C","16":"E","17":"G","18":"R","19":"W","20":"P","21":"C","22":"C","23":"L","24":"G","25":"F","26":"W","27":"P","28":"P","29":"P","30":"P","31":"C","32":"W","33":"P","34":"L","35":"G","36":"P","37":"W","38":"F","39":"R","40":"C","41":"G","42":"F","43":"D","44":"C","45":"W","46":"R","47":"W","48":"L","49":"F","50":"R","51":"P","52":"W","53":"G","54":"C","55":"G","56":"C","57":"P","58":"P","59":"P","60":"P","61":"R","62":"W","63":"C","64":"P","65":"P","66":"C","67":"F","68":"R","69":"F","70":"F","71":"G","72":"G","73":"F","74":"W","75":"L","76":"F","77":"G","78":"C","79":"W","80":"W","81":"W","82":"R","83":"G","84":"W","85":"W","86":"P","87":"P","88":"P","89":"P","90":"G","91":"R","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"T","105":"T","106":"G","107":"R","108":"F","109":"P","110":"C","111":"L","112":"M","113":"D"},"basep":{"1":"L","2":"L","3":"P","4":"L","5":"C","6":"R","7":"C","8":"P","9":"P","10":"C","11":"C","12":"P","13":"G","14":"P","15":"C","16":"T","17":"C","18":"C","19":"P","20":"W","21":"R","22":"W","23":"L","24":"L","25":"L","26":"L","27":"L","28":"L","29":"W","30":"C","31":"C","32":"C","33":"M","34":"R","35":"L","36":"C","37":"F","38":"P","39":"P","40":"T","41":"T","42":"T","43":"F","44":"R","45":"G","46":"L","47":"P","48":"W","49":"C","50":"G","51":"R","52":"R","53":"W"}};
+const TYPE_ORDER = 'GRWLPFDMNCTE';
+const ASSETS = 'https:\/\/assets.tcgdex.net/';
+const SET_DIR = { base1: 'base', base2: 'base', base3: 'base', base5: 'base', basep: 'base', neo1: 'neo', neo2: 'neo', neo3: 'neo', neo4: 'neo' };
+// Logo officiel : français s'il existe, sinon anglais ; les promos n'ont qu'un symbole.
+function setLogo(set) {
+  if (set === 'basep') return `<img class="bSym" src="${ASSETS}univ/base/basep/symbol.webp" alt="">`;
+  const p = SET_DIR[set] + '/' + set + '/logo.webp';
+  return `<img class="bLogo" src="${ASSETS}${set === 'base1' ? 'en' : 'fr'}/${p}" data-en="${ASSETS}en/${p}" alt="" onerror="if(this.dataset.en&&this.src!==this.dataset.en)this.src=this.dataset.en;else this.remove()">`;
+}
+// Binder : une section par série (logo en tête), cartes rangées par couleur puis par numéro, 9 par page.
 function binderView(list, cost) {
   if (!list.length) return '<p class="empty">Aucune carte dans le binder</p>';
-  const pos = x => { const p = (x.r[C.img] || '').split('/').slice(-2); const i = WIZ.indexOf(p[0]); return [i < 0 ? 99 : i, +p[1] || 0]; };
-  const sorted = list.slice().sort((a, b) => { const [sa, na] = pos(a), [sb, nb] = pos(b); return sa - sb || na - nb || a.key.localeCompare(b.key); });
-  const pages = [];
-  for (let i = 0; i < sorted.length; i += 9) pages.push(sorted.slice(i, i + 9));
+  const groups = {};
+  for (const x of list) {
+    const p = (x.r[C.img] || '').split('/').slice(-2), t = WIZ_TYPES[p[0]] && WIZ_TYPES[p[0]][p[1]];
+    const g = t ? p[0] : 'autres';
+    (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, ti: t ? TYPE_ORDER.indexOf(t) : 99 });
+  }
+  const order = WIZ.filter(id => groups[id]).concat(groups.autres ? ['autres'] : []);
   const pocket = x => { const r = x.r, img = r[C.img];
     return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
       ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}</button>`; };
+  const sections = order.map(g => {
+    const cards = groups[g].sort((a, b) => a.ti - b.ti || a.n - b.n || a.x.key.localeCompare(b.x.key)).map(c => c.x);
+    const pages = [];
+    for (let i = 0; i < cards.length; i += 9) pages.push(cards.slice(i, i + 9));
+    return { g, cards, pages };
+  });
+  const total = sections.reduce((s, x) => s + x.pages.length, 0);
+  let pageNo = 0;
   return `<div class="binder"><div class="bLabel"><b>Ma collection</b><small>${list.length} carte${list.length > 1 ? 's' : ''} · ${money(cost, 0)}</small></div>${
-    pages.map((p, i) => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
-      p.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.length)}</div><div class="bPageNo">page ${i + 1} / ${pages.length}</div></section>`).join('')
+    sections.map(({ g, cards, pages }) => {
+      const owned = new Set(cards.map(x => (x.r[C.img] || '').split('/').pop())).size, size = g === 'autres' ? 0 : Object.keys(WIZ_TYPES[g]).length;
+      const name = g === 'autres' ? 'Autres cartes' : g === 'basep' ? 'Promos Black Star' : setNames[g] || g;
+      return `<div class="bTab">${g === 'autres' ? '' : setLogo(g)}<div><b>${esc(name)}</b><small>${size ? `${owned} / ${size} cartes` : `${cards.length} carte${cards.length > 1 ? 's' : ''}`}</small></div></div>${
+        pages.map(p => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
+          p.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.length)}</div><div class="bPageNo">page ${++pageNo} / ${total}</div></section>`).join('')}`;
+    }).join('')
   }</div>`;
 }
 
