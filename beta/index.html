@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-16"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-17"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -879,11 +879,12 @@ function render() {
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
-    $('list').innerHTML = filter === 'stats' ? filtersBar() + stats() : '<button class="back" id="back">‹ Retour</button>' + filtersBar() + margeView();
+    $('list').innerHTML = filter === 'stats' ? filtersBar() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + filtersBar() + margeView();
     document.querySelectorAll('[data-af]').forEach(sel => sel.addEventListener('change', () => { af[sel.dataset.af] = sel.value; afOpen = true; render(); }));
     $('afReset')?.addEventListener('click', () => { Object.keys(af).forEach(k => af[k] = ''); render(); });
     document.querySelector('.filters').addEventListener('toggle', e => afOpen = e.target.open);
     if (filter === 'marge') $('back').addEventListener('click', () => setFilter('todo'));
+    else $('export').addEventListener('click', exportCsv);
     return;
   }
   const q = norm($('q').value);
@@ -948,6 +949,18 @@ function binderView(list, cost) {
   }</div>`;
 }
 
+// Copie de toutes les cartes en CSV (Excel, Numbers, Google Sheets) : la sauvegarde que l'on garde soi-même.
+// Sur iPhone, la feuille de partage permet de l'enregistrer dans Fichiers ou iCloud ; ailleurs, téléchargement.
+function exportCsv() {
+  const cell = v => /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const csv = '\ufeff' + data.map(r => r.map(v => cell(String(v == null ? '' : v))).join(';')).join('\r\n');
+  const name = 'whatstock-' + new Date().toISOString().slice(0, 10) + '.csv';
+  const file = new File([csv], name, { type: 'text/csv' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: name }).catch(() => {});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
