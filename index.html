@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-14-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-14-2"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -215,6 +215,45 @@
   .sleep small { display: block; color: var(--muted); font-size: 12px; }
   .sleep b { white-space: nowrap; font-size: 14px; }
   .sleep em { display: block; font-style: normal; font-size: 12px; color: #ffb86b; text-align: right; }
+
+  /* Binder vintage : couverture en vinyle cousue, étiquette papier, pages à 9 pochettes, anneaux métal */
+  .binder { position: relative; margin: 4px 0 24px; padding: 18px 12px 22px 30px; border-radius: 10px 18px 18px 10px;
+    background: radial-gradient(120% 80% at 30% 0%, #2b2f52 0%, #161833 55%, #0d0e22 100%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 4px);
+    background-blend-mode: overlay;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.5), inset 0 0 0 6px #1b1e3d, 0 18px 40px rgba(0,0,0,.6); }
+  .binder::before { content: ''; position: absolute; inset: 9px; border: 2px dashed rgba(255,255,255,.16); border-radius: 8px 14px 14px 8px; pointer-events: none; }
+  .binder::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-radius: 10px 0 0 10px;
+    background: linear-gradient(90deg, #0a0b1c, #23264a 60%, #0f1028); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
+  .bLabel { position: relative; z-index: 1; width: max-content; max-width: 80%; margin: 2px auto 18px; padding: 8px 18px 7px;
+    background: #efe6c8; color: #3a2f1a; transform: rotate(-1.2deg); border-radius: 2px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.45); font-family: 'Courier New', Courier, monospace; text-align: center; }
+  .bLabel b { display: block; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
+  .bLabel small { font-size: 11px; opacity: .75; }
+  .bPage { position: relative; z-index: 1; margin-bottom: 18px; padding: 12px 10px 10px 30px; border-radius: 4px 8px 8px 4px;
+    background: linear-gradient(160deg, #1d1d26, #121218); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .bRings { position: absolute; left: 7px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+  .bRings i { width: 14px; height: 14px; border-radius: 50%; background: #07070a; box-shadow: inset 0 1px 2px rgba(0,0,0,.9); position: relative; }
+  .bRings i::after { content: ''; position: absolute; left: -12px; top: 3px; width: 22px; height: 8px; border-radius: 4px;
+    background: linear-gradient(180deg, #f4f4f6, #9a9ca4 45%, #e8e8ec 60%, #6d6f78); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .pocket { position: relative; aspect-ratio: 63 / 88; padding: 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 4px;
+    background: rgba(255,255,255,.04); overflow: hidden; }
+  .pocket.emptyP { border-style: dashed; border-color: rgba(255,255,255,.07); background: none; }
+  .pocket img.cardImg { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; display: block; }
+  /* reflet de la pochette plastique + bord d'ouverture en haut */
+  .pocket::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.08) 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.18); }
+  /* holo : reflet arc-en-ciel discret */
+  .pocket.holo::before { content: ''; position: absolute; inset: 3px; border-radius: 3px; pointer-events: none; z-index: 1; mix-blend-mode: color-dodge; opacity: .35;
+    background: linear-gradient(125deg, #ff6ec7, #ffd86e, #7affb2, #6ecbff, #c58bff, #ff6ec7); background-size: 300% 300%; animation: holo 6s ease-in-out infinite; }
+  @keyframes holo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @media (prefers-reduced-motion: reduce) { .pocket.holo::before { animation: none; } }
+  .pocket .noImg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; border-radius: 3px; text-align: center;
+    background: repeating-linear-gradient(45deg, #23233a 0 6px, #1c1c30 6px 12px); color: var(--muted); font-size: 11px; font-weight: 700; }
+  .pocket .pEd1 { position: absolute; right: 5px; bottom: 5px; height: 15px; z-index: 2; filter: drop-shadow(0 1px 1px #000); }
+  .bPageNo { margin-top: 8px; text-align: right; font-family: 'Courier New', Courier, monospace; font-size: 11px; color: rgba(255,255,255,.4); }
 </style>
 </head>
 <body>
@@ -574,7 +613,25 @@ function render() {
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').textContent = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
-  $('list').innerHTML = shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
+  $('list').innerHTML = filter === 'binder' ? binderView(shown, cost)
+    : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
+}
+
+// Binder : rangé comme une vraie collection (série puis numéro), 9 cartes par page.
+function binderView(list, cost) {
+  if (!list.length) return '<p class="empty">Aucune carte dans le binder</p>';
+  const pos = x => { const p = (x.r[C.img] || '').split('/').slice(-2); const i = WIZ.indexOf(p[0]); return [i < 0 ? 99 : i, +p[1] || 0]; };
+  const sorted = list.slice().sort((a, b) => { const [sa, na] = pos(a), [sb, nb] = pos(b); return sa - sb || na - nb || a.key.localeCompare(b.key); });
+  const pages = [];
+  for (let i = 0; i < sorted.length; i += 9) pages.push(sorted.slice(i, i + 9));
+  const pocket = x => { const r = x.r, img = r[C.img];
+    return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
+      ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
+      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}</button>`; };
+  return `<div class="binder"><div class="bLabel"><b>Ma collection</b><small>${list.length} carte${list.length > 1 ? 's' : ''} · ${money(cost, 0)}</small></div>${
+    pages.map((p, i) => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
+      p.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.length)}</div><div class="bPageNo">page ${i + 1} / ${pages.length}</div></section>`).join('')
+  }</div>`;
 }
 
 function toast(msg) {
