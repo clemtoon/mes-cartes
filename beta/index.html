@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-6"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-7"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -150,7 +150,10 @@
   /* iOS : le champ date a une largeur minimale propre, on la neutralise pour qu'il tienne dans la grille. */
   input[type=date].field { display: block; text-align: left; }
   input[type=date].field::-webkit-date-and-time-value { text-align: left; }
-  .row3, .row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row2 { display: grid; grid-template-columns: 136px repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .row2 .field { padding-left: 6px; padding-right: 4px; min-width: 0; }
+  .row2 .chk span { padding: 0 4px; }
   .row2 { align-items: center; }
   .chk.b input:checked + span { background: var(--jaune); color: var(--ink); }
   .tag.binder { background: var(--jaune); }
@@ -185,10 +188,12 @@
   .head .thumb { width: 98px; }
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
-  .pick { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
+  .pick { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
   .pick b { font-weight: 400; font-size: 22px; }
   .pick .thumb { width: 56px; }
   .pick small { display: block; color: var(--mauve); font-size: 18px; }
+  .chg { font: 9px/1 var(--pixel); padding: 9px 8px; background: var(--creme); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  #picker:not([hidden]) { display: grid; gap: 8px; }
   .pres { display: flex; gap: 10px; overflow-x: auto; padding: 2px 4px 6px 2px; scrollbar-width: none; }
   .pres:empty { display: none; }
   .pres button { flex: none; width: 92px; border: 3px solid transparent; background: none; padding: 0; text-align: center; }
@@ -341,12 +346,15 @@
     </div>
     <div class="pick">
       <div id="pThumb"></div>
-      <div><b id="pName">Aucune image choisie</b><small id="pSet">Choisis une carte dans la liste</small></div>
+      <div><b id="pName">Aucune image</b><small id="pSet">Elle suit le nom de la carte</small></div>
+      <button type="button" class="chg" id="chgImg">Changer</button>
     </div>
-    <input class="field" id="pq" type="search" placeholder="Changer l'image (ex. Leveinard)" aria-label="Chercher l'image de la carte" autocomplete="off">
-    <div class="pres" id="pres"></div>
-    <input class="field" name="date" type="date" aria-label="Date d'achat">
+    <div id="picker" hidden>
+      <input class="field" id="pq" type="search" placeholder="Chercher une autre image (ex. Leveinard)" aria-label="Chercher l'image de la carte" autocomplete="off">
+      <div class="pres" id="pres"></div>
+    </div>
     <div class="row2">
+      <input class="field" name="date" type="date" aria-label="Date d'achat">
       <label class="chk"><input type="checkbox" name="ed1"><span>ED1</span></label>
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
       <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
@@ -802,8 +810,8 @@ const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.
 function setPicked(path) {
   picked = path || '';
   $('pThumb').innerHTML = thumb(picked);
-  $('pName').textContent = picked ? 'Image choisie' : 'Aucune image choisie';
-  $('pSet').textContent = picked ? setLabel(picked) : 'Choisis une carte dans la liste';
+  $('pName').textContent = picked ? 'Image choisie' : 'Aucune image';
+  $('pSet').textContent = picked ? setLabel(picked) : 'Elle suit le nom de la carte';
   document.querySelectorAll('#pres button').forEach(b => b.classList.toggle('on', b.dataset.p === picked));
 }
 
@@ -815,10 +823,7 @@ function runPicker() {
     if (q.length < 2) { $('pres').innerHTML = ''; return; }
     $('pres').innerHTML = '<p>Recherche…</p>';
     try {
-      // Uniquement les blocs Wizards : si le nom complet ne donne rien (« Pikachu joues rouges »), on retire des mots à la fin.
-      const list = await loadWiz(), words = q.split(' ');
-      let res = [];
-      while (words.length && !res.length) { res = matchWiz(list, words.join(' ')).map(c => c.path); words.pop(); }
+      const res = (await findWiz(q)).map(c => c.path);
       if ($('pq').value.trim() !== q) return; // une recherche plus récente a été lancée
       $('pres').innerHTML = res.length ? res.slice(0, 40).map(p =>
         `<button type="button" data-p="${esc(p)}" class="${p === picked ? 'on' : ''}"><img src="${imgUrl(p)}" alt="" loading="lazy"><span>${esc(setLabel(p))}</span></button>`).join('')
@@ -829,6 +834,31 @@ function runPicker() {
 // Recherche d'image à partir du nom saisi : « Leveinard (Neo) » → « Leveinard »
 const imgQuery = name => name.split('(')[0].replace(/\b(25 ans|promo|lumineux|fossile|jap)\b/gi, '').trim();
 $('pq').addEventListener('input', runPicker);
+// Uniquement les blocs Wizards : si le nom complet ne donne rien (« Pikachu joues rouges »), on retire des mots à la fin.
+async function findWiz(q) {
+  const list = await loadWiz(), words = q.trim().split(' ');
+  let res = [];
+  while (words.length && !res.length) { res = matchWiz(list, words.join(' ')); words.pop(); }
+  return res;
+}
+// Image déduite du nom : la carte de ce nom exact, sinon la première trouvée (plus ancienne série d'abord).
+// Dès que l'image est choisie à la main (liste du nom ou « Changer »), le nom ne la remplace plus.
+let manualPick = false, inferTimer;
+function inferImg() {
+  clearTimeout(inferTimer);
+  inferTimer = setTimeout(async () => {
+    if (manualPick) return;
+    const q = imgQuery(el.name.value), res = q.length < 2 ? [] : await findWiz(q);
+    if (manualPick || imgQuery(el.name.value) !== q) return;
+    const exact = res.find(c => key(c.name) === key(q));
+    setPicked((exact || res[0] || {}).path || '');
+  }, 300);
+}
+el.name.addEventListener('input', inferImg);
+$('chgImg').addEventListener('click', () => {
+  const p = $('picker'); p.hidden = !p.hidden;
+  if (!p.hidden) { $('pq').value = imgQuery(el.name.value); runPicker(); }
+});
 // Autocomplétion du nom : cartes Wizards qui correspondent, avec image, série et holo.
 let acList = [];
 async function runAc() {
@@ -844,12 +874,11 @@ $('ac').addEventListener('pointerdown', e => e.preventDefault()); // garde le fo
 $('ac').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const c = acList[+b.dataset.i];
-  el.name.value = c.name; el.holo.checked = c.holo; setPicked(c.path);
-  $('pq').value = c.name; runPicker();
+  el.name.value = c.name; el.holo.checked = c.holo; manualPick = true; setPicked(c.path);
   $('ac').innerHTML = ''; el.name.blur();
 });
 $('pres').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (b) setPicked(b.dataset.p === picked ? '' : b.dataset.p);
+  const b = e.target.closest('button'); if (b) { manualPick = true; setPicked(b.dataset.p === picked ? '' : b.dataset.p); }
 });
 
 function openSheet(open, x, asNew) {
@@ -876,9 +905,8 @@ function openSheet(open, x, asNew) {
     setTimeout(() => el.name.focus(), 250);
   }
   setPicked(x ? x.r[C.img] : '');
-  $('ac').innerHTML = '';
-  $('pq').value = x ? imgQuery(x.r[C.name]) : '';
-  runPicker();
+  manualPick = !!picked; // une carte existante garde son image
+  $('ac').innerHTML = ''; $('picker').hidden = true; $('pres').innerHTML = '';
   loadWiz();
 }
 $('toggleAdd').addEventListener('click', () => openSheet(true));
