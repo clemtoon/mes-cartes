@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-11"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-12"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -192,7 +192,17 @@
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
   .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: 100%; }
-  .sprite { width: 56px; height: 56px; image-rendering: pixelated; margin-right: -6px; }
+  /* Mini-Pokédex : boîtier rouge, gros voyant bleu + 3 petits, écran clair avec le sprite, numéro du Pokédex. */
+  .dex { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 70px; padding: 4px 4px 3px; margin: 0 3px 3px 0;
+         background: #d8343a; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .dex .lights { display: flex; align-items: center; gap: 3px; align-self: flex-start; height: 10px; }
+  .dex .lights i { width: 5px; height: 5px; border: 1px solid var(--ink); background: #ff6b6b; }
+  .dex .lights i:nth-child(3) { background: var(--jaune); } .dex .lights i:nth-child(4) { background: #5fd068; }
+  .dex .lights .lens { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #bfe6ff, #2f7fe0 60%); }
+  .dex .scr { display: block; width: 58px; height: 50px; overflow: hidden; background: #e4ecd2; border: 2px solid var(--ink);
+              box-shadow: inset 0 0 0 2px #fff6; }
+  .dex .scr img { display: block; width: 56px; height: 56px; margin: -4px 0 0; image-rendering: pixelated; }
+  .dex b { font: 7px/1 var(--pixel); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); font-weight: 400; }
   .pick { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; background: var(--surface-2); border: 3px solid var(--ink); }
   .pick b { font-weight: 400; font-size: 22px; }
   .pick .thumb { width: 56px; }
@@ -615,7 +625,7 @@ function card({ r, uid, sold, tab }) {
         <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
         <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
-      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex)}" alt="" loading="lazy">` : ''}</span>
+      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<span class="dex" aria-hidden="true"><span class="lights"><i class="lens"></i><i></i><i></i><i></i></span><span class="scr"><img src="${sprite(dex)}" alt="" loading="lazy"></span><b>N°${String(dex).padStart(3, '0')}</b></span>` : ''}</span>
     </button>
     ${sold || keep ? `<div class="costs">
       <div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
