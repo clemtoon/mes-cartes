@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-22"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-23"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -275,6 +275,7 @@
   .filters summary { font: 9px/1 var(--pixel); padding: 12px; cursor: pointer; color: var(--coque); list-style: none; }
   .filters summary::before { content: '▸ '; } .filters[open] summary::before { content: '▾ '; }
   .filters.on summary { background: var(--jaune); }
+  .inBinder .stats, .inBinder .seg, .inBinder #info { display: none; }
   .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
   .fgrid small { display: block; font: 7px/1.6 var(--pixel); color: var(--mauve); }
   .fgrid select { width: 100%; min-width: 0; }
@@ -499,8 +500,9 @@ const HOLO_MAX = { base1: 16, base2: 16, base3: 15, base5: 17, neo1: 19, neo2: 1
 const key = s => [...norm(String(s).split('œ').join('oe').split('Œ').join('oe'))].filter(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')).join('');
 let wiz = null;
 function loadWiz() {
-  if (!wiz) wiz = wizData().then(d => WIZ.flatMap(id => (d.cards[id] || []).map(([lid, name, path]) =>
-    ({ name, key: key(name), set: id, n: +lid || 0, holo: (+lid || 0) <= HOLO_MAX[id], path }))))
+  if (!wiz) wiz = wizData().then(d => WIZ.flatMap(id => (d.cards[id] || []).map(([lid, name, path, rar]) =>
+    ({ name, key: key(name), set: id, n: +lid || 0, holo: (+lid || 0) <= HOLO_MAX[id], path,
+       rar: rar === 'R' && (+lid || 0) <= HOLO_MAX[id] ? 'H' : rar }))))
     .catch(e => { wiz = null; throw e; });
   return wiz;
 }
@@ -520,8 +522,9 @@ function dexOf(...names) {
 const TYPE_LABEL = { normal: 'Normal', combat: 'Combat', vol: 'Vol', poison: 'Poison', sol: 'Sol', roche: 'Roche', insecte: 'Insecte', spectre: 'Spectre', acier: 'Acier', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik', psy: 'Psy', glace: 'Glace', dragon: 'Dragon', tenebres: 'Ténèbres', fee: 'Fée' };
 let dexInfo = []; // n° - 1 → [type, catégorie, description]
 fetch('dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') renderSoon(); }).catch(() => {});
-let wizName = new Map(); // image de la carte → nom officiel, une fois la liste Wizards chargée
-loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); if (filter === 'todo') renderSoon(); }).catch(() => {});
+let wizName = new Map(), wizRar = new Map(); // image de la carte → nom officiel / rareté, une fois la liste Wizards chargée
+loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); wizRar = new Map(list.map(c => [c.path, c.rar]));
+  if (filter === 'todo' || filter === 'binder') renderSoon(); }).catch(() => {});
 
 function matchWiz(list, q) {
   const k = key(q);
@@ -776,19 +779,35 @@ function inPeriod(day) {
 // Ventes : filtrées par date de vente ; stock : par date d'achat.
 const analysed = () => rows.filter(x => (!af.set || setOf(x) === af.set) && (!af.kind || kindOf(x) === af.kind)
   && (!af.cond || (x.r[C.cond] || '') === af.cond) && inPeriod(parseDay(x.r[x.sold ? C.soldOn : C.date])));
-function filtersBar() {
-  const n = Object.values(af).filter(Boolean).length;
-  const sel = (k, label, all, opts) => `<label><small>${label}</small><select class="field" data-af="${k}"><option value="">${all}</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${af[k] === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-  const sets = [...new Set(rows.map(setOf))].sort((a, b) => a.localeCompare(b, 'fr'));
+// Barre de filtres repliable : st = valeurs choisies, fields = [clé, libellé, choix « tous », [[valeur, texte]…]].
+function filtersBar(st, fields, note) {
+  const n = Object.values(st).filter(Boolean).length;
+  const sel = ([k, label, all, opts]) => `<label><small>${label}</small><select class="field" data-af="${k}"><option value="">${all}</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${st[k] === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   return `<details class="filters${n ? ' on' : ''}"${n || afOpen ? ' open' : ''}><summary>Filtres${n ? ` · ${n} actif${n > 1 ? 's' : ''}` : ''}</summary>
-    <div class="fgrid">
-      ${sel('period', 'Période', 'Tout', Object.entries(PERIODS).map(([k, [t]]) => [k, t]))}
-      ${sel('set', 'Extension', 'Toutes', sets.map(x => [x, x]))}
-      ${sel('kind', 'Type', 'Tous', ['ED1 holo', 'ED1', 'Holo', 'Autres'].map(x => [x, x]))}
-      ${sel('cond', 'Etat', 'Tous', CONDS.map(([c, t]) => [c, c + ' · ' + t]))}
-    </div>${n ? '<button type="button" class="chg" id="afReset">Effacer les filtres</button>' : ''}
-    <p>Ventes filtrées par date de vente, stock par date d'achat.</p></details>`;
+    <div class="fgrid">${fields.map(sel).join('')}</div>${n ? '<button type="button" class="chg" id="afReset">Effacer les filtres</button>' : ''}
+    ${note ? `<p>${note}</p>` : ''}</details>`;
 }
+function wireFilters(st) {
+  document.querySelectorAll('[data-af]').forEach(sel => sel.addEventListener('change', () => { st[sel.dataset.af] = sel.value; afOpen = true; render(); }));
+  $('afReset')?.addEventListener('click', () => { Object.keys(st).forEach(k => st[k] = ''); render(); });
+  document.querySelector('.filters').addEventListener('toggle', e => afOpen = e.target.open);
+}
+const statFilters = () => filtersBar(af, [
+  ['period', 'Période', 'Tout', Object.entries(PERIODS).map(([k, [t]]) => [k, t])],
+  ['set', 'Extension', 'Toutes', [...new Set(rows.map(setOf))].sort((a, b) => a.localeCompare(b, 'fr')).map(x => [x, x])],
+  ['kind', 'Type', 'Tous', ['ED1 holo', 'ED1', 'Holo', 'Autres'].map(x => [x, x])],
+  ['cond', 'Etat', 'Tous', CONDS.map(([c, t]) => [c, c + ' · ' + t])]], 'Ventes filtrées par date de vente, stock par date d\'achat.');
+// Binder : rareté (liste Wizards), holo, ED1 et type de la carte (Plante, Feu…).
+const bf = { rar: '', holo: '', ed1: '', type: '' };
+const RARITY = [['H', 'Rare holo'], ['R', 'Rare'], ['U', 'Peu commune'], ['C', 'Commune'], ['P', 'Promo']];
+const TCG_TYPE = { G: 'Plante', R: 'Feu', W: 'Eau', L: 'Électrique', P: 'Psy', F: 'Combat', D: 'Obscurité', M: 'Métal', N: 'Dragon', C: 'Incolore', T: 'Dresseur', E: 'Énergie' };
+const tcgType = x => { const p = (x.r[C.img] || '').split('/').slice(-2); return (WIZ_TYPES[p[0]] || {})[p[1]] || ''; };
+const yesNo = [['x', 'Oui'], ['-', 'Non']];
+const binderOk = x => (!bf.rar || wizRar.get(x.r[C.img]) === bf.rar) && (!bf.type || tcgType(x) === bf.type)
+  && (!bf.holo || (x.r[C.holo] ? 'x' : '-') === bf.holo) && (!bf.ed1 || (x.r[C.ed1] ? 'x' : '-') === bf.ed1);
+const binderFilters = () => filtersBar(bf, [
+  ['rar', 'Rareté', 'Toutes', RARITY], ['type', 'Type', 'Tous', [...TYPE_ORDER].filter(t => TCG_TYPE[t]).map(t => [t, TCG_TYPE[t]])],
+  ['holo', 'Holo', 'Toutes', yesNo], ['ed1', 'Édition 1', 'Toutes', yesNo]]);
 const tierOf = p => p < 0 ? 'pneg' : p < .15 ? 'plow' : p < .3 ? 't1' : p < .5 ? 't2' : 't3';
 const speedOf = d => d <= 14 ? 'fast' : d <= 45 ? 'mid' : 'slow';
 function stats() {
@@ -915,16 +934,14 @@ function render() {
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
-    $('list').innerHTML = filter === 'stats' ? filtersBar() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + filtersBar() + margeView();
-    document.querySelectorAll('[data-af]').forEach(sel => sel.addEventListener('change', () => { af[sel.dataset.af] = sel.value; afOpen = true; render(); }));
-    $('afReset')?.addEventListener('click', () => { Object.keys(af).forEach(k => af[k] = ''); render(); });
-    document.querySelector('.filters').addEventListener('toggle', e => afOpen = e.target.open);
+    $('list').innerHTML = filter === 'stats' ? statFilters() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + statFilters() + margeView();
+    wireFilters(af);
     if (filter === 'marge') $('back').addEventListener('click', () => setFilter('todo'));
     else $('export').addEventListener('click', exportCsv);
     return;
   }
   const q = norm($('q').value);
-  const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)));
+  const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)) && (filter !== 'binder' || binderOk(x)));
   const shown = match.slice();
   // Tri par défaut : prix de vente décroissant pour les vendues, prix d'achat décroissant sinon.
   const sortCol = filter === 'sold' ? C.vente : C.achat;
@@ -937,8 +954,9 @@ function render() {
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
-  $('list').innerHTML = filter === 'binder' ? binderView(shown, cost)
+  $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown)
     : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
+  if (filter === 'binder') wireFilters(bf);
 }
 
 // Type de chaque carte Wizards (TCGdex, figé le 14/12/2026) : G plante, R feu, W eau, L électrique, P psy, F combat,
@@ -953,13 +971,13 @@ function setLogo(set) {
   return `<img class="bLogo" src="${ASSETS}${set === 'base1' ? 'en' : 'fr'}/${p}" data-en="${ASSETS}en/${p}" alt="" onerror="if(this.dataset.en&&this.src!==this.dataset.en)this.src=this.dataset.en;else this.remove()">`;
 }
 // Binder : une section par série (logo en tête), cartes rangées par couleur puis par numéro, 9 par page.
-function binderView(list, cost) {
-  if (!list.length) return '<p class="empty">Aucune carte dans le binder</p>';
+function binderView(list) {
+  if (!list.length) return '<p class="empty">Aucune carte</p>';
   const groups = {};
   for (const x of list) {
     const p = (x.r[C.img] || '').split('/').slice(-2), t = WIZ_TYPES[p[0]] && WIZ_TYPES[p[0]][p[1]];
     const g = t ? p[0] : 'autres';
-    (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, ti: t ? TYPE_ORDER.indexOf(t) : 99 });
+    (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, ti: t ? TYPE_ORDER.indexOf(t) : 99, d: dexOf(wizName.get(x.r[C.img]), x.r[C.name]) || 999 });
   }
   const order = WIZ.filter(id => groups[id]).concat(groups.autres ? ['autres'] : []);
   const pocket = x => { const r = x.r, img = r[C.img];
@@ -967,14 +985,14 @@ function binderView(list, cost) {
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
       ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}</button>`; };
   const sections = order.map(g => {
-    const cards = groups[g].sort((a, b) => a.ti - b.ti || a.n - b.n || a.x.key.localeCompare(b.x.key)).map(c => c.x);
+    const cards = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.n - b.n || a.x.key.localeCompare(b.x.key)).map(c => c.x);
     const pages = [];
     for (let i = 0; i < cards.length; i += 9) pages.push(cards.slice(i, i + 9));
     return { g, cards, pages };
   });
   const total = sections.reduce((s, x) => s + x.pages.length, 0);
   let pageNo = 0;
-  return `<div class="binder"><div class="bLabel"><b>Ma collection</b><small>${list.length} carte${list.length > 1 ? 's' : ''} · ${money(cost, 0)}</small></div>${
+  return `<div class="binder"><div class="bLabel"><b>Ma collection</b><small>${list.length} carte${list.length > 1 ? 's' : ''}</small></div>${
     sections.map(({ g, cards, pages }) => {
       const owned = new Set(cards.map(x => (x.r[C.img] || '').split('/').pop())).size, size = g === 'autres' ? 0 : Object.keys(WIZ_TYPES[g]).length;
       const name = g === 'autres' ? 'Autres cartes' : g === 'basep' ? 'Promos Black Star' : setNames[g] || g;
@@ -1011,6 +1029,7 @@ $('sugg').addEventListener('click', e => {
 // Onglets achat-revente + bouton Binder de l'en-tête ; un 2e appui sur Binder revient à « À vendre ».
 function setFilter(f) {
   filter = f;
+  document.body.classList.toggle('inBinder', f === 'binder'); // le binder n'affiche rien de l'achat-revente
   document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
   render();
 }
@@ -1118,9 +1137,10 @@ function openSheet(open, x, asNew) {
     el.platform.value = sm ? sm[1] : ''; el.seller.value = sm ? sm[2] : (r[C.seller] || '').trim();
   } else {
     el.date.valueAsDate = new Date();
+    el.binder.checked = filter === 'binder'; // ajout depuis le binder : carte de collection, souvent EX
     setTimeout(() => el.name.focus(), 250);
   }
-  conds.forEach(i => { i.checked = !!x && i.value === (x.r[C.cond] || ''); i.dataset.was = i.checked ? '1' : ''; });
+  conds.forEach(i => { i.checked = x ? i.value === (x.r[C.cond] || '') : filter === 'binder' && i.value === 'EX'; i.dataset.was = i.checked ? '1' : ''; });
   setPicked(x ? x.r[C.img] : '');
   manualPick = !!picked; // une carte existante garde son image
   $('ac').innerHTML = ''; $('picker').hidden = true; $('pres').innerHTML = '';
