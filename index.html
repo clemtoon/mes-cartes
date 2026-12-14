@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-7"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-8"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -62,7 +62,8 @@
   .hero p { margin: 6px 0 0; font-size: 18px; color: var(--creme); opacity: .9; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
   .stat { background: var(--creme); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 9px; }
-  button.stat { text-align: left; font: inherit; }
+  .stat, .t, .kpi { text-align: center; }
+  button.stat { font: inherit; }
   button.stat:active { transform: translate(3px, 3px); box-shadow: none; }
   .stat.on { background: var(--jaune); }
   .stat small { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
@@ -98,7 +99,9 @@
   .tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .tag { font: 7px/1 var(--pixel); padding: 5px 6px; border: 2px solid var(--ink); background: var(--surface-2); color: var(--ink); }
   .tag.holo { background: var(--holo); }
-  .ed1logo { height: 24px; width: auto; display: block; filter: invert(1); }
+  .ed1logo { height: 22px; width: auto; display: block; }
+  .ed1in { height: 16px; width: auto; vertical-align: -3px; }
+  .chk .ed1in { height: 26px; vertical-align: middle; }
   .tag.sold { background: var(--turq); }
 
   .costs { display: flex; justify-content: space-between; margin-top: 12px; padding: 8px; border: 2px solid var(--ink); background: var(--surface-2); }
@@ -282,7 +285,7 @@
   @media (prefers-reduced-motion: reduce) { .pocket.holo::before { animation: none; } }
   .pocket .noImg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; border-radius: 3px; text-align: center;
     background: repeating-linear-gradient(45deg, #23233a 0 6px, #1c1c30 6px 12px); color: var(--muted); font-size: 11px; font-weight: 700; }
-  .pocket .pEd1 { position: absolute; right: 5px; bottom: 5px; height: 15px; z-index: 2; filter: drop-shadow(0 1px 1px #000); }
+  .pocket .pEd1 { position: absolute; right: 5px; bottom: 5px; height: 15px; z-index: 2; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
   /* intercalaire de série : onglet carton avec le logo officiel */
   .bTab { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 10px 14px;
     border-radius: 4px 14px 14px 4px; background: linear-gradient(180deg, #efe6c8, #ddd0a8); color: #3a2f1a; box-shadow: 0 3px 8px rgba(0,0,0,.45);
@@ -346,7 +349,7 @@
     </div>
     <div class="pick">
       <div id="pThumb"></div>
-      <div><b id="pName">Aucune image</b><small id="pSet">Elle suit le nom de la carte</small></div>
+      <div><b id="pName">Aucune image</b><small id="pSet">D'après le nom</small></div>
       <button type="button" class="chg" id="chgImg">Changer</button>
     </div>
     <div id="picker" hidden>
@@ -355,7 +358,7 @@
     </div>
     <div class="row2">
       <input class="field" name="date" type="date" aria-label="Date d'achat">
-      <label class="chk"><input type="checkbox" name="ed1"><span>ED1</span></label>
+      <label class="chk"><input type="checkbox" name="ed1"><span><img class="ed1in" src="ed1.png" alt="Édition 1"></span></label>
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
       <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
     </div>
@@ -685,7 +688,7 @@ function margeView() {
   };
   const table = (title, sub, list) => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
     <div class="mrow mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
-    ${list.map(g => `<div class="mrow"><span>${esc(g.k)}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${pct(g.marge, g.cost)}</span></div>`).join('')}</div>`;
+    ${list.map(g => `<div class="mrow"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${pct(g.marge, g.cost)}</span></div>`).join('')}</div>`;
   const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
   const months = group(monthKey).sort((a, b) => b.k - a.k)
     .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
@@ -811,7 +814,7 @@ function setPicked(path) {
   picked = path || '';
   $('pThumb').innerHTML = thumb(picked);
   $('pName').textContent = picked ? 'Image choisie' : 'Aucune image';
-  $('pSet').textContent = picked ? setLabel(picked) : 'Elle suit le nom de la carte';
+  $('pSet').textContent = picked ? setLabel(picked) : 'D'après le nom';
   document.querySelectorAll('#pres button').forEach(b => b.classList.toggle('on', b.dataset.p === picked));
 }
 
