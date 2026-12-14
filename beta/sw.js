@@ -4,7 +4,7 @@
 // - Le serveur des cartes (Supabase) : jamais mis en cache, l'app garde déjà la dernière liste de son côté.
 // - Les images de cartes : gardées ici pour toujours (elles ne changent jamais). Le cache du navigateur ne suffit pas :
 //   sur iPhone, l'app d'écran d'accueil a le sien, petit et souvent vidé, d'où des photos retéléchargées à chaque ouverture.
-const CACHE = 'whatstock-v1', IMG = 'whatstock-img';
+const CACHE = 'whatstock-v2', IMG = 'whatstock-img';
 const SHELL = ['./', 'index.html', 'icon-180.png', 'icon-96.png', 'ed1.png'];
 
 self.addEventListener('install', e => {
