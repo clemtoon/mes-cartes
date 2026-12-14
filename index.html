@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a13">
-<meta name="build" content="2026-12-14-4"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-14-5"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Mes cartes</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -119,12 +119,11 @@
   .fab { position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border: 0;
          border-radius: 20px; background: var(--brand); color: #fff; font-size: 30px; line-height: 1; z-index: 10;
          box-shadow: 0 10px 30px rgba(124,58,237,.5); }
-  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: .25s; z-index: 20; }
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: .25s; z-index: 20; touch-action: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 26px 26px 0 0; z-index: 21;
            padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.9,.3,1);
            display: grid; gap: 10px; max-height: 92vh; overflow-y: auto; border-top: 1px solid var(--line);
            overscroll-behavior: contain; } /* le défilement de la fiche ne passe pas à la page derrière */
-  .backdrop { touch-action: none; }
   body.locked { overflow: hidden; }
   .open .backdrop { opacity: 1; pointer-events: auto; }
   .open .sheet { transform: none; box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
@@ -138,14 +137,13 @@
   input[type=date].field::-webkit-date-and-time-value { text-align: left; }
   .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
-  .chk span { justify-content: center; }
   .chk.b input:checked + span { background: linear-gradient(135deg, #f0b429, #c47f00); color: #1a1206; }
   .tag.binder { background: rgba(240,180,41,.18); color: #f5c451; }
   .rowSeller { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
   select.field { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
                  background-position: calc(100% - 17px) 21px, calc(100% - 12px) 21px; background-size: 5px 5px; background-repeat: no-repeat; }
   .chk input { display: none; }
-  .chk span { display: flex; align-items: center; height: 48px; padding: 0 14px; border-radius: 14px; background: var(--surface-2); font-weight: 700; font-size: 14px; color: var(--muted); border: 1px solid var(--line); }
+  .chk span { display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 14px; border-radius: 14px; background: var(--surface-2); font-weight: 700; font-size: 14px; color: var(--muted); border: 1px solid var(--line); }
   .chk input:checked + span { background: var(--brand); color: #fff; border-color: transparent; }
   .chk.h input:checked + span { background: var(--holo); color: #3d3366; }
   .sheet .btn { padding: 15px; font-size: 16px; }
@@ -353,7 +351,8 @@ let rows = [], filter = 'todo';
 const TCG = 'https:\/\/api.tcgdex.net/v2/fr';
 // Jamais deux barres obliques dans le code hors commentaire (Apps Script croit à un commentaire) : on écrit https:\/\/.
 // Un chemin « en/... » désigne une image anglaise ; sinon c'est le français (anciens chemins sans préfixe).
-const imgUrl = (path, q = 'low') => 'https:\/\/assets.tcgdex.net/' + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
+const ASSETS = 'https:\/\/assets.tcgdex.net/';
+const imgUrl = (path, q = 'low') => ASSETS + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
 let setNames = {};
 fetch(TCG + '/sets').then(r => r.json()).then(a => { setNames = Object.fromEntries(a.map(s => [s.id, s.name])); render(); }).catch(() => {});
 const setLabel = path => { const p = path.split('/').slice(-2); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
@@ -410,16 +409,17 @@ function load(values) {
   data = values;
   rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name]), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
     .slice(1).filter(x => x.key);
+  rows.forEach(x => x.tab = x.sold ? 'sold' : x.binder ? 'binder' : 'todo');
   const sellers = rows.map(x => (x.r[C.seller] || '').split(' · ').pop().trim()).filter(Boolean);
   $('sellers').innerHTML = [...new Set(sellers)].sort().map(n => `<option value="${esc(n)}">`).join('');
   // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
-  const todo = rows.filter(x => !x.sold && !x.binder), sold = rows.filter(x => x.sold), kept = rows.filter(x => !x.sold && x.binder);
+  const inTab = t => rows.filter(x => x.tab === t), todo = inTab('todo'), sold = inTab('sold'), kept = inTab('binder');
   $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues · ${kept.length} au binder`;
   $('sTodo').textContent = todo.length;
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
   $('sPct').textContent = soldCost ? (soldMargin / soldCost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
-  $('sMargin').textContent = money(sold.reduce((s, x) => s + num(x.r[C.marge]), 0), 0);
+  $('sMargin').textContent = money(soldMargin, 0);
   render();
 }
 
@@ -523,8 +523,8 @@ const adding = new Set();
 const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('');
 const saving = uid => adding.has(uid) && (toast('Carte en cours d\'enregistrement, réessaie dans un instant'), true);
 
-function card({ r, uid, sold, binder }) {
-  const keep = binder && !sold;
+function card({ r, uid, sold, tab }) {
+  const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
   const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
   return `<div class="card">
     <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
@@ -534,7 +534,7 @@ function card({ r, uid, sold, binder }) {
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
         <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
-        <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (daysBetween(r[C.date], r[C.soldOn]) != null ? ' (' + daysBetween(r[C.date], r[C.soldOn]) + ' j)' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
+        <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (days != null ? ' (' + days + ' j)' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="edit" aria-hidden="true">✎</span>
     </button>
@@ -584,7 +584,7 @@ function stats() {
   const now = new Date(), thisMonth = byMonth.get(now.getFullYear() * 100 + now.getMonth());
   const delays = dated.map(x => daysBetween(x.r[C.date], x.r[C.soldOn])).filter(d => d != null);
   const avgDelay = delays.length ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : null;
-  const sleeping = rows.filter(x => !x.sold && !x.binder).map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
+  const sleeping = rows.filter(x => x.tab === 'todo').map(x => ({ x, age: daysBetween(x.r[C.date], now) }))
     .filter(o => o.age != null && o.age > SLEEP_DAYS).sort((a, b) => b.age - a.age);
   const label = d => d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
   const undated = sold.length - dated.length;
@@ -621,8 +621,7 @@ function render() {
     return;
   }
   const q = norm($('q').value);
-  const inTab = x => filter === 'sold' ? x.sold : filter === 'binder' ? x.binder && !x.sold : !x.sold && !x.binder;
-  const match = rows.filter(x => inTab(x) && (!q || x.key.includes(q)));
+  const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)));
   const shown = match.slice();
   // Tri par défaut : prix de vente décroissant pour les vendues, prix d'achat décroissant sinon.
   const sortCol = filter === 'sold' ? C.vente : C.achat;
@@ -643,7 +642,6 @@ function render() {
 // D obscurité, M métal, C incolore, T dresseur, E énergie. Clé : série puis numéro.
 const WIZ_TYPES = {"base1":{"1":"P","2":"W","3":"C","4":"R","5":"C","6":"W","7":"F","8":"F","9":"L","10":"P","11":"G","12":"R","13":"W","14":"L","15":"G","16":"L","17":"G","18":"C","19":"F","20":"L","21":"L","22":"C","23":"R","24":"R","25":"W","26":"C","27":"C","28":"R","29":"P","30":"G","31":"P","32":"P","33":"G","34":"F","35":"W","36":"R","37":"G","38":"W","39":"C","40":"C","41":"W","42":"W","43":"P","44":"G","45":"G","46":"R","47":"F","48":"C","49":"P","50":"P","51":"G","52":"F","53":"L","54":"G","55":"G","56":"F","57":"C","58":"L","59":"W","60":"R","61":"C","62":"F","63":"W","64":"W","65":"W","66":"G","67":"L","68":"R","69":"G","70":"T","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"T","81":"T","82":"T","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"E","97":"E","98":"E","99":"E","100":"E","101":"E","102":"E"},"base2":{"1":"C","2":"L","3":"R","4":"L","5":"C","6":"P","7":"G","8":"C","9":"G","10":"G","11":"C","12":"W","13":"G","14":"G","15":"G","16":"C","17":"C","18":"L","19":"R","20":"L","21":"C","22":"P","23":"G","24":"C","25":"G","26":"G","27":"C","28":"W","29":"G","30":"G","31":"G","32":"C","33":"G","34":"C","35":"G","36":"C","37":"G","38":"C","39":"F","40":"G","41":"G","42":"C","43":"F","44":"R","45":"F","46":"W","47":"C","48":"G","49":"G","50":"F","51":"C","52":"G","53":"W","54":"C","55":"F","56":"C","57":"G","58":"G","59":"G","60":"L","61":"F","62":"C","63":"G","64":"T"},"base3":{"1":"F","2":"W","3":"C","4":"C","5":"P","6":"P","7":"F","8":"P","9":"F","10":"W","11":"L","12":"R","13":"G","14":"L","15":"L","16":"F","17":"W","18":"C","19":"C","20":"P","21":"P","22":"F","23":"P","24":"F","25":"W","26":"L","27":"R","28":"G","29":"L","30":"L","31":"G","32":"W","33":"P","34":"G","35":"W","36":"F","37":"F","38":"W","39":"R","40":"W","41":"F","42":"W","43":"P","44":"W","45":"G","46":"G","47":"F","48":"G","49":"W","50":"F","51":"W","52":"W","53":"W","54":"W","55":"P","56":"W","57":"G","58":"T","59":"T","60":"T","61":"T","62":"T"},"base5":{"1":"P","2":"G","3":"W","4":"R","5":"C","6":"F","7":"G","8":"W","9":"P","10":"F","11":"L","12":"P","13":"G","14":"G","15":"T","16":"T","17":"E","18":"P","19":"G","20":"W","21":"R","22":"C","23":"F","24":"G","25":"W","26":"P","27":"F","28":"L","29":"P","30":"G","31":"G","32":"R","33":"C","34":"L","35":"R","36":"G","37":"W","38":"L","39":"P","40":"F","41":"G","42":"C","43":"F","44":"R","45":"W","46":"W","47":"W","48":"C","49":"P","50":"R","51":"C","52":"F","53":"C","54":"P","55":"C","56":"G","57":"G","58":"G","59":"F","60":"L","61":"F","62":"C","63":"G","64":"R","65":"W","66":"C","67":"P","68":"W","69":"L","70":"G","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"E","81":"E","82":"E","83":"L"},"neo1":{"1":"L","2":"W","3":"G","4":"W","5":"W","6":"G","7":"G","8":"W","9":"C","10":"G","11":"G","12":"L","13":"M","14":"P","15":"M","16":"C","17":"R","18":"R","19":"E","20":"C","21":"F","22":"L","23":"R","24":"D","25":"D","26":"C","27":"G","28":"G","29":"G","30":"C","31":"W","32":"W","33":"L","34":"L","35":"C","36":"G","37":"C","38":"L","39":"G","40":"R","41":"C","42":"C","43":"F","44":"W","45":"W","46":"R","47":"R","48":"W","49":"G","50":"G","51":"C","52":"P","53":"G","54":"G","55":"L","56":"R","57":"R","58":"P","59":"F","60":"C","61":"G","62":"W","63":"G","64":"W","65":"L","66":"W","67":"P","68":"G","69":"F","70":"L","71":"C","72":"G","73":"P","74":"C","75":"G","76":"C","77":"F","78":"G","79":"W","80":"W","81":"W","82":"W","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"E","105":"E","106":"E","107":"E","108":"E","109":"E","110":"E","111":"E"},"neo2":{"1":"P","2":"M","3":"F","4":"D","5":"R","6":"W","7":"M","8":"W","9":"F","10":"M","11":"C","12":"D","13":"D","14":"P","15":"C","16":"P","17":"G","18":"G","19":"G","20":"P","21":"M","22":"F","23":"D","24":"R","25":"W","26":"M","27":"W","28":"F","29":"M","30":"C","31":"D","32":"D","33":"P","34":"C","35":"P","36":"G","37":"W","38":"C","39":"D","40":"C","41":"G","42":"G","43":"F","44":"W","45":"F","46":"G","47":"P","48":"P","49":"P","50":"P","51":"P","52":"P","53":"G","54":"C","55":"G","56":"W","57":"F","58":"L","59":"P","60":"F","61":"G","62":"W","63":"C","64":"G","65":"C","66":"F","67":"P","68":"P","69":"P","70":"G","71":"W","72":"T","73":"T","74":"T","75":"T"},"neo3":{"1":"L","2":"C","3":"P","4":"G","5":"C","6":"R","7":"R","8":"D","9":"G","10":"M","11":"P","12":"C","13":"L","14":"W","15":"F","16":"G","17":"R","18":"C","19":"W","20":"P","21":"L","22":"L","23":"M","24":"D","25":"P","26":"F","27":"W","28":"L","29":"G","30":"F","31":"W","32":"L","33":"R","34":"W","35":"G","36":"F","37":"W","38":"C","39":"P","40":"P","41":"C","42":"L","43":"C","44":"F","45":"W","46":"D","47":"G","48":"W","49":"W","50":"W","51":"F","52":"G","53":"R","54":"P","55":"C","56":"W","57":"F","58":"P","59":"G","60":"T","61":"T","62":"T","63":"T","64":"T","65":"W","66":"W"},"neo4":{"1":"L","2":"G","3":"F","4":"P","5":"W","6":"P","7":"R","8":"C","9":"M","10":"R","11":"F","12":"R","13":"W","14":"C","15":"C","16":"E","17":"G","18":"R","19":"W","20":"P","21":"C","22":"C","23":"L","24":"G","25":"F","26":"W","27":"P","28":"P","29":"P","30":"P","31":"C","32":"W","33":"P","34":"L","35":"G","36":"P","37":"W","38":"F","39":"R","40":"C","41":"G","42":"F","43":"D","44":"C","45":"W","46":"R","47":"W","48":"L","49":"F","50":"R","51":"P","52":"W","53":"G","54":"C","55":"G","56":"C","57":"P","58":"P","59":"P","60":"P","61":"R","62":"W","63":"C","64":"P","65":"P","66":"C","67":"F","68":"R","69":"F","70":"F","71":"G","72":"G","73":"F","74":"W","75":"L","76":"F","77":"G","78":"C","79":"W","80":"W","81":"W","82":"R","83":"G","84":"W","85":"W","86":"P","87":"P","88":"P","89":"P","90":"G","91":"R","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"T","105":"T","106":"G","107":"R","108":"F","109":"P","110":"C","111":"L","112":"M","113":"D"},"basep":{"1":"L","2":"L","3":"P","4":"L","5":"C","6":"R","7":"C","8":"P","9":"P","10":"C","11":"C","12":"P","13":"G","14":"P","15":"C","16":"T","17":"C","18":"C","19":"P","20":"W","21":"R","22":"W","23":"L","24":"L","25":"L","26":"L","27":"L","28":"L","29":"W","30":"C","31":"C","32":"C","33":"M","34":"R","35":"L","36":"C","37":"F","38":"P","39":"P","40":"T","41":"T","42":"T","43":"F","44":"R","45":"G","46":"L","47":"P","48":"W","49":"C","50":"G","51":"R","52":"R","53":"W"}};
 const TYPE_ORDER = 'GRWLPFDMNCTE';
-const ASSETS = 'https:\/\/assets.tcgdex.net/';
 const SET_DIR = { base1: 'base', base2: 'base', base3: 'base', base5: 'base', basep: 'base', neo1: 'neo', neo2: 'neo', neo3: 'neo', neo4: 'neo' };
 // Logo officiel : français s'il existe, sinon anglais ; les promos n'ont qu'un symbole.
 function setLogo(set) {
@@ -690,22 +688,24 @@ function toast(msg) {
 }
 const fail = err => toast(String(err && err.message || err));
 
-$('q').addEventListener('input', () => { if (filter === 'stats') document.querySelector('[data-f=todo]').click(); else render(); });
+let qTimer;
+$('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => setFilter(filter === 'stats' ? 'todo' : filter), 120); });
 $('sugg').addEventListener('click', e => {
   if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; render(); }
 });
 // Onglets achat-revente + bouton Binder de l'en-tête ; un 2e appui sur Binder revient à « À vendre ».
-document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => {
-  filter = btn.dataset.f === 'binder' && filter === 'binder' ? 'todo' : btn.dataset.f;
-  document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
   render();
-}));
+}
+document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => setFilter(btn.dataset.f === 'binder' && filter === 'binder' ? 'todo' : btn.dataset.f)));
 
 // Feuille d'ajout / de modification
 const addForm = $('add'), el = addForm.elements;
 let editing = null, picked = '';   // editing = { uid } en modification, null en ajout
 
-const toInputDate = d => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+const toInputDate = d => parseDay(d) ? d.trim().split('/').reverse().join('-') : '';
 const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.', ',');
 
 function setPicked(path) {
@@ -835,7 +835,7 @@ addForm.addEventListener('submit', e => {
     () => openSheet(true, { uid: was ? was.uid : '', r }, !was))
     .finally(() => adding.delete(card.uid));
   toast(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
-  if (!was) { $('q').value = card.name; const f = card.binder ? 'binder' : 'todo'; if (filter !== f) document.querySelector('[data-f=' + f + ']').click(); else render(); }
+  if (!was) { $('q').value = card.name; setFilter(card.binder ? 'binder' : 'todo'); }
 });
 
 // Suppression en deux appuis, pour éviter les erreurs
@@ -864,7 +864,7 @@ try { const cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cac
 // L'icône d'écran d'accueil garde l'ancienne page en mémoire : on compare la version publiée et on recharge si elle a changé.
 function checkUpdate() {
   const mine = document.querySelector('meta[name=build]').content;
-  fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
+  fetch(location.pathname, { cache: 'no-cache' }).then(r => r.text()).then(t => {
     const m = t.match(/<meta name="build" content="([^"]+)"/);
     if (m && m[1] !== mine) location.reload();
   }).catch(() => {});
@@ -873,8 +873,8 @@ $('refresh').addEventListener('click', () => { checkUpdate(); reload(true); });
 const bar = document.querySelector('.sticky');
 const onScroll = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0 && window.scrollY > 0);
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-// Retour sur l'app : on laisse une seconde au réseau du téléphone pour se réveiller.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) setTimeout(() => { checkUpdate(); reload(); }, 1000); });
+// Retour sur l'app (si le réseau dort encore, api() réessaie).
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); reload(); } });
 reload();
 })();
 </script>
