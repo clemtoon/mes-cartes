@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" crossorigin>
-<meta name="build" content="beta-5"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-6"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -43,6 +43,7 @@
 
   /* En-tête */
   .hero { color: var(--creme); padding: calc(16px + env(safe-area-inset-top)) 14px 52px; }
+  .hero h1 span:last-child { margin-left: .35em; }
   .hero h1 { margin: 0; font: 17px/1.2 var(--pixel); text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
   .multi span:nth-child(5n+1) { color: #ff3b4e; } .multi span:nth-child(5n+2) { color: #b07cff; } .multi span:nth-child(5n+3) { color: #4fdc6a; }
   .multi span:nth-child(5n+4) { color: var(--jaune); } .multi span:nth-child(5n) { color: #45b4ff; }
@@ -70,7 +71,8 @@
   /* Barre collante : recherche + filtres */
   /* La barre reste en haut ; une fois collée, fond opaque. L'encart du haut laisse la place à la barre d'état de l'iPhone. */
   .sticky { position: sticky; top: 0; z-index: 5; padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
-            margin-top: calc(-48px - env(safe-area-inset-top)); }
+            margin-top: calc(-48px - env(safe-area-inset-top));
+            background: radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0/6px 6px fixed, var(--coque); }
   .sticky.stuck { background: var(--coque2); border-bottom: 4px solid var(--ink); }
   .search { display: flex; align-items: center; gap: 10px; background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0 12px; }
   .search svg { flex: none; color: var(--ink); }
@@ -82,6 +84,8 @@
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
   .seg button { border: 3px solid var(--ink); background: var(--creme); padding: 10px 0; font: 9px/1 var(--pixel); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
   .seg button.on { background: var(--a); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); }
+  .back { display: block; margin: 0 14px 12px; padding: 8px 12px; font: 11px/1 var(--pixel); background: var(--creme); color: var(--ink);
+          border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
   #info { padding: 2px 16px 8px; color: var(--creme); font-size: 20px; text-shadow: 2px 2px 0 var(--ink); }
 
   /* Cartes */
@@ -127,7 +131,8 @@
   /* Bouton flottant (A rond) + feuille d'ajout */
   .fab { position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border: 4px solid var(--ink);
          border-radius: 50%; background: var(--a); color: var(--creme); font: 22px/1 var(--pixel); z-index: 10; padding: 0;
-         box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
+         box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); transition: transform .2s; }
+  .fab.away { transform: translateY(calc(110px + env(safe-area-inset-bottom))); }
   .backdrop { position: fixed; inset: 0; background: rgba(27,20,48,.6); opacity: 0; pointer-events: none; transition: .2s; z-index: 20; touch-action: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--creme); z-index: 21; border-top: 4px solid var(--ink);
            padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.9,.3,1);
@@ -247,9 +252,9 @@
     background: linear-gradient(90deg, #0a0b1c, #23264a 60%, #0f1028); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
   .bLabel { position: relative; z-index: 1; width: max-content; max-width: 80%; margin: 2px auto 18px; padding: 8px 18px 7px;
     background: #efe6c8; color: #3a2f1a; transform: rotate(-1.2deg); border-radius: 2px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.45); font-family: 'Courier New', Courier, monospace; text-align: center; }
-  .bLabel b { display: block; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
-  .bLabel small { font-size: 11px; opacity: .75; }
+    box-shadow: 0 2px 6px rgba(0,0,0,.45); font-family: 'VT323', monospace; text-align: center; }
+  .bLabel b { display: block; font: 13px/1.4 var(--pixel); letter-spacing: .08em; text-transform: uppercase; }
+  .bLabel small { font-size: 17px; opacity: .75; }
   .bPage { position: relative; z-index: 1; margin-bottom: 18px; padding: 12px 10px 10px 30px; border-radius: 4px 8px 8px 4px;
     background: linear-gradient(160deg, #1d1d26, #121218); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
   .bRings { position: absolute; left: 7px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
@@ -276,12 +281,12 @@
   /* intercalaire de série : onglet carton avec le logo officiel */
   .bTab { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 10px 14px;
     border-radius: 4px 14px 14px 4px; background: linear-gradient(180deg, #efe6c8, #ddd0a8); color: #3a2f1a; box-shadow: 0 3px 8px rgba(0,0,0,.45);
-    font-family: 'Courier New', Courier, monospace; }
-  .bTab b { display: block; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
-  .bTab small { font-size: 11px; opacity: .8; }
+    font-family: 'VT323', monospace; }
+  .bTab b { display: block; font: 11px/1.5 var(--pixel); letter-spacing: .04em; text-transform: uppercase; }
+  .bTab small { font-size: 17px; opacity: .8; }
   .bLogo { height: 44px; max-width: 120px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
   .bSym { height: 34px; width: 34px; object-fit: contain; filter: invert(1) drop-shadow(0 1px 1px rgba(255,255,255,.4)); opacity: .85; }
-  .bPageNo { margin-top: 8px; text-align: right; font-family: 'Courier New', Courier, monospace; font-size: 11px; color: rgba(255,255,255,.4); }
+  .bPageNo { margin-top: 8px; text-align: right; font-family: 'VT323', monospace; font-size: 17px; color: rgba(255,255,255,.4); }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -331,7 +336,7 @@
     <div class="grab"></div>
     <h2 id="formTitle">Nouvelle carte</h2>
     <div class="acWrap">
-      <input class="field" name="name" placeholder="Nom de la carte (ex. lev)" aria-label="Nom de la carte" required autocomplete="off">
+      <input class="field" name="name" placeholder="Nom de la carte" aria-label="Nom de la carte" required autocomplete="off">
       <div id="ac" role="listbox" aria-label="Cartes Wizards correspondantes"></div>
     </div>
     <div class="pick">
@@ -364,7 +369,7 @@
       <input class="field" name="vente" inputmode="decimal" placeholder="Prix de vente net €" aria-label="Prix de vente net">
       <input class="field" name="soldOn" type="date" aria-label="Date de vente">
     </div>
-    <button class="btn" type="submit" id="submitBtn">Ajouter au fichier</button>
+    <button class="btn" type="submit" id="submitBtn">Ajouter la carte</button>
     <button class="danger editOnly" type="button" id="delBtn">Supprimer la carte</button>
   </form>
 </div>
@@ -446,7 +451,7 @@ function load(values) {
   $('sellers').innerHTML = [...new Set(sellers)].sort().map(n => `<option value="${esc(n)}">`).join('');
   // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
   const inTab = t => rows.filter(x => x.tab === t), todo = inTab('todo'), sold = inTab('sold'), kept = inTab('binder');
-  $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues · ${kept.length} au binder`;
+  $('sub').textContent = `${rows.length} cartes · ${sold.length} vendues`;
   $('sTodo').textContent = todo.length;
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
@@ -577,7 +582,7 @@ function card({ r, uid, sold, tab }) {
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
         <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
-        <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (days != null ? ' (' + days + ' j)' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
+        <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="edit" aria-hidden="true">✎</span>
     </button>
@@ -638,7 +643,7 @@ function stats() {
       <div class="kpi"><small>Cartes qui dorment</small><b>${sleeping.length}</b></div>
     </div>
     <div class="panel">
-      <h3>Marge réalisée par mois</h3>
+      <h3>Marge par mois</h3>
       <p>Mois de vente${undated ? ' · ' + undated + ' vente' + (undated > 1 ? 's' : '') + ' plus ancienne' + (undated > 1 ? 's' : '') + ' sans date, non comptée' + (undated > 1 ? 's' : '') : ''}</p>
       ${months.length ? months.map(m => `<div class="month">
         <span>${esc(label(m.d))}<small>${m.n} vente${m.n > 1 ? 's' : ''}</small></span>
@@ -651,7 +656,7 @@ function stats() {
       <p>Invendues depuis plus de ${SLEEP_DAYS} jours, les plus anciennes en premier</p>
       ${sleeping.length ? sleeping.map(({ x, age }) => `<button class="sleep" data-edit="${esc(x.uid)}">
         ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
-        <span><b>${esc(x.r[C.name])}</b><small>Achetée le ${esc(x.r[C.date])} · coût ${eur(x.r[C.total])}</small></span>
+        <span><b>${esc(x.r[C.name])}</b><small>${esc(x.r[C.date])} · coût ${eur(x.r[C.total])}</small></span>
         <span><b>${age} j</b><em>+15 % : ${eur(x.r[C.p15])}</em></span>
       </button>`).join('') : '<p class="empty">Aucune, bravo.</p>'}
     </div>`;
@@ -676,7 +681,7 @@ function margeView() {
   const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
   const months = group(monthKey).sort((a, b) => b.k - a.k)
     .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
-  const platforms = group(x => (x.r[C.seller] || '').split(' · ')[0].trim() || 'Non précisée').sort((a, b) => b.marge - a.marge);
+  const platforms = group(x => (x.r[C.seller] || '').split(' · ')[0].trim() || 'Inconnu').sort((a, b) => b.marge - a.marge);
   const kinds = group(x => x.r[C.ed1] && x.r[C.holo] ? 'ED1 holo' : x.r[C.ed1] ? 'ED1' : x.r[C.holo] ? 'Holo' : 'Autres').sort((a, b) => b.marge - a.marge);
   const ranked = sold.slice().sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge]));
   const line = x => `<button class="sleep" data-edit="${esc(x.uid)}">
@@ -702,7 +707,8 @@ function render() {
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
-    $('list').innerHTML = filter === 'stats' ? stats() : margeView();
+    $('list').innerHTML = filter === 'stats' ? stats() : '<button class="back" id="back">‹ Retour</button>' + margeView();
+    if (filter === 'marge') $('back').addEventListener('click', () => setFilter('todo'));
     return;
   }
   const q = norm($('q').value);
@@ -855,7 +861,7 @@ function openSheet(open, x, asNew) {
   addForm.reset();
   addForm.classList.toggle('editing', !!editing);
   $('formTitle').textContent = editing ? 'Modifier la carte' : 'Nouvelle carte';
-  $('submitBtn').textContent = editing ? 'Enregistrer' : 'Ajouter au fichier';
+  $('submitBtn').textContent = editing ? 'Enregistrer' : 'Ajouter la carte';
   $('delBtn').classList.remove('sure'); $('delBtn').textContent = 'Supprimer la carte';
   if (x) {
     const r = x.r;
@@ -957,7 +963,12 @@ function checkUpdate() {
 }
 $('refresh').addEventListener('click', () => { checkUpdate(); reload(true); });
 const bar = document.querySelector('.sticky');
-const onScroll = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0 && window.scrollY > 0);
+let lastY = 0;
+const onScroll = () => {
+  const y = window.scrollY;
+  bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0 && y > 0);
+  if (Math.abs(y - lastY) > 8) { $('toggleAdd').classList.toggle('away', y > lastY && y > 200); lastY = y; }
+};
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 // Retour sur l'app (si le réseau dort encore, api() réessaie).
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheetWrap').classList.contains('open')) { checkUpdate(); reload(); } });
