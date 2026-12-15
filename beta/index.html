@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-31"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-32"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -53,10 +53,21 @@
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand img { width: 48px; height: 48px; flex: none; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); image-rendering: pixelated; background: var(--creme); }
   .brand > div { flex: 1; min-width: 0; }
-  .refresh, .binderBtn { flex: none; width: 42px; height: 42px; border: 3px solid var(--ink); background: var(--creme); color: var(--ink);
+  .refresh { flex: none; width: 42px; height: 42px; border: 3px solid var(--ink); background: var(--creme); color: var(--ink);
     box-shadow: 3px 3px 0 var(--ink); font-size: 22px; padding: 0; }
-  .binderBtn { font-size: 19px; margin-right: 6px; }
-  .binderBtn.on { background: var(--jaune); }
+  /* Le binder, mis en avant : un classeur rouge (comme dans le binder) avec la progression du Pokédex. */
+  .binderBtn { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 10px 14px 10px 10px; text-align: left; color: var(--creme);
+    border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink);
+    background: radial-gradient(90% 120% at 20% 0%, rgba(255,190,160,.25), transparent 60%), linear-gradient(160deg, #c22a30, #8e1a20 60%, #6a1217); }
+  .binderBtn::before { content: ''; position: absolute; inset: 4px; border: 2px dashed rgba(255,214,170,.45); border-radius: 7px; pointer-events: none; }
+  .binderBtn { position: relative; }
+  .bbIco { flex: none; position: relative; width: 34px; height: 42px; background: #e9e1c2; border: 3px solid var(--ink); border-radius: 3px 6px 6px 3px;
+    box-shadow: inset 8px 0 0 #b81d24; }
+  .bbIco i { position: absolute; left: 3px; width: 8px; height: 5px; border-radius: 3px; background: #d6d6dc; border: 1px solid var(--ink); }
+  .bbIco i:nth-child(1) { top: 5px; } .bbIco i:nth-child(2) { top: 16px; } .bbIco i:nth-child(3) { top: 27px; }
+  .bbTxt { flex: 1; min-width: 0; } .bbTxt b { display: block; font: 12px/1.4 var(--pixel); } .bbTxt small { font-size: 19px; opacity: .95; }
+  .bbGo { font: 16px/1 var(--pixel); }
+  .binderBtn.on .bbGo { transform: rotate(180deg); }
   .refresh.spin { animation: spin 1s steps(8) infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .gate { padding: 40px 24px; text-align: center; color: var(--creme); text-shadow: 2px 2px 0 var(--ink); }
@@ -351,6 +362,11 @@
   .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .pocket { position: relative; aspect-ratio: 63 / 88; padding: 2px; border: 1px solid rgba(255,236,200,.2); border-radius: 3px;
     background: rgba(255,236,190,.06); overflow: hidden; }
+  /* Pokémon sans carte : sprite en gris, n° et nom, comme une case vide du Pokédex. */
+  .pocket.missP { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px dashed rgba(255,236,200,.28);
+    background: rgba(0,0,0,.22); color: rgba(255,236,200,.55); font-family: 'VT323', monospace; text-align: center; }
+  .missImg { width: 62%; image-rendering: pixelated; filter: grayscale(1) brightness(.75) contrast(.8); opacity: .55; }
+  .missNo { font: 7px/1 var(--pixel); } .missName { font-size: 15px; line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 3px; }
   .pocket.emptyP { border-style: dashed; border-color: rgba(255,255,255,.07); background: none; }
   .pocket img.cardImg { width: 100%; height: 100%; object-fit: contain; border-radius: 3px; display: block; } /* carte entière, jamais rognée */
   /* reflet de la pochette plastique + bord d'ouverture en haut */
@@ -473,6 +489,9 @@
     animation: fxCash 1.2s 2.95s ease-out forwards; }
   @keyframes fxCash { from { opacity: 0; transform: translateY(20px); } 25% { opacity: 1; } to { opacity: 1; transform: translateY(-34px); } }
   @media (prefers-reduced-motion: reduce) { #fx { display: none; } }
+  #list.slideL { animation: slideL .2s ease-out; } #list.slideR { animation: slideR .2s ease-out; }
+  @keyframes slideL { from { transform: translateX(40px); opacity: .3; } } @keyframes slideR { from { transform: translateX(-40px); opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { #list.slideL, #list.slideR { animation: none; } }
   /* Interface plus douce (#10) : coins arrondis, zones tactiles d'au moins 48 px, cadres « À vendre » plus compacts. */
   .box, .stat, .search, #sugg button, .seg button, .mode button, .back, .card, .btn, .field, .chk span, .sell input, .refresh, .binderBtn,
   .filters, .cond span, .fxBox, .toast { border-radius: 10px; }
@@ -485,7 +504,7 @@
         font: 10px/1 var(--pixel); color: var(--ink); padding: 0; }
   .search input:placeholder-shown + .qx { display: none; }
   .seg button, .mode button { min-height: 46px; }
-  .refresh, .binderBtn { width: 44px; height: 44px; }
+  .refresh { width: 44px; height: 44px; }
   #sugg button { min-height: 40px; }
   .back { min-height: 44px; }
   .field, .chk span { height: 52px; }
@@ -517,7 +536,6 @@
   <div class="brand">
     <img src="icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
-    <button class="binderBtn" data-f="binder" aria-label="Mon binder" title="Mon binder">📒</button>
     <button class="refresh" id="refresh" aria-label="Actualiser">↻</button>
   </div>
   <div class="stats">
@@ -525,6 +543,7 @@
     <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge %</small><b id="sPct">–</b></button>
     <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge ›</small><b id="sMargin">–</b></button>
   </div>
+  <button class="binderBtn" data-f="binder"><span class="bbIco" aria-hidden="true"><i></i><i></i><i></i></span><span class="bbTxt"><b>Mon binder</b><small id="bbSub">Ma collection</small></span><span class="bbGo" aria-hidden="true">›</span></button>
 </div>
 
 <div class="sticky">
@@ -1108,6 +1127,8 @@ function render() {
     else $('export').addEventListener('click', exportCsv);
     return;
   }
+  const owned = new Set(rows.filter(x => x.tab === 'binder').map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name])).filter(Boolean)).size;
+  $('bbSub').textContent = `Pokédex : ${owned} / 251 Pokémon`;
   const q = norm($('q').value);
   const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)) && (filter !== 'binder' || binderOk(x)));
   const shown = match.slice();
@@ -1122,9 +1143,14 @@ function render() {
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
-  $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown)
+  $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown, !q && !Object.values(bf).some(Boolean))
     : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
-  if (filter === 'binder') wireFilters(bf);
+  if (filter === 'binder') {
+    wireFilters(bf);
+    document.querySelectorAll('[data-miss]').forEach(b => b.addEventListener('click', () => { // carte manquante : l'ajouter au binder
+      openSheet(true); el.name.value = DEX[b.dataset.miss - 1]; el.name.dispatchEvent(new Event('input'));
+    }));
+  }
   else if (spriteSeen) { spriteSeen.disconnect(); document.querySelectorAll('img.sprite[data-dex]').forEach(i => spriteSeen.observe(i)); }
 }
 
@@ -1136,16 +1162,33 @@ const SET_DIR = { base1: 'base', base2: 'base', base3: 'base', base5: 'base', ba
 // Logo officiel : français s'il existe, sinon anglais ; les promos n'ont qu'un symbole.
 // Binder : une section par génération de Pokémon (1 = n° 1 à 151, 2 = 152 à 251), puis dresseurs et énergies.
 // Dans chaque section : par type (Plante, Feu…) puis par n° du Pokédex ; un type ne partage jamais sa page avec un autre. 9 cartes par page.
+// Type TCG de chaque Pokémon (n° du Pokédex → G, R, W…), d'après sa première carte Wizards ; à défaut, d'après son type dans le jeu.
+const GAME_TCG = { plante: 'G', insecte: 'G', poison: 'G', feu: 'R', eau: 'W', glace: 'W', electrik: 'L', psy: 'P', spectre: 'P', combat: 'F', sol: 'F', roche: 'F', tenebres: 'D', acier: 'M' };
+let dexTcg = null;
+function dexType(d) {
+  if (!dexTcg && wizName.size) { dexTcg = {}; for (const [img, name] of wizName) { const n = dexOf(name), p = img.split('/').slice(-2), t = (WIZ_TYPES[p[0]] || {})[p[1]]; if (n && t && !dexTcg[n]) dexTcg[n] = t; } }
+  return (dexTcg && dexTcg[d]) || GAME_TCG[(dexInfo[d - 1] || [])[0]] || 'C';
+}
 const GEN = { g1: ['Génération 1', 'Kanto', 151], g2: ['Génération 2', 'Johto', 100], tr: ['Dresseurs et énergies', '', 0] };
-function binderView(list) {
-  if (!list.length) return '<p class="empty">Aucune carte</p>';
+// missing : montrer en grisé les Pokémon qui n'ont encore aucune carte (seulement sans recherche ni filtre).
+function binderView(list, missing) {
+  if (!list.length && !missing) return '<p class="empty">Aucune carte</p>';
   const groups = {};
   for (const x of list) {
     const p = (x.r[C.img] || '').split('/').slice(-2), t = tcgType(x), d = dexOf(wizName.get(x.r[C.img]), x.r[C.name]);
     const g = !d ? (t ? 'tr' : 'autres') : d <= 151 ? 'g1' : 'g2';
     (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, t, ti: t ? TYPE_ORDER.indexOf(t) : 99, d: d || 999, si: WIZ.indexOf(p[0]) });
   }
+  if (missing) {
+    const have = new Set([...groups.g1 || [], ...groups.g2 || []].map(c => c.d));
+    for (let d = 1; d <= 251; d++) if (!have.has(d)) {
+      const t = dexType(d), g = d <= 151 ? 'g1' : 'g2';
+      (groups[g] = groups[g] || []).push({ miss: d, t, ti: TYPE_ORDER.indexOf(t), d, si: -1, n: 0 });
+    }
+  }
   const order = ['g1', 'g2', 'tr', 'autres'].filter(id => groups[id]);
+  const missPocket = d => `<button class="pocket missP" data-miss="${d}" aria-label="${DEX[d - 1]} : pas encore de carte, en ajouter une">
+    <img class="missImg" src="${sprite(d)}" alt="" loading="lazy"><span class="missNo">N°${String(d).padStart(3, '0')}</span><span class="missName">${DEX[d - 1]}</span></button>`;
   // Symbole de la série (le Set de Base n'en a pas sur ses cartes : « SB ») et point de l'état.
   const mark = set => set === 'base1' ? '<span class="pSet" title="Set de Base">SB</span>'
     : SET_DIR[set] ? `<img class="pSet" src="${ASSETS}univ/${SET_DIR[set]}/${set}/symbol.png" alt="" title="${esc(setNames[set] || set)}" loading="lazy">` : '';
@@ -1154,13 +1197,13 @@ function binderView(list) {
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
       ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span></button>`; };
   const sections = order.map(g => {
-    const sorted = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.si - b.si || a.n - b.n || a.x.key.localeCompare(b.x.key));
+    const sorted = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.si - b.si || a.n - b.n || (a.x && b.x ? a.x.key.localeCompare(b.x.key) : 0));
     const pages = [];
     sorted.forEach((c, i) => { // nouvelle page quand la page est pleine ou que le type change
       if (!i || c.t !== sorted[i - 1].t || pages[pages.length - 1].cards.length === 9) pages.push({ t: c.t, cards: [] });
-      pages[pages.length - 1].cards.push(c.x);
+      pages[pages.length - 1].cards.push(c);
     });
-    return { g, cards: sorted.map(c => c.x), pages };
+    return { g, cards: sorted.filter(c => c.x).map(c => c.x), pages };
   });
   const total = sections.reduce((s, x) => s + x.pages.length, 0);
   let pageNo = 0;
@@ -1172,7 +1215,7 @@ function binderView(list) {
       const head = `<div><b>${title}</b><small>${size ? `${region} · ${species} / ${size} Pokémon` : nb}</small></div>`;
       return `<div class="bTab">${head}</div>${
         pages.map(p => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
-          p.cards.map(pocket).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.cards.length)}</div><div class="bPageNo">${p.t && TCG_TYPE[p.t] ? TCG_TYPE[p.t] + ' · ' : ''}page ${++pageNo} / ${total}</div></section>`).join('')}`;
+          p.cards.map(c => c.x ? pocket(c.x) : missPocket(c.miss)).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.cards.length)}</div><div class="bPageNo">${p.t && TCG_TYPE[p.t] ? TCG_TYPE[p.t] + ' · ' : ''}page ${++pageNo} / ${total}</div></section>`).join('')}`;
     }).join('')
   }</div>`;
 }
@@ -1205,10 +1248,30 @@ $('sugg').addEventListener('click', e => {
 function setFilter(f) {
   filter = f;
   document.body.classList.toggle('inBinder', f === 'binder'); // le binder n'affiche rien de l'achat-revente
+  document.querySelector('.bbTxt b').textContent = f === 'binder' ? 'Retour aux ventes' : 'Mon binder';
   document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
   render();
 }
 document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => setFilter(btn.dataset.f === filter && !btn.closest('.seg') ? 'todo' : btn.dataset.f)));
+
+// Glisser le doigt à gauche ou à droite : page suivante ou précédente (À vendre, Vendues, Stats). Le binder n'en fait pas partie.
+const PAGES = ['todo', 'sold', 'stats'];
+let swipe = null;
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  swipe = e.touches.length === 1 && PAGES.includes(filter) && !document.body.classList.contains('locked') && $('fx').hidden
+    && !e.target.closest('#sugg, input, select, textarea, .sheet') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!swipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = Date.now() - swipe.at < 700;
+  swipe = null;
+  if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return; // un défilement vertical n'est pas un glissement
+  const i = PAGES.indexOf(filter) + (dx < 0 ? 1 : -1);
+  if (i < 0 || i >= PAGES.length) return;
+  setFilter(PAGES[i]);
+  const l = $('list'); l.classList.remove('slideL', 'slideR'); void l.offsetWidth; l.classList.add(dx < 0 ? 'slideL' : 'slideR');
+}, { passive: true });
 
 // Feuille d'ajout / de modification
 const addForm = $('add'), el = addForm.elements;
