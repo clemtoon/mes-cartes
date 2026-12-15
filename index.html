@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-36"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-37"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -381,10 +381,6 @@
     background: linear-gradient(90deg, #3d070b, #7d141a 55%, #4c0a0e); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
   .bPage { position: relative; z-index: 1; margin-bottom: 14px; padding: 8px 5px 6px 24px; border-radius: 3px 6px 6px 3px;
     background: linear-gradient(160deg, #24211d, #14120f); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
-  .bRings { position: absolute; left: 5px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
-  .bRings i { width: 14px; height: 14px; border-radius: 50%; background: #07070a; box-shadow: inset 0 1px 2px rgba(0,0,0,.9); position: relative; }
-  .bRings i::after { content: ''; position: absolute; left: -12px; top: 3px; width: 22px; height: 8px; border-radius: 4px;
-    background: linear-gradient(180deg, #f4f4f6, #9a9ca4 45%, #e8e8ec 60%, #6d6f78); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
   .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .pocket { position: relative; aspect-ratio: 63 / 88; padding: 2px; border: 1px solid rgba(255,236,200,.2); border-radius: 3px;
     background: rgba(255,236,190,.06); overflow: hidden; }
@@ -619,6 +615,44 @@
   .fxSpark { left: 140px; top: 150px; width: 16px; height: 16px; opacity: 0; animation: fxSpark 1.2s var(--d) ease-out forwards; }
   @keyframes fxSpark { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -150px) scale(1.2) rotate(180deg); } }
   @media (prefers-reduced-motion: reduce) { .card.isHolo .head::before, .card.isHolo .head::after, .zz, .zzWrap i, .refresh.spin .pb, .toast.show { animation: none; } }
+  /* Formulaire : en ajout, le binder dépend de la page ; pas de lot dans le binder (les lots, c'est pour revendre). */
+  .sheet:not(.editing) .chk.b, .sheet.inB .mode { display: none; }
+  .chips { display: flex; } .chips > * { flex: 1; min-width: 0; }
+  /* Fiche : la Poké Ball s'efface une fois le Pokémon sorti ; la carte holo brille une seule fois, doucement. */
+  .scBall { animation: scDrop .35s .1s ease-in both, scGone .35s 1.15s ease-in forwards; }
+  @keyframes scGone { to { opacity: 0; transform: scale(.4); } }
+  .scBeam { bottom: 60px; }
+  .scCard.holo::after { opacity: .3; animation: scHolo 1.6s .5s ease-in-out 1 both; }
+  /* Filtres du binder : boutons. */
+  .bfBar { display: grid; gap: 8px; margin-bottom: 14px; }
+  .bfRow { display: flex; gap: 6px; } .bfRow > * { flex: 1; min-width: 0; }
+  .bfB { min-height: 44px; padding: 6px 4px; border: 3px solid var(--ink); border-radius: 10px; background: var(--creme); color: var(--ink);
+    font: 9px/1.2 var(--pixel); box-shadow: 3px 3px 0 var(--ink); transition: transform .08s; }
+  .bfB:active { transform: scale(.93); }
+  .bfB.on { background: var(--jaune); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); animation: pop .3s ease-out; }
+  .bfB.h.on { background: linear-gradient(120deg, #ffd6f2, #fff3c4, #c9ffe4, #c9ecff); }
+  .bfB.rar { font: 20px/1 'VT323', monospace; padding: 4px 2px; white-space: nowrap; }
+  .bfB .ed1in { height: 22px; display: block; margin: auto; }
+  #bfType { flex: 2; min-height: 44px; }
+  /* Binder en Pokédex : coque rouge, charnière, objectif bleu et voyants, écrans à cadre gris. */
+  .binder { padding: 70px 10px 14px 26px; border-radius: 12px 18px 18px 12px;
+    background: radial-gradient(90% 40% at 30% 0%, rgba(255,255,255,.18), transparent 60%), linear-gradient(160deg, #e3262e 0%, #c41820 50%, #9c1017 100%);
+    box-shadow: inset 0 0 0 3px #4a060a, inset 0 -6px 0 rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.6); }
+  .binder::before { inset: 58px auto auto 26px; right: 0; height: 0; border: 0; border-top: 3px solid #4a060a; border-radius: 0; }
+  .binder::after { width: 18px; background: repeating-linear-gradient(180deg, #5a0a0e 0 26px, #2d0306 26px 30px); }
+  .dexTop { position: absolute; left: 30px; top: 10px; display: flex; align-items: flex-start; gap: 8px; z-index: 1; }
+  .dexTop .lens { width: 40px; height: 40px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px #4a060a, 2px 3px 0 3px rgba(0,0,0,.25);
+    background: radial-gradient(circle at 34% 32%, #d4f3ff 0 14%, #39b6ff 30%, #0a5fb8 75%); animation: lens 3s ease-in-out infinite; }
+  @keyframes lens { 50% { filter: brightness(1.35); } }
+  .dexTop .led { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #4a060a; margin-top: 2px; }
+  .led.r { background: #ff4b4b; } .led.y { background: #ffd23f; } .led.g { background: #5fd068; }
+  .dexTop .led.g { animation: blink 1.6s steps(1) infinite; } @keyframes blink { 50% { opacity: .35; } }
+  .bTab { border-radius: 8px; background: #9bbc0f; color: #0f380f; border: 6px solid #d9d9dc; box-shadow: inset 0 0 0 2px #306230, 0 3px 0 #4a060a;
+    background-image: repeating-linear-gradient(0deg, rgba(15,56,15,.06) 0 1px, transparent 1px 3px); }
+  .bTab small { opacity: 1; }
+  .bPage { padding: 8px; border-radius: 8px; background: #1b1d22; border: 6px solid #d9d9dc; box-shadow: inset 0 0 0 2px #000, 0 3px 0 #4a060a; }
+  .bPageNo { color: #9bbc0f; text-align: left; }
+  @media (prefers-reduced-motion: reduce) { .dexTop .lens, .dexTop .led.g { animation: none; } }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -1110,12 +1144,16 @@ const bf = { rar: '', holo: '', ed1: '', type: '' };
 const RARITY = [['H', 'Rare holo'], ['R', 'Rare'], ['U', 'Peu commune'], ['C', 'Commune'], ['P', 'Promo']];
 const TCG_TYPE = { G: 'Plante', R: 'Feu', W: 'Eau', L: 'Électrique', P: 'Psy', F: 'Combat', D: 'Obscurité', M: 'Métal', N: 'Dragon', C: 'Incolore', T: 'Dresseur', E: 'Énergie' };
 const tcgType = x => { const p = (x.r[C.img] || '').split('/').slice(-2); return (WIZ_TYPES[p[0]] || {})[p[1]] || ''; };
-const yesNo = [['x', 'Oui'], ['-', 'Non']];
 const binderOk = x => (!bf.rar || wizRar.get(x.r[C.img]) === bf.rar) && (!bf.type || tcgType(x) === bf.type)
   && (!bf.holo || (x.r[C.holo] ? 'x' : '-') === bf.holo) && (!bf.ed1 || (x.r[C.ed1] ? 'x' : '-') === bf.ed1);
-const binderFilters = () => filtersBar(bf, [
-  ['rar', 'Rareté', 'Toutes', RARITY], ['type', 'Type', 'Tous', [...TYPE_ORDER].filter(t => TCG_TYPE[t]).map(t => [t, TCG_TYPE[t]])],
-  ['holo', 'Holo', 'Toutes', yesNo], ['ed1', 'Édition 1', 'Toutes', yesNo]]);
+const binderFilters = () => { const tg = (k, v, t, cls = '') => `<button type="button" class="bfB${cls}${bf[k] === v ? ' on' : ''}" data-bk="${k}" data-bv="${v}" aria-pressed="${bf[k] === v}">${t}</button>`;
+  return `<div class="bfBar"><div class="bfRow">${RARITY.map(([v, t], i) => tg('rar', v, ['★ Holo', '★ Rare', '◆ Peu', '● Com.', 'Promo'][i], ' rar')).join('')}</div>
+    <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
+    <select class="field" id="bfType" aria-label="Type"><option value="">Tous les types</option>${[...TYPE_ORDER].filter(t => TCG_TYPE[t]).map(t => `<option value="${t}"${bf.type === t ? ' selected' : ''}>${TCG_TYPE[t]}</option>`).join('')}</select></div></div>`; };
+function wireBinderFilters() { // un appui choisit, un second appui enlève le filtre
+  document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', () => { bf[b.dataset.bk] = bf[b.dataset.bk] === b.dataset.bv ? '' : b.dataset.bv; render(); }));
+  $('bfType').addEventListener('change', e => { bf.type = e.target.value; render(); });
+}
 const tierOf = p => p < 0 ? 'pneg' : p < .15 ? 'plow' : p < .3 ? 't1' : p < .5 ? 't2' : 't3';
 const speedOf = d => d <= 14 ? 'fast' : d <= 45 ? 'mid' : 'slow';
 function stats() {
@@ -1269,7 +1307,7 @@ function render() {
   $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown, !q && !Object.values(bf).some(Boolean))
     : shown.map(card).join('') || `<div class="empty"><span class="zzWrap"><img class="zz" src="${sprite(143)}" alt=""><i>z</i><i>z</i><i>Z</i></span>Aucune carte</div>`;
   if (filter === 'binder') {
-    wireFilters(bf);
+    wireBinderFilters();
     document.querySelectorAll('[data-miss]').forEach(b => b.addEventListener('click', () => { // carte manquante : l'ajouter au binder
       openSheet(true); el.name.value = DEX[b.dataset.miss - 1]; el.name.dispatchEvent(new Event('input'));
     }));
@@ -1330,14 +1368,14 @@ function binderView(list, missing) {
   });
   const total = sections.reduce((s, x) => s + x.pages.length, 0);
   let pageNo = 0;
-  return `<div class="binder">${
+  return `<div class="binder"><div class="dexTop" aria-hidden="true"><i class="lens"></i><i class="led r"></i><i class="led y"></i><i class="led g"></i></div>${
     sections.map(({ g, cards, pages }) => {
       const nb = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
       // Nombre de Pokémon différents sur le total de la génération.
       const [title, region, size] = GEN[g] || ['Autres cartes', '', 0], species = size && new Set(cards.map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name]))).size;
       const head = `<div><b>${title}</b><small>${size ? `${region} · ${species} / ${size} Pokémon` : nb}</small></div>`;
       return `<div class="bTab">${head}</div>${
-        pages.map(p => `<section class="bPage"><div class="bRings"><i></i><i></i><i></i></div><div class="bGrid">${
+        pages.map(p => `<section class="bPage"><div class="bGrid">${
           p.cards.map(c => c.x ? pocket(c.x) : missPocket(c.miss)).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.cards.length)}</div><div class="bPageNo">${p.t && TCG_TYPE[p.t] ? TCG_TYPE[p.t] + ' · ' : ''}page ${++pageNo} / ${total}</div></section>`).join('')}`;
     }).join('')
   }</div>`;
@@ -1578,7 +1616,8 @@ function openSheet(open, x, asNew) {
   }
   ['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).readOnly = !!lot);
   $('more').open = !!(x && (el.platform.value || el.seller.value || el.note.value)); // replié sauf si la carte a des détails
-  setMode(!x && lot ? 'lot' : 'one');
+  addForm.classList.toggle('inB', filter === 'binder');
+  setMode(!x && lot && filter !== 'binder' ? 'lot' : 'one');
   if (!x && lot) el.achat.value = lotShare();
   loadWiz();
 }
