@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-41"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-42"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -157,7 +157,7 @@
            box-shadow: inset 0 0 0 3px var(--creme), inset 0 0 0 5px var(--coque);
            overscroll-behavior: contain; } /* le défilement de la fiche ne passe pas à la page derrière */
   body.locked { overflow: hidden; }
-  .sheet { overflow-x: hidden; touch-action: pan-y; } .showcase { overflow-x: clip; } /* rayons et lancer coupés sur les côtés : rien ne dépasse, la fiche ne glisse pas de côté */
+  .sheet { overflow-x: hidden; } .showcase { overflow-x: clip; } /* rayons et lancer coupés sur les côtés : rien ne dépasse, la fiche ne glisse pas de côté */
   .open .backdrop { opacity: 1; pointer-events: auto; }
   .open .sheet { transform: none; }
   .grab { width: 44px; height: 6px; background: var(--ink); margin: 2px auto 4px; }
@@ -736,7 +736,16 @@
   @keyframes sxMon { 0% { transform: scale(0); filter: brightness(0) invert(1); } 70% { transform: scale(1.12); filter: brightness(0) invert(1); } 100% { transform: none; } }
   @keyframes sxHop { 30% { transform: translateY(-18px) scale(.95, 1.06); } 60% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
   .sxMon.shiny { filter: drop-shadow(0 0 6px #fff6a8); }
-  @media (prefers-reduced-motion: reduce) { .sxThrow, .sxBeam, .sxFlash, .sxSpk, .sxBub { display: none; }
+  .sxTw { position: absolute; width: 14px; height: 14px; z-index: 2; opacity: 0; animation: sxTw 1.4s ease-in-out infinite; }
+  @keyframes sxTw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+  .hfx { position: absolute; width: 18px; height: 18px; opacity: 0; z-index: 2; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.35)); }
+  .hfx svg { display: block; width: 100%; height: 100%; }
+  .hfx.flash { animation: hfFlash 1.6s steps(1) infinite; } .hfx.rise { animation: hfRise 2s ease-out infinite; } .hfx.fall { animation: hfFall 2.6s ease-in-out infinite; }
+  @keyframes hfFlash { 0%, 100% { opacity: 0; } 8%, 22% { opacity: 1; transform: scale(1.2) rotate(-8deg); } 15% { opacity: .2; } 30% { opacity: 0; } }
+  @keyframes hfRise { 0% { opacity: 0; transform: translateY(30px) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50px) scale(1.1); } }
+  @keyframes hfFall { 0% { opacity: 0; transform: translate(0, -30px) rotate(0); } 25% { opacity: 1; } 50% { transform: translate(10px, 10px) rotate(90deg); }
+    100% { opacity: 0; transform: translate(-6px, 50px) rotate(200deg); } }
+  @media (prefers-reduced-motion: reduce) { .hfx { display: none; } .sxTw { display: none; } .sxThrow, .sxBeam, .sxFlash, .sxSpk, .sxBub { display: none; }
     .sxRays, .sxHalo, .sxBase, .sxMon { animation: none; opacity: 1; } .sxRays { opacity: .32; } }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
@@ -1288,7 +1297,7 @@ function stats() {
       <div class="h2row"><span><em>${sold.length}</em>ventes</span><span><em>${money(ca, 0)}</em>encaissés</span><span><em>${soldCost ? Math.round(benef / soldCost * 100) + ' %' : '–'}</em>de marge</span></div>
     </div>
     ${top.length ? `<div class="panel"><h3>Plus belles ventes</h3><div class="podium">${[top[1], top[0], top[2]].map((x, i) => x ? `<button class="pod p${[2, 1, 3][i]}" data-edit="${esc(x.uid)}">
-      <span class="podFace">${face(x)}</span><span class="podName">${esc(x.r[C.name])}</span><b>+${money(num(x.r[C.marge]), 0)}</b><span class="step">${[2, 1, 3][i]}</span></button>` : '<span></span>').join('')}</div></div>` : ''}
+      <span class="podFace">${face(x)}</span><span class="podName">${esc(x.r[C.name])}</span><b>${num(x.r[C.marge]) >= 0 ? '+' : ''}${money(num(x.r[C.marge]), 0)}</b><span class="step">${[2, 1, 3][i]}</span></button>` : '<span></span>').join('')}</div></div>` : ''}
     <div class="kpis">
       <div class="kpi"><small>Marge ce mois</small><b class="${thisMonth ? (thisMonth.marge < 0 ? 'neg' : 'pos') : ''}">${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
       <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
@@ -1557,23 +1566,34 @@ const toInputDate = d => parseDay(d) ? d.trim().split('/').reverse().join('-') :
 const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.', ',');
 
 // Fiche d'une carte : la carte en grand, et son Pokémon qui sort de sa Poké Ball (puis joue son animation du jeu).
+const HOLO_FX = { electrik: ['bolt', '#ffd23f', 'flash'], feu: ['flame', '#ff7a1a', 'rise'], dragon: ['flame', '#9b6bff', 'rise'], eau: ['bub', '#4aa8ff', 'rise'],
+  poison: ['bub', '#b05cd8', 'rise'], plante: ['leaf', '#5fd068', 'fall'], insecte: ['leaf', '#a8c43a', 'fall'], glace: ['snow', '#9fe6ff', 'fall'] };
+const FX_SHAPE = { bolt: '<path d="M6 0 1 6h3l-1 4 6-7H6z"/>', flame: '<path d="M5 0c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-3 2-5 1 2 2 2 2-2z"/>',
+  bub: '<circle cx="5" cy="5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="3.6" cy="3.6" r="1"/>',
+  leaf: '<path d="M1 9C1 3 5 1 9 1c0 4-2 8-8 8z"/>', snow: '<path d="M4 0h2v4h4v2H6v4H4V6H0V4h4z"/>' };
+function holoFx(type) { // carte holo : particules de son type autour du Pokémon
+  const [shape, color, move] = HOLO_FX[type] || ['star', '', 'flash'];
+  return [[12, 62], [82, 58], [22, 30], [74, 20], [48, 8], [6, 40], [90, 36]].map(([x, y], i) => `<i class="hfx ${move}" style="left:${x}%;top:${y}%;color:${color || 'var(--tc, #ffd23f)'};animation-delay:${1.1 + i * .27}s">${
+    shape === 'star' ? svgPix(STAR, pix(STAR)) : `<svg viewBox="0 0 10 10" fill="currentColor">${FX_SHAPE[shape]}</svg>`}</i>`).join('');
+}
 function showcase() {
   const box = $('showcase'); if (!editing) return box.innerHTML = '';
   const name = el.name.value, dex = dexOf(wizName.get(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '', sh = isShiny(name);
   box.innerHTML = `<button type="button" class="scCard${el.holo.checked ? ' holo' : ''}" aria-label="Changer l'image">${picked
     ? `<img src="${imgUrl(picked, 'high')}" alt="">` : `<span class="noImg">${esc(name)}</span>`}<i class="scEdit">✎</i></button>
     <div class="scStage"${dex ? ' role="button" aria-label="Rejouer l\'apparition"' : ''}>${dex ? `<div class="sxFx${ty}"><i class="sxRays"></i><i class="sxHalo"></i><i class="sxBase"></i>${
-      [14, 30, 50, 68, 84].map((x, i) => `<i class="sxBub" style="left:${x}%;animation-delay:${1.7 + i * .45}s"></i>`).join('')}</div>
+      [14, 30, 50, 68, 84].map((x, i) => `<i class="sxBub" style="left:${x}%;animation-delay:${1.7 + i * .45}s"></i>`).join('')}${el.holo.checked && dexInfo[dex - 1] ? holoFx(dexInfo[dex - 1][0]) : ''}</div>
       <i class="sxBeam"></i><i class="sxFlash"></i>${Array.from({ length: 8 }, (_, i) => `<div class="sxSpk" style="--x:${Math.round(Math.cos(i * .785) * 70)}px;--y:${Math.round(Math.sin(i * .785) * 60)}px">${svgPix(STAR, pix(STAR))}</div>`).join('')}
-      <img class="sxMon${sh ? ' shiny' : ''}" src="${sprite(dex, sh)}" alt=""><div class="sxThrow"><div class="sxBall">${ballSvg()}</div></div>` : ''}
+      ${sh ? [[18, 30], [78, 22], [70, 62], [26, 70]].map(([x, y], i) => `<div class="sxTw" style="left:${x}%;top:${y}%;animation-delay:${1.2 + i * .35}s">${svgPix(STAR, pix(STAR))}</div>`).join('') : ''}<img class="sxMon${sh ? ' shiny' : ''}" src="${sprite(dex, sh)}" alt=""><div class="sxThrow"><div class="sxBall">${ballSvg()}</div></div>` : ''}
     <small class="scSet">${picked ? esc(setLabel(picked)) : ''}</small></div>`;
   box.querySelector('.scCard').addEventListener('click', () => $('chgImg').click());
   if (dex) box.querySelector('.scStage').addEventListener('click', showcase); // un appui rejoue l'apparition
+  box.getAnimations({ subtree: true }).forEach(a => { if (a.effect.getTiming().iterations !== Infinity) a.playbackRate = 1.5; });
   const mon = box.querySelector('.sxMon');
   if (mon && !matchMedia('(prefers-reduced-motion: reduce)').matches) spriteAnim(dex, sh).then(a => { // une fois sorti : son animation du jeu
     if (!a || !a.ms) return;
     setTimeout(() => { if (!mon.isConnected) return; const u = URL.createObjectURL(a.blob); mon.src = u;
-      setTimeout(() => { if (mon.isConnected) mon.src = sprite(dex, sh); URL.revokeObjectURL(u); }, a.ms); }, 2500);
+      setTimeout(() => { if (mon.isConnected) mon.src = sprite(dex, sh); URL.revokeObjectURL(u); }, a.ms); }, 1700);
   });
 }
 function setPicked(path) {
@@ -1677,7 +1697,7 @@ function lotLabels() {
   const part = n && (fr || fd) ? ' Par carte : ' + [fr && 'frais ' + toField(fr / n) + ' €', fd && 'port ' + toField(fd / n) + ' €'].filter(Boolean).join(', ') + '.' : '';
   $('lotInfo').textContent = (n ? n + ' cartes' + (prix ? ' · ' + prix + ' € le lot' : '') + '.' : 'Frais et port du lot entier : divisés entre les cartes.') + part;
 }
-addForm.addEventListener('touchmove', e => { if (addForm.scrollHeight <= addForm.clientHeight + 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+addForm.addEventListener('touchmove', e => { if (addForm.scrollHeight <= addForm.clientHeight + 1 && e.cancelable && !e.target.closest('#ac, .pres')) e.preventDefault(); }, { passive: false });
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (!lot) setMode(b.dataset.mode); }));
 ['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).addEventListener('input', () => { el.achat.value = lotShare(); lotLabels(); }));
 
