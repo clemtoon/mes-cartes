@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-33"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-34"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -266,7 +266,7 @@
   .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   /* En lot, frais et port se saisissent une fois en haut : pas de case par carte. */
-  .sheet.lotOn .row3 { grid-template-columns: 1fr; } .sheet.lotOn .row3 [name=frais], .sheet.lotOn .row3 [name=fdp] { display: none; }
+  .sheet.lotOn .prices { grid-template-columns: 1fr; } .sheet.lotOn .prices label:not(:first-child) { display: none; }
   #lotInfo { display: block; color: var(--mauve); font-size: 16px; margin: 4px 0 2px; }
   .rowSale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 
@@ -291,7 +291,7 @@
   .filters summary { font: 9px/1 var(--pixel); padding: 12px; cursor: pointer; color: var(--coque); list-style: none; }
   .filters summary::before { content: '▸ '; } .filters[open] summary::before { content: '▾ '; }
   .filters.on summary { background: var(--jaune); }
-  .inBinder .stats, .inBinder .seg, .inBinder #info { display: none; }
+  .inBinder .stats:not(.bstats), .inBinder .seg, .inBinder #info, body:not(.inBinder) .bstats { display: none; }
   .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
   .fgrid small { display: block; font: 7px/1.6 var(--pixel); color: var(--mauve); }
   .fgrid select { width: 100%; min-width: 0; }
@@ -516,6 +516,37 @@
   .head .thumb { width: 84px; }
   .desc { margin-top: 7px; }
   .costs, .targets { margin-top: 7px; }
+  /* Textes des boutons plus lisibles. */
+  .seg button, .mode button { font-size: 11px; }
+  .btn { font-size: 12px; } .sheet .btn { font-size: 13px; }
+  .chk span { font-size: 11px; } .cond span { font-size: 10px; }
+  .chg, .back, .danger { font-size: 11px; }
+  .stat small, small.l, .t small, .fgrid small { font-size: 8px; }
+  .tag { font-size: 8px; } .bbTxt b { font-size: 13px; }
+  .stat b .of { font: 15px 'VT323', monospace; opacity: .7; }
+  /* Formulaire : petites sections, prix avec leur libellé, détails repliés. */
+  .sec { font: 21px/1 'VT323', monospace; color: var(--coque); margin: 6px 0 -4px; text-transform: uppercase; letter-spacing: .04em; }
+  .sec i { font: 17px/1 'VT323', monospace; color: var(--mauve); font-style: normal; margin-left: 6px; letter-spacing: 0; }
+  .prices label { display: grid; gap: 3px; min-width: 0; } .prices small { font: 18px/1 'VT323', monospace; color: var(--mauve); }
+  .prices [name=achat] { font-weight: 700; }
+  .more { border: 3px dashed #c9bfe0; border-radius: 10px; }
+  .more summary { list-style: none; cursor: pointer; padding: 13px 12px; font: 10px/1.2 var(--pixel); color: var(--coque); }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::before { content: '▸ '; font-family: 'VT323', monospace; font-size: 20px; } .more[open] summary::before { content: '▾ '; }
+  .moreIn { display: grid; gap: 10px; padding: 0 10px 12px; }
+  /* Petites animations : rebond au choix, chiffres qui défilent, confettis sur une belle vente. */
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 70% { transform: scale(.96); } 100% { transform: scale(1); } }
+  .seg button.on, .mode button.on, .chk input:checked + span, .cond input:checked + span, .binderBtn.on .bbIco { animation: pop .3s ease-out; }
+  .seg button, .mode button, .chk span, .cond span, .stat, .chg { transition: transform .08s; }
+  .seg button:active, .mode button:active, .chk span:active, .cond span:active, .chg:active { transform: scale(.93); }
+  .bump { display: inline-block; animation: pop .45s ease-out; }
+  .fab { animation: fabIn .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  @keyframes fabIn { from { transform: scale(0) rotate(-90deg); } }
+  .fab:active { transform: scale(.9); }
+  .confetti { position: absolute; left: 50%; top: 40%; width: 8px; height: 8px; background: var(--c); opacity: 0;
+    animation: confetti 1.4s var(--d) cubic-bezier(.2, .7, .4, 1) forwards; }
+  @keyframes confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .seg button.on, .mode button.on, .chk input:checked + span, .cond input:checked + span, .bump, .fab { animation: none; } }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -540,6 +571,11 @@
     <div class="stat"><small>À vendre</small><b id="sTodo">–</b></div>
     <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge %</small><b id="sPct">–</b></button>
     <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge ›</small><b id="sMargin">–</b></button>
+  </div>
+  <div class="stats bstats">
+    <div class="stat"><small>Cartes</small><b id="bsCards">–</b></div>
+    <div class="stat"><small>Pokédex</small><b id="bsDex">–</b></div>
+    <div class="stat"><small>Holo</small><b id="bsHolo">–</b></div>
   </div>
   <button class="binderBtn" data-f="binder"><span class="bbIco" aria-hidden="true"><i></i><i></i><i></i></span><span class="bbTxt"><b>Mon binder</b><small id="bbSub">Ma collection</small></span><span class="bbGo" aria-hidden="true">›</span></button>
 </div>
@@ -591,20 +627,23 @@
       <input class="field" id="pq" type="search" placeholder="Chercher une autre image (ex. Leveinard)" aria-label="Chercher l'image de la carte" autocomplete="off">
       <div class="pres" id="pres"></div>
     </div>
-    <div class="row2">
-      <input class="field" name="date" type="date" aria-label="Date d'achat">
+    <div class="row3 chips">
       <label class="chk"><input type="checkbox" name="ed1"><span><img class="ed1in" src="ed1.png" alt="Édition 1"></span></label>
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
       <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
     </div>
+    <div class="sec">État <i>(facultatif)</i></div>
     <div class="conds" role="radiogroup" aria-label="État de la carte (facultatif)">
       <label class="cond c-MT" title="Mint"><input type="radio" name="cond" value="MT"><span>MT</span></label><label class="cond c-NM" title="Near Mint"><input type="radio" name="cond" value="NM"><span>NM</span></label><label class="cond c-EX" title="Excellent"><input type="radio" name="cond" value="EX"><span>EX</span></label><label class="cond c-GD" title="Good"><input type="radio" name="cond" value="GD"><span>GD</span></label><label class="cond c-LP" title="Light Played"><input type="radio" name="cond" value="LP"><span>LP</span></label><label class="cond c-PL" title="Played"><input type="radio" name="cond" value="PL"><span>PL</span></label><label class="cond c-PO" title="Poor"><input type="radio" name="cond" value="PO"><span>PO</span></label>
     </div>
-    <div class="row3">
-      <input class="field" name="achat" inputmode="decimal" placeholder="Achat €" aria-label="Prix d'achat" required>
-      <input class="field" name="frais" inputmode="decimal" placeholder="Frais" aria-label="Frais plateforme">
-      <input class="field" name="fdp" inputmode="decimal" placeholder="FDP" aria-label="Frais de port">
+    <div class="sec">Prix payé</div>
+    <div class="row3 prices">
+      <label><small>Achat €</small><input class="field" name="achat" inputmode="decimal" placeholder="0" aria-label="Prix d'achat" required></label>
+      <label><small>Frais €</small><input class="field" name="frais" inputmode="decimal" placeholder="0" aria-label="Frais plateforme"></label>
+      <label><small>Port €</small><input class="field" name="fdp" inputmode="decimal" placeholder="0" aria-label="Frais de port"></label>
     </div>
+    <details class="more" id="more"><summary>Date, vendeur et note</summary><div class="moreIn">
+    <input class="field" name="date" type="date" aria-label="Date d'achat">
     <div class="rowSeller">
       <select class="field" name="platform" aria-label="Plateforme d'achat">
         <option value="">Plateforme</option><option>Vinted</option><option>Whatnot</option><option>eBay</option><option>Autre</option>
@@ -612,7 +651,8 @@
       <input class="field" name="seller" list="sellers" placeholder="Compte du vendeur" aria-label="Compte du vendeur" autocomplete="off">
       <datalist id="sellers"></datalist>
     </div>
-    <input class="field" name="note" maxlength="300" placeholder="Note (facultatif), ex. petite rayure au dos" aria-label="Note" autocomplete="off">
+    <input class="field" name="note" maxlength="300" placeholder="Note, ex. petite rayure au dos" aria-label="Note" autocomplete="off">
+    </div></details>
     <div class="lbl editOnly">Vente (net) et date — laisser vide si pas encore vendue</div>
     <div class="rowSale editOnly">
       <input class="field" name="vente" inputmode="decimal" placeholder="Prix de vente net €" aria-label="Prix de vente net">
@@ -735,6 +775,19 @@ const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
 let data = [];
+// Un chiffre qui change défile de l'ancienne à la nouvelle valeur (une fois affiché ; au premier affichage, directement).
+function animNum(id, to, fmt = n => Math.round(n)) {
+  const node = $(id), from = node.dataset.n === undefined ? null : +node.dataset.n;
+  node.dataset.n = to;
+  if (from === null || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return node.innerHTML = fmt(to);
+  const t0 = performance.now(), round = Number.isInteger(to) && Number.isInteger(from);
+  node.classList.remove('bump'); void node.offsetWidth; node.classList.add('bump');
+  (function step(t) {
+    const k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
+    node.innerHTML = fmt(k < 1 && round ? Math.round(v) : k < 1 ? v : to);
+    if (k < 1 && node.dataset.n == to) requestAnimationFrame(step);
+  })(t0);
+}
 const subLine = () => { $('sub').textContent = `${rows.length} cartes · ${rows.filter(x => x.sold).length} vendues`
   + (outbox.length ? ` · ⏳ ${outbox.length} en attente` : ''); };
 function load(values) {
@@ -751,11 +804,11 @@ function load(values) {
   // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
   const inTab = t => rows.filter(x => x.tab === t), todo = inTab('todo'), sold = inTab('sold'), kept = inTab('binder');
   subLine();
-  $('sTodo').textContent = todo.length;
+  animNum('sTodo', todo.length);
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
-  $('sPct').textContent = soldCost ? (soldMargin / soldCost * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
-  $('sMargin').innerHTML = money(soldMargin, 0);
+  if (soldCost) animNum('sPct', soldMargin / soldCost * 100, n => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'); else $('sPct').textContent = '–';
+  animNum('sMargin', soldMargin, n => money(n, 0));
   render();
 }
 
@@ -1127,6 +1180,8 @@ function render() {
   }
   const owned = new Set(rows.filter(x => x.tab === 'binder').map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name])).filter(Boolean)).size;
   $('bbSub').textContent = `Pokédex : ${owned} / 251 Pokémon`;
+  const kept = rows.filter(x => x.tab === 'binder');
+  animNum('bsCards', kept.length); animNum('bsDex', owned, n => n + '<span class="of">/251</span>'); animNum('bsHolo', kept.filter(x => x.r[C.holo]).length);
   const q = norm($('q').value);
   const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)) && (filter !== 'binder' || binderOk(x)));
   const shown = match.slice();
@@ -1435,6 +1490,7 @@ function openSheet(open, x, asNew) {
     el.platform.value = lot.platform; el.seller.value = lot.seller; el.binder.checked = lot.binder;
   }
   ['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).readOnly = !!lot);
+  $('more').open = !!(x && (el.platform.value || el.seller.value || el.note.value)); // replié sauf si la carte a des détails
   setMode(!x && lot ? 'lot' : 'one');
   if (!x && lot) el.achat.value = lotShare();
   loadWiz();
@@ -1561,7 +1617,10 @@ function fx(kind, r, n = 1) {
       <path d="M45 140 V112 H255 V140" fill="none" stroke="#9a96a8" stroke-width="5"/><path class="flow" d="M45 140 V112 H255 V140" fill="none" stroke="#fff" stroke-width="3"/></svg>
       <div class="gb l"><div class="gbScr"></div></div><div class="gb r"><div class="gbScr">${pic()}</div></div>${pic()}
       <div class="fxRide"><div class="fxSpin fxBall">${ballSvg()}</div></div><b class="fxCash">+${esc(price)} €</b>`;
-    line1 = `${who} est parti chez son nouveau dresseur !`;
+    const pct = num(r[C.total]) ? (num(price) - num(r[C.total])) / num(r[C.total]) : 0;
+    if (pct > .5) scene += Array.from({ length: 36 }, (_, i) => { const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 120;
+      return `<i class="confetti" style="--c:${['#ffd23f', '#e0245e', '#2ec4b6', '#5fd068', '#3a86ff', '#fff'][i % 6]};--x:${Math.cos(a) * d | 0}px;--y:${(Math.sin(a) * d + 120) | 0}px;--r:${Math.random() * 720 | 0}deg;--d:${2.9 + Math.random() * .3}s"></i>`; }).join('');
+    line1 = `${who} est parti chez son nouveau dresseur !` + (pct > .5 ? ' Super affaire !' : '');
     line2 = `Vendue ${price} €` + (marge ? ' · marge ' + marge : ''); at = 3100; total = 6000;
   }
   const o = $('fx');
