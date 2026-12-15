@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-54"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-55"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1036,6 +1036,28 @@ function matchWiz(list, q) {
     || WIZ.indexOf(a.set) - WIZ.indexOf(b.set) || a.n - b.n);
 }
 
+// Carte devinée depuis un titre d'annonce Vinted (« Pikachu Jungle 60/64 », « Mew black star holo ») : null si rien de sûr.
+// Indices : n° « 60/64 » (n° + taille de l'extension), nom de la carte dans le titre, mot d'extension (jungle, rocket…).
+const SET_SIZE = { 102: ['base1'], 64: ['base2', 'neo3'], 62: ['base3'], 82: ['base5'], 111: ['neo1'], 75: ['neo2'], 105: ['neo4'] };
+const SET_WORDS = [['base2', 'jungle'], ['base3', 'fossil'], ['base5', 'rocket'], ['neo1', 'genesis'], ['neo2', 'discovery'], ['neo3', 'revelation'],
+  ['neo4', 'destiny'], ['basep', 'promo'], ['basep', 'black star'], ['base1', 'set de base'], ['base1', 'base set']];
+function guessWiz(list, title) {
+  const k = key(title), t = norm(title), slash = /(\d{1,3}) ?\/ ?(\d{2,3})/.exec(title);
+  let c = list.filter(x => x.key.length > 2 && k.includes(x.key)); // nom de la carte dans le titre
+  if (slash) {
+    const byNum = list.filter(x => x.n === +slash[1] && (SET_SIZE[+slash[2]] || WIZ).includes(x.set)), both = byNum.filter(x => c.includes(x));
+    c = both.length ? both : byNum.length ? byNum : c;
+  } else {
+    const nums = (title.match(/\b\d{1,3}\b/g) || []).map(Number), withNum = c.filter(x => nums.includes(x.n)); // « Mew 9 holo »
+    if (withNum.length) c = withNum;
+  }
+  const sets = SET_WORDS.filter(([, w]) => t.includes(w)).map(([s]) => s);
+  if (c.some(x => sets.includes(x.set))) c = c.filter(x => sets.includes(x.set));
+  // Nom le plus long d'abord (« Mewtwo » avant « Mew »), puis la série la plus ancienne.
+  return c.sort((a, b) => b.key.length - a.key.length || WIZ.indexOf(a.set) - WIZ.indexOf(b.set) || a.n - b.n)[0] || null;
+}
+const isEd1Title = title => /\b(ed\.? ?1|edition ?1|1(ere|re|st) edition)\b/.test(norm(title));
+
 // Couleur de marge : rouge si négative, puis de l'orange (0 %) au vert foncé (+100 % et plus).
 function marginStyle(pctText) {
   const p = num(pctText);
@@ -1855,7 +1877,8 @@ function openSheet(open, x, asNew) {
   addForm.classList.toggle('inB', filter === 'binder');
   setMode(!x && lot && filter !== 'binder' ? 'lot' : 'one');
   if (!x && lot) el.achat.value = lotShare();
-  showVt();
+  showVt(); guessGen++; // une devinette en cours pour la fiche d'avant ne remplit pas celle-ci
+  if (!x && lot && vt) guessCard(lot.k);
   loadWiz();
 }
 $('toggleAdd').addEventListener('click', () => openSheet(true));
@@ -1877,13 +1900,25 @@ const inboxHtml = () => $('q').value ? '' : inbox.map(x => `<div class="card inb
   <div class="ibB"><button class="btn" type="button" data-ib="${esc(x.txn)}">Ajouter</button><button class="btn skip" type="button" data-ibskip="${esc(x.txn)}">Ignorer</button></div>
 </div>`).join('');
 function showVt() { $('vtInfo').hidden = !vt; if (vt) $('vtInfo').textContent = 'Reçu Vinted : ' + vt.items.join(' · '); }
+// Carte k (1 = première) d'un reçu : nom, image, holo et Édition 1 devinés depuis le titre de son annonce. Rien n'est écrasé si tu as déjà tapé.
+let guessGen = 0;
+async function guessCard(k) {
+  const title = vt && vt.items[k - 1], g = ++guessGen;
+  if (!title) return;
+  const c = guessWiz(await loadWiz().catch(() => []), title);
+  if (g !== guessGen || el.name.value.trim()) return; // fiche changée entre-temps, ou nom déjà tapé
+  if (c) { el.name.value = c.name; manualPick = true; setPicked(c.path); }
+  else { const d = dexOf(title); if (!d) return; el.name.value = DEX[d - 1]; el.name.dispatchEvent(new Event('input')); } // au moins le Pokémon
+  el.holo.checked = (c && c.holo) || /\bholo\b/i.test(title);
+  el.ed1.checked = isEd1Title(title);
+}
 function fromInbox(x) {
   draft = null; openSheet(true); vt = x;
   el.date.value = x.date; el.platform.value = 'Vinted'; el.seller.value = x.seller;
   el.achat.value = x.article; el.frais.value = x.frais; el.fdp.value = x.fdp;
   $('lotPrix').value = x.article; $('lotFrais').value = x.frais; $('lotFdp').value = x.fdp; // passer en lot d'un appui garde les montants
   if (x.items.length > 1) { $('lotN').value = Math.min(x.items.length, 50); setMode('lot'); el.achat.value = lotShare(); }
-  showVt();
+  showVt(); guessCard(1);
 }
 $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-ib], [data-ibskip]'); if (!b) return;
