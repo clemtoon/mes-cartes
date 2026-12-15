@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
-<meta name="build" content="2026-12-14-11"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-15-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -57,6 +57,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .gate { padding: 40px 24px; text-align: center; color: var(--creme); text-shadow: 2px 2px 0 var(--ink); }
   .gate b { display: block; font: 12px/1.6 var(--pixel); margin-bottom: 8px; }
+  .gate .field { margin: 14px 0 10px; text-shadow: none; } .gate .btn { width: 100%; }
   .hero p { margin: 6px 0 0; font-size: 18px; color: var(--creme); opacity: .9; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
   .stat { background: var(--creme); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 9px; }
@@ -447,10 +448,10 @@ function load(values) {
 // Adresse de l'API (Apps Script) et clé : la clé arrive une fois par le lien d'installation (#k=…) puis reste sur le téléphone.
 const API = 'https://script.google.com/macros/s/AKfycbwiuqAcIA44wmhd6Zt2j2jttcE-ocy9GS48g8bZ3lDq-gN8K-MMTf47OX0c4OHX1cR4Lg/exec';
 const hashKey = new URLSearchParams(location.hash.slice(1)).get('k');
-// La clé reste dans l'adresse : sur iPhone, l'icône d'écran d'accueil enregistre l'adresse affichée
-// mais ne partage pas la mémoire de Safari. Sans la clé dans l'adresse, l'icône ouvrirait l'app sans accès.
+// La clé n'est jamais laissée dans l'adresse (une adresse se partage ou se voit sur une capture). Une icône d'écran d'accueil
+// créée sans la clé affiche l'écran d'accès : on y colle le lien d'installation une fois.
 if (hashKey) localStorage.setItem('key', hashKey);
-else if (localStorage.getItem('key')) history.replaceState(null, '', location.pathname + '#k=' + localStorage.getItem('key'));
+if (location.hash) history.replaceState(null, '', location.pathname); // retire la clé de l'adresse
 window.addEventListener('hashchange', () => location.reload()); // lien d'installation ouvert alors que l'app est déjà ouverte
 
 // Un essai : renvoie la réponse, ou lève une erreur « passagère » (marquée retry) qu'on peut retenter sans risque,
@@ -487,7 +488,16 @@ function show(values) {
 
 function gate() {
   $('sub').textContent = 'App non activée';
-  $('list').innerHTML = '<div class="gate"><b>Ouvre le lien d\'installation</b>Il contient ta clé d\'accès. Ensuite, l\'app s\'en souvient.</div>';
+  $('list').innerHTML = `<form class="gate" id="gateForm"><b>Accès</b>
+    Colle ton lien d'installation (ou ta clé). L'app s'en souviendra sur cet appareil.
+    <input class="field" id="gateKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#k=…" aria-label="Lien d'installation ou clé">
+    <button class="btn" type="submit">Entrer</button></form>`;
+  $('gateForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('gateKey').value.trim(), m = /[#&]k=([0-9a-f]+)/i.exec(v), key = m ? m[1] : v;
+    if (!/^[0-9a-f]{16,}$/i.test(key)) return toast('Ce n\'est pas un lien d\'installation');
+    localStorage.setItem('key', key); reload(true);
+  });
 }
 
 // Enregistrement sans attente : l'écran change tout de suite, le Sheet suit en arrière-plan.
@@ -677,6 +687,7 @@ function margeView() {
     <div class="panel"><h3>Moins bonnes marges</h3>${ranked.slice(-5).reverse().map(line).join('')}</div>`;
 }
 function render() {
+  if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
     $('list').innerHTML = filter === 'stats' ? stats() : margeView();
