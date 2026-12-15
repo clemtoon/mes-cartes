@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-34"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-35"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -547,6 +547,52 @@
     animation: confetti 1.4s var(--d) cubic-bezier(.2, .7, .4, 1) forwards; }
   @keyframes confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
   @media (prefers-reduced-motion: reduce) { .seg button.on, .mode button.on, .chk input:checked + span, .cond input:checked + span, .bump, .fab { animation: none; } }
+  /* Encore plus lisible. */
+  body { font-size: 23px; }
+  .name { font-size: 26px; } .set, .date, .note { font-size: 20px; }
+  .desc { font-size: 18px; line-height: 19px; height: calc(3 * 19px + 8px); }
+  .costs b { font-size: 24px; } .t b { font-size: 25px; } .targets.four b { font-size: 22px; }
+  .stat small, small.l, .t small, .fgrid small, .prices small { font-size: 9px; }
+  .prices small { font: 20px/1 'VT323', monospace; }
+  .stat b { font-size: 28px; }
+  .tag { font-size: 9px; } .tag.ref { font-size: 11px; }
+  .seg button, .mode button { font-size: 12px; } .chk span { font-size: 12px; } .cond span { font-size: 11px; }
+  .btn { font-size: 13px; } .sheet .btn { font-size: 14px; } .chg, .back, .danger { font-size: 12px; }
+  .field, .sell input { font-size: 24px; } .search input { font-size: 26px; }
+  #info { font-size: 22px; } .toast { font-size: 22px; } .sec { font-size: 23px; } .bbTxt small { font-size: 21px; }
+  .pick b { font-size: 24px; } .pick small { font-size: 20px; }
+  .more summary { font-size: 11px; } .filters summary { font-size: 10px; }
+  /* Pokéball d'actualisation : elle tremble pendant le chargement, comme une capture. */
+  .pb { display: block; width: 24px; height: 24px; margin: auto; border-radius: 50%; border: 3px solid var(--ink); position: relative;
+    background: linear-gradient(var(--red) 0 42%, var(--ink) 42% 58%, #fff 58%); }
+  .pb::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  .refresh.spin { animation: none; } .refresh.spin .pb { animation: pbShake .9s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes pbShake { 15% { transform: rotate(-22deg); } 30% { transform: rotate(14deg); } 42%, 100% { transform: none; } }
+  /* Holos : petites étincelles sur l'image dans la liste. */
+  .card.isHolo .head { position: relative; }
+  .card.isHolo .head::before, .card.isHolo .head::after { content: ''; position: absolute; left: 0; top: 0; width: 84px; height: 117px; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle, #fff 0 1.5px, rgba(255,255,255,.6) 2px, transparent 3.5px) 18px 22px / 12px 12px no-repeat,
+                radial-gradient(circle, #fff 0 1.5px, rgba(255,255,255,.6) 2px, transparent 3.5px) 58px 70px / 12px 12px no-repeat;
+    animation: twinkle 2.6s ease-in-out infinite; }
+  .card.isHolo .head::after { background-position: 62px 16px, 22px 88px; animation-delay: 1.3s; }
+  @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+  /* Liste vide : Ronflex dort. */
+  .empty { display: grid; justify-items: center; gap: 10px; }
+  .zzWrap { position: relative; } .zz { width: 96px; height: 96px; image-rendering: pixelated; animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes breathe { 50% { transform: scale(1.05, .96); } }
+  .zzWrap i { position: absolute; right: -6px; top: 10px; font: 12px var(--pixel); font-style: normal; color: var(--creme); opacity: 0; animation: zzz 2.4s linear infinite; }
+  .zzWrap i:nth-child(3) { animation-delay: .8s; } .zzWrap i:nth-child(4) { animation-delay: 1.6s; font-size: 16px; }
+  @keyframes zzz { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(18px, -40px); } }
+  /* Message du bas : arrive en rebondissant. */
+  .toast.show { animation: toastPop .35s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes toastPop { from { transform: translate(-50%, 24px) scale(.8); } }
+  /* Relâcher : le Pokémon monte et s'efface dans des étincelles. */
+  .fx-release .fxPic { left: 94px; top: 60px; width: 112px; height: 112px; animation: fxPop .3s ease-out both, fxRelease 1.3s .35s ease-in forwards; }
+  .fx-release .fxPic.card { left: 110px; width: 80px; }
+  @keyframes fxRelease { 20%, 40% { filter: brightness(1.8); } 30% { filter: none; } to { filter: brightness(2.5); transform: translateY(-70px) scale(.5); opacity: 0; } }
+  .fxSpark { left: 140px; top: 150px; width: 16px; height: 16px; opacity: 0; animation: fxSpark 1.2s var(--d) ease-out forwards; }
+  @keyframes fxSpark { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -150px) scale(1.2) rotate(180deg); } }
+  @media (prefers-reduced-motion: reduce) { .card.isHolo .head::before, .card.isHolo .head::after, .zz, .zzWrap i, .refresh.spin .pb, .toast.show { animation: none; } }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -565,7 +611,7 @@
   <div class="brand">
     <img src="icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
-    <button class="refresh" id="refresh" aria-label="Actualiser">↻</button>
+    <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
   </div>
   <div class="stats">
     <div class="stat"><small>À vendre</small><b id="sTodo">–</b></div>
@@ -958,7 +1004,7 @@ function card({ r, uid, sold, tab, dup }) {
   const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
   const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
   const info = dex && dexInfo[dex - 1];
-  return `<div class="card${info ? ' ty ty-' + info[0] : ''}">
+  return `<div class="card${info ? ' ty ty-' + info[0] : ''}${r[C.holo] ? ' isHolo' : ''}">
     <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
       ${thumb(img)}
       <span>
@@ -1197,7 +1243,7 @@ function render() {
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
   $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown, !q && !Object.values(bf).some(Boolean))
-    : shown.map(card).join('') || '<p class="empty">Aucune carte</p>';
+    : shown.map(card).join('') || `<div class="empty"><span class="zzWrap"><img class="zz" src="${sprite(143)}" alt=""><i>z</i><i>z</i><i>Z</i></span>Aucune carte</div>`;
   if (filter === 'binder') {
     wireFilters(bf);
     document.querySelectorAll('[data-miss]').forEach(b => b.addEventListener('click', () => { // carte manquante : l'ajouter au binder
@@ -1573,10 +1619,11 @@ addForm.addEventListener('submit', e => {
 $('delBtn').addEventListener('click', () => {
   const b = $('delBtn');
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; return; }
-  const uid = editing.uid;
+  const uid = editing.uid, gone = data.find(r => r[C.uid] === uid);
   openSheet(false);
   save('delete', [uid], d => d.filter(r => r[C.uid] !== uid));
   done('Carte supprimée');
+  if (gone) fx('release', gone);
 });
 
 // Animations d'événements, en pixel art dessiné ici (pas d'image à charger) : chaque lettre est un pixel de la couleur PIX.
@@ -1611,6 +1658,9 @@ function fx(kind, r, n = 1) {
       <div class="dexR"><div class="scr2"><b id="fxT1"></b><b id="fxT2"></b></div><div class="keys">${'<i></i>'.repeat(10)}</div><i class="wk a"></i><i class="wk b"></i></div></div>`;
     line1 = n > 1 ? `Les ${n} cartes du lot sont enregistrées dans le binder !` : `Les données de ${who} sont enregistrées dans le binder !`;
     line2 = dex && dexInfo[dex - 1] ? dexInfo[dex - 1][1] : dex ? '' : 'Carte Dresseur'; at = 2100; total = 5600;
+  } else if (kind === 'release') { // suppression : le Pokémon est relâché, il s'élève et disparaît dans des étincelles
+    scene = pic() + Array.from({ length: 10 }, (_, i) => `<div class="fxSpark" style="--x:${(i * 37) % 200 - 100}px;--d:${.5 + (i % 5) * .18}s">${svgPix(STAR, pix(STAR))}</div>`).join('');
+    line1 = `Bye bye, ${who} !`; line2 = 'Carte supprimée de la liste'; at = 1500; total = 4200;
   } else {
     const price = r[C.vente], marge = r[C.marge] && r[C.marge] !== '…' ? (num(r[C.marge]) > 0 ? '+' : '') + r[C.marge] : '';
     scene = `<svg class="cable" viewBox="0 0 300 250"><path d="M45 140 V112 H255 V140" fill="none" stroke="#1b1430" stroke-width="11"/>
