@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-46"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-47"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -186,7 +186,7 @@
   .sheet .btn { padding: 15px; font-size: 12px; }
 
   .toast { z-index: 60; position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
-           background: var(--ink); color: var(--creme); border: 3px solid var(--a); padding: 10px 14px; font-size: 20px; transition: .2s; z-index: 30;
+           background: var(--ink); color: var(--creme); border: 3px solid var(--a); padding: 10px 14px; font-size: 20px; transition: .2s;
            width: max-content; max-width: 88vw; text-align: center; pointer-events: none; } /* même invisible, il recouvrait le bouton Enregistrer */
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -285,7 +285,7 @@
   .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   /* En lot, frais et port se saisissent une fois en haut : pas de case par carte. */
-  .sheet.lotOn .prices { grid-template-columns: 1fr; } .sheet.lotOn .prices [name=frais], .sheet.lotOn .prices [name=fdp] { display: none; }
+  .sheet.lotOn .prices { grid-template-columns: 1fr; } .sheet.lotOn .prices label:has([name=frais]), .sheet.lotOn .prices label:has([name=fdp]) { display: none; }
   #lotInfo { display: block; color: var(--mauve); font-size: 16px; margin: 4px 0 2px; }
   .rowSale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 
@@ -739,7 +739,7 @@
     animation: sxMon .5s 1.42s cubic-bezier(.3, 1.6, .5, 1) both, sxHop .5s 2.05s ease-out; }
   @keyframes sxMon { 0% { transform: scale(0); filter: brightness(0) invert(1); } 70% { transform: scale(1.12); filter: brightness(0) invert(1); } 100% { transform: none; } }
   @keyframes sxHop { 30% { transform: translateY(-18px) scale(.95, 1.06); } 60% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
-  .sxMon.shiny { filter: drop-shadow(0 0 6px #fff6a8); }
+  .sxMon.shiny { filter: brightness(1) invert(0) drop-shadow(0 0 6px #fff6a8); } /* même début de liste que la silhouette (sxMon) : le passage du blanc aux couleurs reste fondu */
   .sxTw { position: absolute; width: 14px; height: 14px; z-index: 2; opacity: 0; animation: sxTw 1.4s ease-in-out infinite; }
   @keyframes sxTw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
   .hfx { position: absolute; width: 18px; height: 18px; opacity: 0; z-index: 2; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.35)); }
@@ -797,6 +797,24 @@
     .mrow > :first-child { grid-column: 1 / -1; text-align: left; } .mrow > :nth-child(2) { grid-column: 2; }
     .mrow.mhead > :first-child { display: none; }
   }
+  /* Audit UX (beta-47). */
+  .lotRow label, .prices label, .rowSale label { display: grid; gap: 3px; min-width: 0; } .lotRow small { font: 18px/1 'VT323', monospace; color: var(--mauve); }
+  /* Le + rond se retire pendant la saisie d'un prix de vente : il cachait le bouton « Vendu ». */
+  body:has(#list input:focus) .fab { display: none; }
+  /* Choix lisibles par un lecteur d'écran et au clavier (display:none les retirait). */
+  .chk input, .cond input { display: block; position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .chk, .cond { position: relative; }
+  .chk input:focus-visible + span, .cond input:focus-visible + span { outline: 3px solid var(--a); outline-offset: 2px; }
+  /* Contrastes (4,5:1 au moins pour le petit texte). */
+  .tag.cond, .type { color: var(--ink); text-shadow: none; }
+  .desc b { color: var(--ink); }
+  .card.ty .set, .card.ty .date { color: #4f4766; }
+  .danger.sure { background: #c0392b; }
+  .search input::placeholder, .field::placeholder { color: #6b6380; }
+  .mhead, .vhead, .vhead > *, .kpi small { font-size: 8px; }
+  /* Zones à toucher d'au moins 44 px. */
+  .conds { gap: 6px; } .cond span { padding: 16px 0 14px; }
+  .chg { min-height: 44px; }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -846,12 +864,12 @@
     <div class="mode newOnly" role="group" aria-label="Type d'ajout"><button type="button" data-mode="one" class="on">À l'unité</button><button type="button" data-mode="lot">Un lot</button></div>
     <div class="newOnly" id="lotBox" hidden>
       <div class="lotRow">
-        <input class="field" id="lotN" inputmode="numeric" placeholder="Nb de cartes" aria-label="Nombre de cartes du lot">
-        <input class="field" id="lotPrix" inputmode="decimal" placeholder="Prix lot €" aria-label="Prix total du lot">
+        <label><small>Nb de cartes</small><input class="field" id="lotN" inputmode="numeric" placeholder="2 à 50" aria-label="Nombre de cartes du lot"></label>
+        <label><small>Prix du lot</small><input class="field" id="lotPrix" inputmode="decimal" placeholder="€" aria-label="Prix total du lot"></label>
       </div>
       <div class="lotRow">
-        <input class="field" id="lotFrais" inputmode="decimal" placeholder="Frais lot €" aria-label="Frais plateforme du lot entier">
-        <input class="field" id="lotFdp" inputmode="decimal" placeholder="Port lot €" aria-label="Frais de port du lot entier">
+        <label><small>Frais du lot</small><input class="field" id="lotFrais" inputmode="decimal" placeholder="€" aria-label="Frais plateforme du lot entier"></label>
+        <label><small>Port du lot</small><input class="field" id="lotFdp" inputmode="decimal" placeholder="€" aria-label="Frais de port du lot entier"></label>
       </div>
       <small id="lotInfo">Frais et port du lot entier : divisés entre les cartes.</small>
     </div>
@@ -1004,9 +1022,9 @@ function matchWiz(list, q) {
 // Couleur de marge : rouge si négative, puis de l'orange (0 %) au vert foncé (+100 % et plus).
 function marginStyle(pctText) {
   const p = num(pctText);
-  if (p < 0) return 'background:var(--red);color:#fff';
+  if (p < 0) return 'background:var(--red);color:#1b1430';
   const t = Math.min(p, 100) / 100, h = Math.round(25 + t * 115), l = Math.round(52 - t * 26);
-  return 'background:hsl(' + h + ' 70% ' + (l + 6) + '%);color:' + (l > 40 ? '#1b1430' : '#f6f1da');
+  return 'background:hsl(' + h + ' 70% ' + (l + 6) + '%);color:#1b1430';
 }
 
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -1180,7 +1198,8 @@ function rowFromCard(c, old) {
     [C.ref]: old && old[C.img] === c.id ? old[C.ref] : c.id ? '…' : '' });
   if (costChanged) {
     r[C.total] = dec2(num(c.achat) + num(c.frais) + num(c.fdp));
-    r[C.p15] = r[C.p30] = r[C.p50] = '…';
+    const t = num(c.achat) + num(c.frais) + num(c.fdp);
+    r[C.p15] = String(Math.round(t * 1.15)); r[C.p30] = String(Math.round(t * 1.3)); r[C.p50] = String(Math.round(t * 1.5));
   }
   const vente = (c.vente || '').trim();
   setSale(r, vente);
@@ -1223,8 +1242,8 @@ function card({ r, uid, sold, tab, dup }) {
       <div class="t t3"><small>+50 %</small><b>${eur(r[C.p50])}</b></div>`}
     </div>`}${sold || keep ? '' : `
     <form class="sell" data-uid="${esc(uid)}">
-      <input name="price" inputmode="decimal" placeholder="Prix net €" aria-label="Prix de vente net" required>
-      <button class="btn">Vendu</button>
+      <input name="price" inputmode="decimal" placeholder="Prix net €" aria-label="Prix de vente net : ${esc(r[C.name])}" required>
+      <button class="btn" aria-label="Vendu : ${esc(r[C.name])}">Vendu</button>
     </form>`}
   </div>`;
 }
@@ -1643,7 +1662,7 @@ function showcase() {
   const name = el.name.value, dex = dexOf(wizName.get(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '', sh = isShiny(name);
   box.innerHTML = `<button type="button" class="scCard${el.holo.checked ? ' holo' : ''}" aria-label="Changer l'image">${picked
     ? `<img src="${imgUrl(picked, 'high')}" alt="">` : `<span class="noImg">${esc(name)}</span>`}<i class="scEdit">✎</i></button>
-    <div class="scStage"${dex ? ' role="button" aria-label="Rejouer l\'apparition"' : ''}>${dex ? `<div class="sxFx${ty}"><i class="sxRays"></i><i class="sxHalo"></i><i class="sxBase"></i>${
+    <div class="scStage"${dex ? ' role="button" tabindex="0" aria-label="Rejouer l\'apparition"' : ''}>${dex ? `<div class="sxFx${ty}"><i class="sxRays"></i><i class="sxHalo"></i><i class="sxBase"></i>${
       [14, 30, 50, 68, 84].map((x, i) => `<i class="sxBub" style="left:${x}%;animation-delay:${1.7 + i * .45}s"></i>`).join('')}${el.holo.checked && dexInfo[dex - 1] ? holoFx(dexInfo[dex - 1][0]) : ''}</div>
       <i class="sxBeam"></i><i class="sxFlash"></i>${Array.from({ length: 8 }, (_, i) => `<div class="sxSpk" style="--x:${Math.round(Math.cos(i * .785) * 70)}px;--y:${Math.round(Math.sin(i * .785) * 60)}px">${svgPix(STAR, pix(STAR))}</div>`).join('')}
       ${sh ? [[18, 30], [78, 22], [70, 62], [26, 70]].map(([x, y], i) => `<div class="sxTw" style="left:${x}%;top:${y}%;animation-delay:${1.2 + i * .35}s">${svgPix(STAR, pix(STAR))}</div>`).join('') : ''}<img class="sxMon${sh ? ' shiny' : ''}" src="${sprite(dex, sh)}" alt=""><div class="sxThrow"><div class="sxBall">${ballSvg()}</div></div>` : ''}
@@ -1763,14 +1782,19 @@ addForm.addEventListener('touchmove', e => { if (addForm.scrollHeight <= addForm
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (!lot) setMode(b.dataset.mode); }));
 ['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).addEventListener('input', () => { el.achat.value = lotShare(); lotLabels(); }));
 
+let draft = null;
 function openSheet(open, x, asNew) {
   $('sheetWrap').classList.toggle('open', open);
   document.body.classList.toggle('locked', open);
   addForm.style.transform = '';
   if (!open) {
+    draft = !editing && !lot && (el.name.value.trim() || el.achat.value.trim()) ? filter : null; // page d'où vient la saisie
     if (lot && lot.k > 1) toast(`Lot interrompu : ${lot.k - 1} carte${lot.k > 2 ? 's' : ''} sur ${lot.n} ajoutée${lot.k > 2 ? 's' : ''}`);
     lot = null; return;
   }
+  if (!x && draft && draft === filter) { draft = null; editing = null; addForm.classList.remove('editing');
+    $('formTitle').textContent = 'Nouvelle carte'; $('submitBtn').textContent = 'Ajouter la carte'; return; } // brouillon gardé
+  draft = null;
   editing = x && !asNew ? { uid: x.uid } : null;
   addForm.reset();
   addForm.classList.toggle('editing', !!editing);
@@ -1809,6 +1833,7 @@ function openSheet(open, x, asNew) {
 }
 $('toggleAdd').addEventListener('click', () => openSheet(true));
 $('backdrop').addEventListener('click', () => openSheet(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheetWrap').classList.contains('open')) openSheet(false); });
 // Glisser la fiche vers le bas (quand elle est tout en haut) la ferme, au lieu de faire défiler la page derrière.
 $('backdrop').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 let dragY = null, dragX = 0, dragDy = 0;
@@ -1843,8 +1868,16 @@ conds.forEach(i => i.addEventListener('click', () => {
   if (i.dataset.was) i.checked = false;
   conds.forEach(o => o.dataset.was = o.checked ? '1' : '');
 }));
+// Prix saisi : un nombre, 2 décimales au plus (« 12 », « 12,5 », « 12.50 »). Vide accepté sauf si requis.
+const badPrice = (v, required) => { v = (v || '').trim(); return v ? !/^\d+([.,]\d{1,2})?$/.test(v) : !!required; };
+function checkPrices(fields) {
+  const bad = fields.find(([input, required]) => !input.hidden && input.offsetParent !== null && badPrice(input.value, required));
+  if (bad) { toast('Prix invalide : un nombre, ex. 12,50'); bad[0].focus(); }
+  return !bad;
+}
 addForm.addEventListener('submit', e => {
   e.preventDefault();
+  if (!checkPrices([[el.achat, !lotMode], [el.frais], [el.fdp], [el.vente], [$('lotPrix'), lotMode && !lot], [$('lotFrais')], [$('lotFdp')]])) return;
   const card = { name: el.name.value, date: el.date.value, ed1: el.ed1.checked, binder: el.binder.checked, note: el.note.value, holo: el.holo.checked,
                  achat: el.achat.value, frais: el.frais.value, fdp: el.fdp.value, vente: el.vente.value, soldOn: el.soldOn.value, id: picked,
                  seller: [el.platform.value, el.seller.value.trim()].filter(Boolean).join(' · '),
@@ -1853,7 +1886,7 @@ addForm.addEventListener('submit', e => {
   if (!was && lotMode) {
     if (!lot) {
       const n = lotN();
-      if (!n) return toast('Indique le nombre de cartes du lot (2 à 50)');
+      if (!n) { $('lotN').focus(); return toast('Indique le nombre de cartes du lot (2 à 50)'); }
       lot = { n, k: 1, paid: 0, fraisDone: 0, fdpDone: 0, prixText: $('lotPrix').value, fraisText: $('lotFrais').value, fdpText: $('lotFdp').value,
               frais: num($('lotFrais').value), fdp: num($('lotFdp').value), date: el.date.value, platform: el.platform.value, seller: el.seller.value, binder: el.binder.checked };
     }
@@ -1870,13 +1903,13 @@ addForm.addEventListener('submit', e => {
   // Date de vente fixée maintenant : envoyée plus tard, la vente garde son jour.
   if (card.vente.trim() && !card.soldOn) card.soldOn = toInputDate(r[C.soldOn]);
   const more = !was && lot && lot.k < lot.n;
-  if (more) lot.k++; else { lot = null; openSheet(false); }
+  if (more) lot.k++; else { lot = null; openSheet(false); draft = null; }
   // En cas d'échec, la fiche se rouvre avec ce qui avait été saisi : rien n'est perdu.
   save(was ? 'update' : 'add', was ? [was.uid, card] : [card],
     d => was ? d.map(x => x[C.uid] === was.uid ? r : x) : d.concat([r]),
     () => openSheet(true, { uid: was ? was.uid : '', r }, !was));
   if (more) { done(`Carte ${lot.k - 1} / ${lot.n} ajoutée ✓`); openSheet(true); return; }
-  done(was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
+  done(fxKind === 'trade' ? 'Vente enregistrée ✓' : was ? 'Carte modifiée ✓' : 'Carte ajoutée ✓');
   if (fxKind) fx(fxKind, r, lotSize); // fin de lot : une seule animation pour tout le lot
   if (!was) { $('q').value = lotMode ? '' : card.name; setFilter(card.binder ? 'binder' : 'todo'); } // fin de lot : toutes les cartes visibles
 });
@@ -1884,7 +1917,9 @@ addForm.addEventListener('submit', e => {
 // Suppression en deux appuis, pour éviter les erreurs
 $('delBtn').addEventListener('click', () => {
   const b = $('delBtn');
-  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; return; }
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; b.dataset.at = Date.now();
+    clearTimeout(b.reset); b.reset = setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Supprimer la carte'; }, 4000); return; }
+  if (Date.now() - b.dataset.at < 600) return; // deuxième toucher d'un double-tap : pas une confirmation
   const uid = editing.uid, gone = data.find(r => r[C.uid] === uid);
   openSheet(false);
   save('delete', [uid], d => d.filter(r => r[C.uid] !== uid));
@@ -1939,7 +1974,7 @@ function fx(kind, r, n = 1) {
     if (pct > .5) scene += Array.from({ length: 36 }, (_, i) => { const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 120;
       return `<i class="confetti" style="--c:${['#ffd23f', '#e0245e', '#2ec4b6', '#5fd068', '#3a86ff', '#fff'][i % 6]};--x:${Math.cos(a) * d | 0}px;--y:${(Math.sin(a) * d + 120) | 0}px;--r:${Math.random() * 720 | 0}deg;--d:${2.9 + Math.random() * .3}s"></i>`; }).join('');
     if (pct > .5) scene += '<b class="fxSuper">SUPER AFFAIRE !</b>';
-    line1 = ''; at = 0; total = 4600; countTo = num(price);
+    line1 = ''; at = 0; total = 2900; countTo = num(price);
   }
   const o = $('fx');
   clearTimeout(fxTimer); clearTimeout(fxHide);
@@ -1966,6 +2001,7 @@ $('fx').addEventListener('click', fxClose);
 $('list').addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, uid = f.dataset.uid, price = f.price.value.trim();
+  if (!checkPrices([[f.price, true]])) return;
   save('sold', [uid, price, toInputDate(today())], d => d.map(r => {
     if (r[C.uid] !== uid) return r;
     setSale(r, price); r[C.soldOn] = today(); return r;
