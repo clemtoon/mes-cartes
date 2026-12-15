@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-37"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-38"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -653,6 +653,71 @@
   .bPage { padding: 8px; border-radius: 8px; background: #1b1d22; border: 6px solid #d9d9dc; box-shadow: inset 0 0 0 2px #000, 0 3px 0 #4a060a; }
   .bPageNo { color: #9bbc0f; text-align: left; }
   @media (prefers-reduced-motion: reduce) { .dexTop .lens, .dexTop .led.g { animation: none; } }
+  /* Vente : gros montant doré qui grimpe, pièces qui jaillissent. */
+  .fxMoney { left: 0; top: 262px; width: 300px; text-align: center; opacity: 0; animation: fxMoney .45s 2.9s cubic-bezier(.3, 1.7, .5, 1) forwards; }
+  .fxAmt { display: block; font: 34px/1.1 var(--pixel); color: #ffd23f; white-space: nowrap;
+    text-shadow: 3px 3px 0 #b8500f, 6px 6px 0 var(--ink), 0 0 24px rgba(255,210,63,.8); animation: fxGlow .5s 3.4s ease-in-out 3 alternate; }
+  .fxMoney small { display: block; margin-top: 10px; font: 22px/1 'VT323', monospace; color: #7affb2; text-shadow: 2px 2px 0 var(--ink); }
+  @keyframes fxMoney { from { opacity: 0; transform: scale(.2) rotate(-8deg); } to { opacity: 1; transform: none; } }
+  @keyframes fxGlow { to { transform: scale(1.1); filter: brightness(1.3); } }
+  .coin { left: 141px; top: 270px; width: 18px; height: 18px; border-radius: 50%; opacity: 0; z-index: 2;
+    background: radial-gradient(circle at 35% 35%, #fff6c4 0 18%, #ffd23f 22% 60%, #d98a12 64%); border: 2px solid #7a3e05;
+    animation: coin 1.1s var(--d) cubic-bezier(.2, .8, .4, 1) forwards; }
+  @keyframes coin { 0% { opacity: 1; transform: translate(0, 0) scaleX(1); } 25% { transform: translate(calc(var(--x) * .5), var(--y)) scaleX(.2); }
+    50% { transform: translate(calc(var(--x) * .8), calc(var(--y) * .8)) scaleX(1); } 100% { opacity: 0; transform: translate(var(--x), 60px) scaleX(.3); } }
+  .fxSuper { left: 0; top: -46px; width: 300px; text-align: center; font: 15px/1 var(--pixel); color: #fff; opacity: 0;
+    text-shadow: 2px 2px 0 #e0245e, 4px 4px 0 var(--ink); animation: fxMoney .4s 3.3s cubic-bezier(.3, 1.7, .5, 1) forwards, blink .4s 3.7s steps(1) 4; }
+  /* Fiche : halo et socle de la couleur du type ; la Poké Ball éclate dans un nuage. */
+  .scStage .scGlow { position: absolute; left: 50%; bottom: 62px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%;
+    background: radial-gradient(circle, var(--c1, #fff) 0 35%, transparent 70%); opacity: 0; animation: scFade .5s .6s forwards; }
+  .scStage .scBase { position: absolute; left: 50%; bottom: 52px; width: 136px; height: 34px; margin-left: -68px; border-radius: 50%;
+    background: radial-gradient(ellipse, var(--c1, #ddd) 0 45%, var(--tc, #999) 47% 66%, transparent 68%); opacity: 0; animation: scFade .4s .55s forwards; }
+  @keyframes scFade { to { opacity: 1; } }
+  .scMon { z-index: 1; }
+  .scBall { z-index: 2; animation: scDrop .35s .1s ease-in both, scGone .3s 1s ease-in forwards; }
+  @keyframes scGone { 40% { transform: scale(1.2); filter: brightness(3); } 100% { opacity: 0; transform: scale(0); filter: brightness(3); } }
+  .scPuff { position: absolute; left: 50%; bottom: 46px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #fff; opacity: 0; z-index: 2;
+    animation: scPuff .5s 1.12s ease-out forwards; }
+  .scPuff:nth-of-type(1) { --x: -34px; --y: -10px; } .scPuff:nth-of-type(2) { --x: 34px; --y: -12px; } .scPuff:nth-of-type(3) { --x: -20px; --y: 18px; }
+  .scPuff:nth-of-type(4) { --x: 22px; --y: 16px; } .scPuff:nth-of-type(5) { --x: 0px; --y: -26px; } .scPuff:nth-of-type(6) { --x: 0px; --y: 22px; }
+  @keyframes scPuff { 0% { opacity: .95; transform: translate(0, 0) scale(.4); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) * -1)) scale(1.6); } }
+  @media (prefers-reduced-motion: reduce) { .scGlow, .scBase { animation: none; opacity: 1; } .scBall, .scPuff { display: none; } }
+  /* Stats : en-tête façon carte dresseur, podium, colonnes par mois, panneaux qui arrivent un par un. */
+  .hero2 { position: relative; overflow: hidden; margin-bottom: 14px; padding: 16px 16px 14px; border: 3px solid var(--ink); border-radius: 14px; color: var(--creme);
+    background: radial-gradient(120% 90% at 100% 0%, #6a4bc4 0, transparent 60%), linear-gradient(160deg, #3a2a78, #1b1430); box-shadow: 4px 4px 0 var(--ink); }
+  .hero2 small { font: 20px/1 'VT323', monospace; color: #c9bfe0; letter-spacing: .05em; text-transform: uppercase; }
+  .hero2 > b { display: block; margin: 4px 0 12px; font: 30px/1.1 var(--pixel); color: #ffd23f; text-shadow: 3px 3px 0 #b8500f, 5px 5px 0 #000; white-space: nowrap;
+    animation: pop .6s ease-out; } .hero2 > b.neg { color: #ff8a8a; }
+  .h2row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .h2row span { padding: 7px 4px; border-radius: 8px; background: rgba(255,255,255,.08); text-align: center; font-size: 18px; color: #c9bfe0; line-height: 1; }
+  .h2row em { display: block; font-style: normal; font-size: 24px; color: #fff; margin-bottom: 3px; white-space: nowrap; }
+  .h2ball { position: absolute; right: -26px; top: -26px; width: 110px; height: 110px; border-radius: 50%; opacity: .16; border: 8px solid #fff;
+    background: linear-gradient(#fff 0 44%, transparent 44% 56%, #fff 56%); animation: spin 18s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: end; margin-top: 8px; }
+  .pod { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; min-width: 0; }
+  .podFace { height: 72px; display: grid; place-items: end center; } .pod .sprite { width: 72px; height: 72px; image-rendering: pixelated; animation: bob 1.6s ease-in-out infinite; }
+  .pod.p1 .sprite { width: 88px; height: 88px; } .pod.p1 .podFace { height: 88px; }
+  .pod .pcard { height: 64px; border-radius: 4px; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  .podName { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+  .pod b { font-size: 21px; font-weight: 400; color: var(--g3); }
+  .step { width: 100%; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px 8px 0 0; font: 14px var(--pixel); color: var(--ink); }
+  .p1 .step { height: 62px; background: linear-gradient(#ffe680, #f0b300); } .p2 .step { height: 44px; background: linear-gradient(#f2f2f6, #b9b9c6); }
+  .p3 .step { height: 32px; background: linear-gradient(#f6c79a, #c47a3a); }
+  .cols { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 6px; }
+  .cols { justify-content: center; } .col { flex: 1; max-width: 48px; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+  .cbar { width: 100%; background: var(--g2); border: 2px solid var(--ink); border-radius: 4px 4px 0 0; transform-origin: bottom; animation: grow .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .cbar.neg { background: var(--red); } .col.best .cbar { background: linear-gradient(#ffe680, #f0b300); }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .cv { font-size: 14px; line-height: 1; color: var(--mauve); white-space: nowrap; } .col.best .cv { color: var(--ink); font-weight: 700; }
+  .cm { font-size: 15px; line-height: 1; color: var(--mauve); }
+  .cnote { margin: 8px 0 0; font-size: 16px; color: var(--mauve); }
+  .h3zz { width: 30px; height: 30px; vertical-align: middle; margin: -10px 0 -8px 4px; image-rendering: pixelated; }
+  .panel, .kpis, .hero2 { animation: rise .45s ease-out both; }
+  .panel:nth-of-type(2) { animation-delay: .06s; } .panel:nth-of-type(3) { animation-delay: .12s; } .panel:nth-of-type(n+4) { animation-delay: .18s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { .hero2 > b, .h2ball, .pod .sprite, .cbar, .panel, .kpis, .hero2 { animation: none; } }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -1188,8 +1253,21 @@ function stats() {
   });
   const sets = [...bySet.values()].sort((a, b) => b.cost - a.cost || b.sold - a.sold);
   const undated = sold.length - dated.length;
+  // En-tête : bénéfice total, chiffre d'affaires, taux de marge ; podium des 3 plus belles marges.
+  const benef = sumOf(sold, C.marge), ca = sumOf(sold, C.vente), soldCost = sumOf(sold, C.total);
+  const top = [...sold].sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge])).slice(0, 3);
+  const face = x => { const d = dexOf(wizName.get(x.r[C.img]), x.r[C.name]);
+    return d ? `<img class="sprite" src="${sprite(d)}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
+  const chrono = months.slice().reverse(), best = Math.max(...months.map(m => m.marge));
 
-  return `<div class="kpis">
+  return `<div class="hero2">
+      <i class="h2ball" aria-hidden="true"></i>
+      <small>Bénéfice total</small><b class="${benef < 0 ? 'neg' : ''}">${money(benef, 0)}</b>
+      <div class="h2row"><span><em>${sold.length}</em>ventes</span><span><em>${money(ca, 0)}</em>encaissés</span><span><em>${soldCost ? Math.round(benef / soldCost * 100) + ' %' : '–'}</em>de marge</span></div>
+    </div>
+    ${top.length ? `<div class="panel"><h3>Plus belles ventes</h3><div class="podium">${[top[1], top[0], top[2]].map((x, i) => x ? `<button class="pod p${[2, 1, 3][i]}" data-edit="${esc(x.uid)}">
+      <span class="podFace">${face(x)}</span><span class="podName">${esc(x.r[C.name])}</span><b>+${money(num(x.r[C.marge]), 0)}</b><span class="step">${[2, 1, 3][i]}</span></button>` : '<span></span>').join('')}</div></div>` : ''}
+    <div class="kpis">
       <div class="kpi"><small>Marge ce mois</small><b class="${thisMonth ? (thisMonth.marge < 0 ? 'neg' : 'pos') : ''}">${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
       <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
       <div class="kpi"><small>Cartes qui dorment</small><b class="${sleeping.length ? 'neg' : 'pos'}">${sleeping.length}</b></div>
@@ -1209,14 +1287,13 @@ function stats() {
     <div class="panel">
       <h3>Marge par mois</h3>
       <p>Mois de vente${undated ? ' · ' + undated + ' vente' + (undated > 1 ? 's' : '') + ' plus ancienne' + (undated > 1 ? 's' : '') + ' sans date, non comptée' + (undated > 1 ? 's' : '') : ''}</p>
-      ${months.length ? months.map(m => `<div class="month">
-        <span>${esc(label(m.d))}<small>${m.n} vente${m.n > 1 ? 's' : ''}</small></span>
-        <div class="track"><div class="bar${m.marge < 0 ? ' neg' : ''}" style="width:${(Math.abs(m.marge) / max * 100).toFixed(1)}%"></div></div>
-        <b>${money(m.marge, 0)}</b>
-      </div>`).join('') : '<p class="empty">Les prochaines ventes apparaîtront ici avec leur date.</p>'}
+      ${months.length ? `<div class="cols">${chrono.map((m, i) => `<div class="col${m.marge === best && best > 0 ? ' best' : ''}" title="${esc(label(m.d))} : ${m.n} vente${m.n > 1 ? 's' : ''}">
+        <span class="cv">${Math.round(m.marge)}</span>
+        <div class="cbar${m.marge < 0 ? ' neg' : ''}" style="height:${Math.max(3, Math.abs(m.marge) / max * 100).toFixed(1)}%;animation-delay:${i * 60}ms"></div>
+        <span class="cm">${esc(m.d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''))}</span></div>`).join('')}</div><p class="cnote">Marge en € par mois de vente · meilleur mois en or</p>` : '<p class="empty">Les prochaines ventes apparaîtront ici avec leur date.</p>'}
     </div>
     <div class="panel">
-      <h3>Cartes qui dorment</h3>
+      <h3>Cartes qui dorment <img class="h3zz" src="${sprite(143)}" alt=""></h3>
       <p>Invendues depuis plus de ${SLEEP_DAYS} jours, les plus anciennes en premier</p>
       ${sleeping.length ? sleeping.map(({ x, age }) => `<button class="sleep" data-edit="${esc(x.uid)}">
         ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
@@ -1373,7 +1450,7 @@ function binderView(list, missing) {
       const nb = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
       // Nombre de Pokémon différents sur le total de la génération.
       const [title, region, size] = GEN[g] || ['Autres cartes', '', 0], species = size && new Set(cards.map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name]))).size;
-      const head = `<div><b>${title}</b><small>${size ? `${region} · ${species} / ${size} Pokémon` : nb}</small></div>`;
+      const head = `<div><b>${title}</b><small>${size && missing ? `${region} · ${species} / ${size} Pokémon` : nb}</small></div>`;
       return `<div class="bTab">${head}</div>${
         pages.map(p => `<section class="bPage"><div class="bGrid">${
           p.cards.map(c => c.x ? pocket(c.x) : missPocket(c.miss)).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.cards.length)}</div><div class="bPageNo">${p.t && TCG_TYPE[p.t] ? TCG_TYPE[p.t] + ' · ' : ''}page ${++pageNo} / ${total}</div></section>`).join('')}`;
@@ -1460,10 +1537,10 @@ const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.
 // Fiche d'une carte : la carte en grand, et son Pokémon qui sort de sa Poké Ball (puis joue son animation du jeu).
 function showcase() {
   const box = $('showcase'); if (!editing) return box.innerHTML = '';
-  const name = el.name.value, dex = dexOf(wizName.get(picked), name);
+  const name = el.name.value, dex = dexOf(wizName.get(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '';
   box.innerHTML = `<button type="button" class="scCard${el.holo.checked ? ' holo' : ''}" aria-label="Changer l'image">${picked
     ? `<img src="${imgUrl(picked, 'high')}" alt="">` : `<span class="noImg">${esc(name)}</span>`}<i class="scEdit">✎</i></button>
-    <div class="scStage">${dex ? `<i class="scBeam"></i><img class="scMon" src="${sprite(dex)}" alt="">` : ''}<div class="scBall${dex ? '' : ' alone'}">${ballSvg()}</div>
+    <div class="scStage">${dex ? `<i class="scGlow${ty}"></i><i class="scBase${ty}"></i><i class="scBeam"></i>${'<i class="scPuff"></i>'.repeat(6)}<img class="scMon" src="${sprite(dex)}" alt="">` : ''}<div class="scBall${dex ? '' : ' alone'}">${ballSvg()}</div>
     <small class="scSet">${picked ? esc(setLabel(picked)) : ''}</small></div>`;
   box.querySelector('.scCard').addEventListener('click', () => $('chgImg').click());
   const mon = box.querySelector('.scMon');
@@ -1574,6 +1651,7 @@ function lotLabels() {
   const part = n && (fr || fd) ? ' Par carte : ' + [fr && 'frais ' + toField(fr / n) + ' €', fd && 'port ' + toField(fd / n) + ' €'].filter(Boolean).join(', ') + '.' : '';
   $('lotInfo').textContent = (n ? n + ' cartes' + (prix ? ' · ' + prix + ' € le lot' : '') + '.' : 'Frais et port du lot entier : divisés entre les cartes.') + part;
 }
+addForm.addEventListener('touchmove', e => { if (addForm.scrollHeight <= addForm.clientHeight + 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (!lot) setMode(b.dataset.mode); }));
 ['lotN', 'lotPrix', 'lotFrais', 'lotFdp'].forEach(id => $(id).addEventListener('input', () => { el.achat.value = lotShare(); lotLabels(); }));
 
@@ -1726,7 +1804,7 @@ function fx(kind, r, n = 1) {
   if (!dex && !img) return; // ni Pokémon ni image : le message en bas suffit
   const pic = () => dex ? `<img class="fxPic" src="${sprite(dex)}" alt="">` : `<img class="fxPic card" src="${imgUrl(img)}" alt="">`;
   const who = (dex ? DEX[dex - 1] : r[C.name]).toUpperCase(), cost = money(num(r[C.achat]) + num(r[C.frais]) + num(r[C.fdp])).replace(/<[^>]+>/g, '\u202f'); // texte brut : la boîte l'écrit lettre par lettre
-  let scene, line1, line2, at, total;
+  let scene, line1, line2, at, total, countTo = null;
   if (kind === 'ball') {
     scene = `${pic()}<i class="fxRing"></i><div class="fxThrow"><div class="fxWob fxBall">${ballSvg()}</div></div>${
       ['s1', 's2', 's3'].map(c => `<div class="fxStar ${c}">${svgPix(STAR, pix(STAR))}</div>`).join('')}`;
@@ -1746,19 +1824,26 @@ function fx(kind, r, n = 1) {
     scene = `<svg class="cable" viewBox="0 0 300 250"><path d="M45 140 V112 H255 V140" fill="none" stroke="#1b1430" stroke-width="11"/>
       <path d="M45 140 V112 H255 V140" fill="none" stroke="#9a96a8" stroke-width="5"/><path class="flow" d="M45 140 V112 H255 V140" fill="none" stroke="#fff" stroke-width="3"/></svg>
       <div class="gb l"><div class="gbScr"></div></div><div class="gb r"><div class="gbScr">${pic()}</div></div>${pic()}
-      <div class="fxRide"><div class="fxSpin fxBall">${ballSvg()}</div></div><b class="fxCash">+${esc(price)} €</b>`;
+      <div class="fxRide"><div class="fxSpin fxBall">${ballSvg()}</div></div>
+      <div class="fxMoney"><b class="fxAmt">+0 €</b>${marge ? `<small>${esc(marge)} de marge</small>` : ''}</div>${
+      Array.from({ length: 16 }, (_, i) => `<i class="coin" style="--x:${Math.round(Math.cos(i / 16 * 6.28) * (70 + i % 3 * 30))}px;--y:${Math.round(-60 - (i % 4) * 28)}px;--d:${2.95 + (i % 5) * .05}s"></i>`).join('')}`;
     const pct = num(r[C.total]) ? (num(price) - num(r[C.total])) / num(r[C.total]) : 0;
     if (pct > .5) scene += Array.from({ length: 36 }, (_, i) => { const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 120;
       return `<i class="confetti" style="--c:${['#ffd23f', '#e0245e', '#2ec4b6', '#5fd068', '#3a86ff', '#fff'][i % 6]};--x:${Math.cos(a) * d | 0}px;--y:${(Math.sin(a) * d + 120) | 0}px;--r:${Math.random() * 720 | 0}deg;--d:${2.9 + Math.random() * .3}s"></i>`; }).join('');
-    line1 = `${who} est parti chez son nouveau dresseur !` + (pct > .5 ? ' Super affaire !' : '');
-    line2 = `Vendue ${price} €` + (marge ? ' · marge ' + marge : ''); at = 3100; total = 6000;
+    if (pct > .5) scene += '<b class="fxSuper">SUPER AFFAIRE !</b>';
+    line1 = ''; at = 0; total = 4600; countTo = num(price);
   }
   const o = $('fx');
   clearTimeout(fxTimer); clearTimeout(fxHide);
-  o.innerHTML = `<div class="fxScene fx-${kind}">${scene}</div><div class="fxBox" style="animation-delay:${at}ms"><p></p><small></small></div>`;
+  o.innerHTML = `<div class="fxScene fx-${kind}">${scene}</div>${line1 ? `<div class="fxBox" style="animation-delay:${at}ms"><p></p><small></small></div>` : ''}`;
   o.classList.remove('out'); o.hidden = false;
-  typeText(o.querySelector('.fxBox p'), line1, at + 150);
-  typeText(o.querySelector('.fxBox small'), line2, at + 250 + line1.length * 30);
+  if (line1) { typeText(o.querySelector('.fxBox p'), line1, at + 150); typeText(o.querySelector('.fxBox small'), line2, at + 250 + line1.length * 30); }
+  if (countTo != null) { // vente : tout en 1,6× plus vite, puis le montant grimpe de 0 au prix
+    o.getAnimations({ subtree: true }).forEach(a => a.playbackRate = 1.6);
+    const amt = o.querySelector('.fxAmt'), t0 = performance.now() + 1850;
+    (function tick(t) { if (!amt.isConnected) return; const k = Math.max(0, Math.min(1, (t - t0) / 800));
+      amt.textContent = '+' + money(countTo * (1 - Math.pow(1 - k, 3)), 0).replace(/<[^>]+>/g, '\u202f'); if (k < 1) requestAnimationFrame(tick); })(t0 - 1850);
+  }
   if (kind === 'dex') { typeText($('fxT1'), dex ? 'N°' + String(dex).padStart(3, '0') : 'DRESSEUR', 1700); typeText($('fxT2'), who.slice(0, 11), 1950); }
   fxTimer = setTimeout(fxClose, total);
 }
