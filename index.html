@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-43"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-44"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -244,7 +244,10 @@
   .pres { display: flex; gap: 10px; overflow-x: auto; padding: 2px 4px 6px 2px; scrollbar-width: none; }
   .pres:empty { display: none; }
   .pres button { flex: none; width: 92px; border: 3px solid transparent; background: none; padding: 0; text-align: center; }
-  .pres button.on { border-color: var(--a); }
+  .pres button { position: relative; border-radius: 8px; transition: transform .15s; }
+  .pres button.on { transform: translateY(-3px); box-shadow: 0 0 0 3px var(--jaune), 0 0 0 5px var(--ink); }
+  .pres button.on::after { content: '✓'; position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--g2);
+    border: 2px solid var(--ink); color: #fff; font: 15px/18px 'VT323', monospace; text-align: center; }
   .pres img { width: 100%; aspect-ratio: 63 / 88; display: block; background: var(--bezel); }
   .pres span { display: block; font-size: 16px; color: var(--mauve); margin-top: 3px; line-height: 1; }
   .pres p { margin: 0; color: var(--mauve); font-size: 18px; }
@@ -307,7 +310,7 @@
   .filters summary { font: 9px/1 var(--pixel); padding: 12px; cursor: pointer; color: var(--coque); list-style: none; }
   .filters summary::before { content: '▸ '; } .filters[open] summary::before { content: '▾ '; }
   .filters.on summary { background: var(--jaune); }
-  .inBinder .stats:not(.bstats), .inBinder .seg, .inBinder #info, body:not(.inBinder) .bstats { display: none; }
+  .inBinder .seg, .inBinder #info { display: none; }
   .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
   .fgrid small { display: block; font: 7px/1.6 var(--pixel); color: var(--mauve); }
   .fgrid select { width: 100%; min-width: 0; }
@@ -525,7 +528,7 @@
   .sell input { min-height: 50px; }
   .sell .btn { padding: 10px 16px; }
   .card { padding: 9px; margin-bottom: 12px; }
-  .head { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; height: 118px; }
+  .head { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; height: auto; min-height: 118px; } /* plus haute seulement si le code du nom passe à la ligne */
   .head .thumb { width: 84px; }
   .desc { margin-top: 7px; }
   .costs, .targets { margin-top: 7px; }
@@ -748,6 +751,21 @@
     100% { opacity: 0; transform: translate(-6px, 50px) rotate(200deg); } }
   @media (prefers-reduced-motion: reduce) { .hfx { display: none; } .sxTw { display: none; } .sxThrow, .sxBeam, .sxFlash, .sxSpk, .sxBub { display: none; }
     .sxRays, .sxHalo, .sxBase, .sxMon { animation: none; opacity: 1; } .sxRays { opacity: .32; } }
+  /* #15 Carte : code à côté du nom. */
+  .nameRow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; } .nameRow .name { min-width: 0; overflow-wrap: anywhere; } /* le code passe à la ligne plutôt que de couper le nom */
+  .nameRow .tag { flex: none; }
+  /* #14 En-tête compact : chiffres sous le nom des onglets, bouton binder en une ligne. */
+  .seg button { display: grid; gap: 3px; padding-top: 8px; padding-bottom: 6px; }
+  .seg .cnt { font: 21px/1 'VT323', monospace; font-weight: 400; opacity: .85; }
+  .binderBtn { padding: 6px 12px 6px 8px; gap: 10px; } .bbIco { width: 26px; height: 32px; } .bbIco i { width: 6px; height: 4px; }
+  .bbIco i:nth-child(1) { top: 4px; } .bbIco i:nth-child(2) { top: 12px; } .bbIco i:nth-child(3) { top: 20px; }
+  .bbTxt { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .bbTxt b { font-size: 12px; } .bbTxt small { font-size: 19px; }
+  .hero2 { display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
+  .h2go { position: absolute; right: 14px; top: 14px; font-size: 18px; color: #c9bfe0; }
+  /* #11 Binder : version manquante (Édition 1, holo) en pointillés en haut à droite. */
+  .pMiss { position: absolute; right: 4px; top: 4px; z-index: 2; display: flex; gap: 2px; }
+  .pMiss i { font: 6px/1 var(--pixel); font-style: normal; padding: 3px 3px 2px; border-radius: 4px; color: var(--ink); background: rgba(255,248,225,.92);
+    border: 1px dashed var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -768,16 +786,6 @@
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
     <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
   </div>
-  <div class="stats">
-    <div class="stat"><small>À vendre</small><b id="sTodo">–</b></div>
-    <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge %</small><b id="sPct">–</b></button>
-    <button class="stat" data-f="marge" aria-label="Détail de la marge"><small>Marge ›</small><b id="sMargin">–</b></button>
-  </div>
-  <div class="stats bstats">
-    <div class="stat"><small>Cartes</small><b id="bsCards">–</b></div>
-    <div class="stat"><small>Pokédex</small><b id="bsDex">–</b></div>
-    <div class="stat"><small>Holo</small><b id="bsHolo">–</b></div>
-  </div>
   <button class="binderBtn" data-f="binder"><span class="bbIco" aria-hidden="true"><i></i><i></i><i></i></span><span class="bbTxt"><b>Mon binder</b><small id="bbSub">Ma collection</small></span><span class="bbGo" aria-hidden="true">›</span></button>
 </div>
 
@@ -789,9 +797,9 @@
   </label>
   <div id="sugg"></div>
   <div class="seg" role="group" aria-label="Filtre">
-    <button data-f="todo" class="on">À vendre</button>
-    <button data-f="sold">Vendues</button>
-    <button data-f="stats">Stats</button>
+    <button data-f="todo" class="on">À vendre<b class="cnt" id="sTodo">–</b></button>
+    <button data-f="sold">Vendues<b class="cnt" id="sSold">–</b></button>
+    <button data-f="stats">Stats<b class="cnt" id="sPct">–</b></button>
   </div>
 </div>
 <div id="info"></div>
@@ -937,10 +945,13 @@ const spriteSeen = 'IntersectionObserver' in window && !matchMedia('(prefers-red
     });
   }
 }, { rootMargin: '-25% 0px -25% 0px', threshold: 0.5 }); // zone centrale : la moitié du milieu de l'écran
+const DEX_ALIAS = { raflesia: 45, noeufnoeuf: 102, elector: 145, maraistre: 195, venusaur: 3, jigglypuff: 39, meowth: 52, machamp: 68, rapidash: 78,
+  scyther: 123, electabuzz: 125, eevee: 133, snorlax: 143, articuno: 144 }; // n° du Pokédex quand le nom de la carte ne contient pas le nom officiel
 function dexOf(...names) {
   for (const name of names) {
     const k = key(name || ''); let best = 0, len = 0;
     (dexKeys = dexKeys || DEX.map(key)).forEach((d, i) => { if (d.length > len && k.includes(d)) { best = i + 1; len = d.length; } });
+    if (!best) for (const a in DEX_ALIAS) if (k.includes(a)) { best = DEX_ALIAS[a]; break; }
     if (best) return best;
   }
   return 0;
@@ -1005,11 +1016,10 @@ function load(values) {
   // Les cartes du binder ne sont pas à vendre (sauf si elles finissent vendues : elles comptent alors dans les ventes).
   const inTab = t => rows.filter(x => x.tab === t), todo = inTab('todo'), sold = inTab('sold'), kept = inTab('binder');
   subLine();
-  animNum('sTodo', todo.length);
+  animNum('sTodo', todo.length); animNum('sSold', sold.length);
   // Marge % globale des ventes : marge totale / coût total des cartes vendues (acheté 100, revendu 150 → 50 %).
   const soldCost = sold.reduce((s, x) => s + num(x.r[C.total]), 0), soldMargin = sold.reduce((s, x) => s + num(x.r[C.marge]), 0);
-  if (soldCost) animNum('sPct', soldMargin / soldCost * 100, n => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'); else $('sPct').textContent = '–';
-  animNum('sMargin', soldMargin, n => money(n, 0));
+  if (soldCost) animNum('sPct', soldMargin / soldCost * 100, n => Math.round(n) + ' %'); else $('sPct').textContent = '–'; // marge globale des ventes
   render();
 }
 
@@ -1154,20 +1164,21 @@ function rowFromCard(c, old) {
 }
 const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('');
 
+const MOIS = ['Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
+const shortDate = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t || '').trim()); return m ? MOIS[m[2] - 1] + ' ' + m[3].slice(2) : t || ''; }; // 13/12/2026 → Déc 26
 function card({ r, uid, sold, tab, dup }) {
   const dex = tab === 'todo' ? dexOf(wizName.get(r[C.img]), r[C.name]) : 0;
   const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
-  const img = r[C.img] || '', seller = (r[C.seller] || '').trim(), ms = marginStyle(r[C.margePct]);
+  const img = r[C.img] || '', ms = marginStyle(r[C.margePct]);
   const info = dex && dexInfo[dex - 1];
   return `<div class="card${info ? ' ty ty-' + info[0] : ''}${r[C.holo] ? ' isHolo' : ''}">
     <button class="head" data-edit="${esc(uid)}" aria-label="Modifier ${esc(r[C.name])}">
       ${thumb(img)}
       <span>
-        <span class="name">${esc(r[C.name])}</span>
+        <span class="nameRow"><span class="name">${esc(r[C.name])}</span>${dup ? `<span class="tag ref">${esc(r[C.ref])}</span>` : ''}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
-        ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
-        <span class="tags">${dup ? `<span class="tag ref">${esc(r[C.ref])}</span>` : ''}${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
-        <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
+        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
+        <span class="date">${esc(shortDate(r[C.date]))}${sold && r[C.soldOn] ? ' → ' + esc(shortDate(r[C.soldOn])) + (days != null ? ' · ' + days + ' j' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex, isShiny(r[C.name]))}" data-dex="${dex}"${isShiny(r[C.name]) ? ' data-shiny="1"' : ''} alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
     </button>${info ? `
@@ -1238,6 +1249,7 @@ const statFilters = () => filtersBar(af, [
   ['cond', 'Etat', 'Tous', CONDS.map(([c, t]) => [c, c + ' · ' + t])]], 'Ventes filtrées par date de vente, stock par date d\'achat.');
 // Binder : rareté (liste Wizards), holo, ED1 et type de la carte (Plante, Feu…).
 const bf = { rar: '', holo: '', ed1: '', type: '' };
+const ED1_SETS = new Set(['base1', 'base2', 'base3', 'base5', 'neo1', 'neo2', 'neo3', 'neo4']); // séries Wizards imprimées en Édition 1
 const RARITY = [['H', 'Rare holo'], ['R', 'Rare'], ['U', 'Peu commune'], ['C', 'Commune'], ['P', 'Promo']];
 const TCG_TYPE = { G: 'Plante', R: 'Feu', W: 'Eau', L: 'Électrique', P: 'Psy', F: 'Combat', D: 'Obscurité', M: 'Métal', N: 'Dragon', C: 'Incolore', T: 'Dresseur', E: 'Énergie' };
 const tcgType = x => { const p = (x.r[C.img] || '').split('/').slice(-2); return (WIZ_TYPES[p[0]] || {})[p[1]] || ''; };
@@ -1292,11 +1304,12 @@ function stats() {
     return d ? `<img class="sprite" src="${sprite(d, isShiny(x.r[C.name]))}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
   const chrono = months.slice().reverse(), best = Math.max(...months.map(m => m.marge));
 
-  return `<div class="hero2">
+  return `<button type="button" class="hero2" id="heroMarge" aria-label="Détail de la marge">
       <i class="h2ball" aria-hidden="true"></i>
       <small>Bénéfice total</small><b class="${benef < 0 ? 'neg' : ''}">${money(benef, 0)}</b>
       <div class="h2row"><span><em>${sold.length}</em>ventes</span><span><em>${money(ca, 0)}</em>encaissés</span><span><em>${soldCost ? Math.round(benef / soldCost * 100) + ' %' : '–'}</em>de marge</span></div>
-    </div>
+      <span class="h2go">Détail ›</span>
+    </button>
     ${top.length ? `<div class="panel"><h3>Plus belles ventes</h3><div class="podium">${[top[1], top[0], top[2]].map((x, i) => x ? `<button class="pod p${[2, 1, 3][i]}" data-edit="${esc(x.uid)}">
       <span class="podFace">${face(x)}</span><span class="podName">${esc(x.r[C.name])}</span><b>${num(x.r[C.marge]) >= 0 ? '+' : ''}${money(num(x.r[C.marge]), 0)}</b><span class="step">${[2, 1, 3][i]}</span></button>` : '<span></span>').join('')}</div></div>` : ''}
     <div class="kpis">
@@ -1406,14 +1419,12 @@ function render() {
     showList(l => { l.innerHTML = filter === 'stats' ? statFilters() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + statFilters() + margeView();
     wireFilters(af);
     if (filter === 'marge') $('back').addEventListener('click', () => setFilter('todo'));
-    else $('export').addEventListener('click', exportCsv);
+    else { $('export').addEventListener('click', exportCsv); $('heroMarge').addEventListener('click', () => setFilter('marge')); }
     });
     return;
   }
   const owned = new Set(rows.filter(x => x.tab === 'binder').map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name])).filter(Boolean)).size;
-  $('bbSub').textContent = `Pokédex : ${owned} / 251 Pokémon`;
-  const kept = rows.filter(x => x.tab === 'binder');
-  animNum('bsCards', kept.length); animNum('bsDex', owned, n => n + '<span class="of">/251</span>'); animNum('bsHolo', kept.filter(x => x.r[C.holo]).length);
+  $('bbSub').textContent = `Pokédex ${owned}/251 · ${rows.filter(x => x.tab === 'binder').length} cartes`;
   const q = norm($('q').value);
   const match = rows.filter(x => x.tab === filter && (!q || x.key.includes(q)) && (filter !== 'binder' || binderOk(x)));
   const shown = match.slice();
@@ -1478,10 +1489,19 @@ function binderView(list, missing) {
   // Symbole de la série (le Set de Base n'en a pas sur ses cartes : « SB ») et point de l'état.
   const mark = set => set === 'base1' ? '<span class="pSet" title="Set de Base">SB</span>'
     : SET_DIR[set] ? `<img class="pSet" src="${ASSETS}univ/${SET_DIR[set]}/${set}/symbol.png" alt="" title="${esc(setNames[set] || set)}" loading="lazy">` : '';
+  // Versions manquantes, sur tout le binder : ED1 (séries qui en ont), holo (même carte en double dans la série : la plus petite est l'holo)
+  const all = rows.filter(x => x.tab === 'binder'), twins = new Map(), sn = p => { const a = p.split('/'); return a[a.length - 2] + '|' + wizName.get(p); };
+  for (const [p] of wizName) { if (p.includes('/basep/')) continue; const k = sn(p), n = +p.split('/').pop(); twins.set(k, [...(twins.get(k) || []), n]); } // promos : plusieurs cartes du même nom, pas des paires holo
+  const isHoloTwin = p => { const t = twins.get(sn(p)) || []; return t.length > 1 && +p.split('/').pop() === Math.min(...t); };
+  const ed1Have = new Set(all.filter(x => x.r[C.ed1]).map(x => x.r[C.img]));
+  const holoHave = new Set(all.filter(x => x.r[C.img] && (x.r[C.holo] || isHoloTwin(x.r[C.img]))).map(x => sn(x.r[C.img])));
+  const lacks = img => { if (!img || !wizName.has(img)) return '';
+    const e = ED1_SETS.has(img.split('/').slice(-2)[0]) && !ed1Have.has(img), h = (twins.get(sn(img)) || []).length > 1 && !holoHave.has(sn(img));
+    return e || h ? `<span class="pMiss">${e ? '<i title="Il te manque l\'Édition 1">ED1</i>' : ''}${h ? '<i title="Il te manque la version holo">✦</i>' : ''}</span>` : ''; };
   const pocket = x => { const r = x.r, img = r[C.img], set = (img || '').split('/').slice(-2)[0], cond = CONDNAME[r[C.cond]] ? r[C.cond] : '';
     return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
-      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span></button>`; };
+      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span>${lacks(img)}</button>`; };
   const sections = order.map(g => {
     const sorted = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.si - b.si || a.n - b.n || (a.x && b.x ? a.x.key.localeCompare(b.x.key) : 0));
     const pages = [];
