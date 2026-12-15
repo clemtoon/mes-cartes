@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-38"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-39"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -275,19 +275,8 @@
   @keyframes scHolo { 0% { background-position: 100% 0; } 60%, 100% { background-position: -100% 0; } }
   @keyframes scIn { from { opacity: 0; transform: translateY(24px) rotate(-5deg) scale(.9); } }
   .scStage { position: relative; height: 100%; min-height: 190px; }
-  .scBall { position: absolute; left: 50%; bottom: 30px; width: 48px; height: 48px; margin-left: -24px; animation: scDrop .35s .1s ease-in both; }
-  .scBall.alone { bottom: 40%; }
-  .scBall .bTop { animation: scOpen .3s .45s ease-out forwards; }
-  @keyframes scDrop { 0% { transform: translateY(-120px); } 70% { transform: translateY(0); } 85% { transform: translateY(-10px); } 100% { transform: none; } }
-  @keyframes scOpen { to { transform: rotate(-65deg); } }
-  .scBeam { position: absolute; left: 50%; bottom: 60px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: #fff; opacity: 0;
-    box-shadow: 0 0 24px 10px rgba(255,255,255,.9); animation: scBeam .5s .5s ease-out; }
-  @keyframes scBeam { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(5, 3.4); } }
-  .scMon { position: absolute; left: 50%; bottom: 70px; width: 112px; height: 112px; margin-left: -56px; image-rendering: pixelated; transform-origin: 50% 100%;
-    animation: scMon .55s .55s cubic-bezier(.3, 1.5, .5, 1) both; }
-  @keyframes scMon { 0% { transform: translateY(40px) scale(0); filter: brightness(0) invert(1); } 60% { filter: brightness(0) invert(1); } 100% { transform: none; filter: none; } }
   .scSet { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; color: var(--mauve); font-size: 19px; line-height: 1.05; }
-  @media (prefers-reduced-motion: reduce) { .scCard, .scBall, .scBall .bTop, .scBeam, .scMon, .scCard.holo::after { animation: none; } .scBall .bTop { transform: rotate(-65deg); } }
+  @media (prefers-reduced-motion: reduce) { .scCard, .scCard.holo::after { animation: none; } }
   .sheet.editing .newOnly { display: none; }
   .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -618,10 +607,7 @@
   /* Formulaire : en ajout, le binder dépend de la page ; pas de lot dans le binder (les lots, c'est pour revendre). */
   .sheet:not(.editing) .chk.b, .sheet.inB .mode { display: none; }
   .chips { display: flex; } .chips > * { flex: 1; min-width: 0; }
-  /* Fiche : la Poké Ball s'efface une fois le Pokémon sorti ; la carte holo brille une seule fois, doucement. */
-  .scBall { animation: scDrop .35s .1s ease-in both, scGone .35s 1.15s ease-in forwards; }
-  @keyframes scGone { to { opacity: 0; transform: scale(.4); } }
-  .scBeam { bottom: 60px; }
+  /* Fiche : la carte holo brille une seule fois, doucement. */
   .scCard.holo::after { opacity: .3; animation: scHolo 1.6s .5s ease-in-out 1 both; }
   /* Filtres du binder : boutons. */
   .bfBar { display: grid; gap: 8px; margin-bottom: 14px; }
@@ -667,21 +653,6 @@
     50% { transform: translate(calc(var(--x) * .8), calc(var(--y) * .8)) scaleX(1); } 100% { opacity: 0; transform: translate(var(--x), 60px) scaleX(.3); } }
   .fxSuper { left: 0; top: -46px; width: 300px; text-align: center; font: 15px/1 var(--pixel); color: #fff; opacity: 0;
     text-shadow: 2px 2px 0 #e0245e, 4px 4px 0 var(--ink); animation: fxMoney .4s 3.3s cubic-bezier(.3, 1.7, .5, 1) forwards, blink .4s 3.7s steps(1) 4; }
-  /* Fiche : halo et socle de la couleur du type ; la Poké Ball éclate dans un nuage. */
-  .scStage .scGlow { position: absolute; left: 50%; bottom: 62px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%;
-    background: radial-gradient(circle, var(--c1, #fff) 0 35%, transparent 70%); opacity: 0; animation: scFade .5s .6s forwards; }
-  .scStage .scBase { position: absolute; left: 50%; bottom: 52px; width: 136px; height: 34px; margin-left: -68px; border-radius: 50%;
-    background: radial-gradient(ellipse, var(--c1, #ddd) 0 45%, var(--tc, #999) 47% 66%, transparent 68%); opacity: 0; animation: scFade .4s .55s forwards; }
-  @keyframes scFade { to { opacity: 1; } }
-  .scMon { z-index: 1; }
-  .scBall { z-index: 2; animation: scDrop .35s .1s ease-in both, scGone .3s 1s ease-in forwards; }
-  @keyframes scGone { 40% { transform: scale(1.2); filter: brightness(3); } 100% { opacity: 0; transform: scale(0); filter: brightness(3); } }
-  .scPuff { position: absolute; left: 50%; bottom: 46px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #fff; opacity: 0; z-index: 2;
-    animation: scPuff .5s 1.12s ease-out forwards; }
-  .scPuff:nth-of-type(1) { --x: -34px; --y: -10px; } .scPuff:nth-of-type(2) { --x: 34px; --y: -12px; } .scPuff:nth-of-type(3) { --x: -20px; --y: 18px; }
-  .scPuff:nth-of-type(4) { --x: 22px; --y: 16px; } .scPuff:nth-of-type(5) { --x: 0px; --y: -26px; } .scPuff:nth-of-type(6) { --x: 0px; --y: 22px; }
-  @keyframes scPuff { 0% { opacity: .95; transform: translate(0, 0) scale(.4); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) * -1)) scale(1.6); } }
-  @media (prefers-reduced-motion: reduce) { .scGlow, .scBase { animation: none; opacity: 1; } .scBall, .scPuff { display: none; } }
   /* Stats : en-tête façon carte dresseur, podium, colonnes par mois, panneaux qui arrivent un par un. */
   .hero2 { position: relative; overflow: hidden; margin-bottom: 14px; padding: 16px 16px 14px; border: 3px solid var(--ink); border-radius: 14px; color: var(--creme);
     background: radial-gradient(120% 90% at 100% 0%, #6a4bc4 0, transparent 60%), linear-gradient(160deg, #3a2a78, #1b1430); box-shadow: 4px 4px 0 var(--ink); }
@@ -718,6 +689,54 @@
   .panel:nth-of-type(2) { animation-delay: .06s; } .panel:nth-of-type(3) { animation-delay: .12s; } .panel:nth-of-type(n+4) { animation-delay: .18s; }
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
   @media (prefers-reduced-motion: reduce) { .hero2 > b, .h2ball, .pod .sprite, .cbar, .panel, .kpis, .hero2 { animation: none; } }
+  /* Fiche : apparition du Pokémon. Lancer en cloche, rebond, deux tremblements, clic, ouverture dans un rayon,
+     étincelles ; derrière lui, rayons, halo et socle aux couleurs de son type. Un appui rejoue. */
+  .scStage { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .scStage .sxFx { position: absolute; inset: 0; background: none; pointer-events: none; }
+  .sxRays { position: absolute; left: 50%; bottom: 20px; width: 260px; height: 260px; margin-left: -130px; border-radius: 50%; opacity: 0;
+    background: repeating-conic-gradient(var(--tc, #999) 0 8deg, transparent 8deg 22.5deg);
+    -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%);
+    animation: sxRaysIn .6s 1.45s ease-out forwards, sxSpin 16s 1.45s linear infinite; }
+  @keyframes sxRaysIn { from { opacity: 0; scale: .2; } to { opacity: .32; scale: 1; } }
+  @keyframes sxSpin { to { rotate: 360deg; } }
+  .sxHalo { position: absolute; left: 50%; bottom: 58px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, #fff 0 18%, var(--c1, #fff) 34%, transparent 70%); animation: sxPop .5s 1.45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+  .sxBase { position: absolute; left: 50%; bottom: 50px; width: 150px; height: 38px; margin-left: -75px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(ellipse at 50% 35%, rgba(255,255,255,.9) 0 14%, var(--c1, #ddd) 20% 46%, var(--tc, #999) 50% 66%, transparent 69%);
+    box-shadow: 0 6px 10px -6px rgba(0,0,0,.35); animation: sxPop .45s 1.4s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+  .sxBase::after { content: ''; position: absolute; left: 50%; top: 40%; width: 64px; height: 12px; margin-left: -32px; border-radius: 50%; background: rgba(0,0,0,.18); }
+  @keyframes sxPop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+  .sxBub { position: absolute; bottom: 60px; width: 8px; height: 8px; border-radius: 50%; background: var(--tc, #999); opacity: 0;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.6); animation: sxBub 2.2s ease-out infinite; }
+  @keyframes sxBub { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: .8; } 100% { opacity: 0; transform: translateY(-120px) scale(1.1); } }
+  .sxThrow { position: absolute; left: 50%; bottom: 58px; width: 46px; height: 46px; margin-left: -23px; z-index: 3;
+    animation: sxThrow .55s linear both, sxBounce .28s .55s ease-out, sxAway .45s 1.48s cubic-bezier(.5, -0.4, .7, .6) forwards; }
+  @keyframes sxThrow { 0% { transform: translate(130px, -60px); } 25% { transform: translate(95px, -170px); } 55% { transform: translate(45px, -150px); }
+    82% { transform: translate(10px, -40px); } 100% { transform: translate(0, 0); } }
+  @keyframes sxBounce { 45% { transform: translateY(-20px); } }
+  @keyframes sxAway { 30% { transform: translateY(8px) scale(1.1); } 100% { transform: translateY(-170px) scale(.15); opacity: 0; } }
+  .sxBall { width: 100%; height: 100%; transform-origin: 50% 92%; animation: sxRoll .55s linear both, sxWob .5s .85s ease-in-out 2 alternate-reverse; }
+  @keyframes sxRoll { from { transform: rotate(-900deg); } }
+  @keyframes sxWob { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-24deg); } 75% { transform: rotate(18deg); } }
+  .sxBall .bTop { animation: sxOpen .18s 1.36s ease-out forwards; }
+  @keyframes sxOpen { to { transform: rotate(-75deg); } }
+  .sxFlash { position: absolute; left: 50%; bottom: 60px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: #fff; opacity: 0; z-index: 2;
+    box-shadow: 0 0 30px 16px #fff; animation: sxFlash .45s 1.36s ease-out; }
+  @keyframes sxFlash { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(4); } }
+  .sxBeam { position: absolute; left: 50%; bottom: 72px; width: 46px; height: 150px; margin-left: -23px; border-radius: 23px; opacity: 0; z-index: 1;
+    background: linear-gradient(to top, #fff 0, #ff6b6b 35%, rgba(255,107,107,0) 100%); transform-origin: 50% 100%; filter: blur(1px);
+    animation: sxBeam .5s 1.38s ease-out; }
+  @keyframes sxBeam { 0% { opacity: 1; transform: scaleY(0) scaleX(.4); } 40% { opacity: 1; transform: scaleY(1) scaleX(1); } 100% { opacity: 0; transform: scaleY(1.1) scaleX(1.6); } }
+  .sxSpk { position: absolute; left: 50%; bottom: 120px; width: 16px; height: 16px; margin-left: -8px; opacity: 0; z-index: 2; animation: sxSpk .7s 1.48s ease-out; }
+  .sxSpk:nth-of-type(even) { animation-delay: 1.56s; width: 12px; height: 12px; }
+  @keyframes sxSpk { 0% { opacity: 1; transform: translate(0, 0) scale(.3); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.2) rotate(120deg); } }
+  .sxMon { position: absolute; left: 50%; bottom: 66px; width: 116px; height: 116px; margin-left: -58px; image-rendering: pixelated; z-index: 1; transform-origin: 50% 100%;
+    animation: sxMon .5s 1.42s cubic-bezier(.3, 1.6, .5, 1) both, sxHop .5s 2.05s ease-out; }
+  @keyframes sxMon { 0% { transform: scale(0); filter: brightness(0) invert(1); } 70% { transform: scale(1.12); filter: brightness(0) invert(1); } 100% { transform: none; } }
+  @keyframes sxHop { 30% { transform: translateY(-18px) scale(.95, 1.06); } 60% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
+  .sxMon.shiny { filter: drop-shadow(0 0 6px #fff6a8); }
+  @media (prefers-reduced-motion: reduce) { .sxThrow, .sxBeam, .sxFlash, .sxSpk, .sxBub { display: none; }
+    .sxRays, .sxHalo, .sxBase, .sxMon { animation: none; opacity: 1; } .sxRays { opacity: .32; } }
   /* Micro écran de chargement : cache le temps que polices et liste se mettent en place. */
   #splash { position: fixed; inset: 0; z-index: 100; background: var(--coque2); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px; transition: opacity .25s; }
@@ -878,12 +897,14 @@ function loadWiz() {
 // Le nom le plus long gagne (« Mewtwo » avant « Mew », « Kadabra » avant « Abra »). Dresseurs et énergies : pas de sprite.
 const DEX = 'Bulbizarre,Herbizarre,Florizarre,Salamèche,Reptincel,Dracaufeu,Carapuce,Carabaffe,Tortank,Chenipan,Chrysacier,Papilusion,Aspicot,Coconfort,Dardargnan,Roucool,Roucoups,Roucarnage,Rattata,Rattatac,Piafabec,Rapasdepic,Abo,Arbok,Pikachu,Raichu,Sabelette,Sablaireau,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Mélofée,Mélodelfe,Goupix,Feunard,Rondoudou,Grodoudou,Nosferapti,Nosferalto,Mystherbe,Ortide,Rafflesia,Paras,Parasect,Mimitoss,Aéromite,Taupiqueur,Triopikeur,Miaouss,Persian,Psykokwak,Akwakwak,Férosinge,Colossinge,Caninos,Arcanin,Ptitard,Têtarte,Tartard,Abra,Kadabra,Alakazam,Machoc,Machopeur,Mackogneur,Chétiflor,Boustiflor,Empiflor,Tentacool,Tentacruel,Racaillou,Gravalanch,Grolem,Ponyta,Galopa,Ramoloss,Flagadoss,Magnéti,Magnéton,Canarticho,Doduo,Dodrio,Otaria,Lamantine,Tadmorv,Grotadmorv,Kokiyas,Crustabri,Fantominus,Spectrum,Ectoplasma,Onix,Soporifik,Hypnomade,Krabby,Krabboss,Voltorbe,Électrode,Noeunoeuf,Noadkoko,Osselait,Ossatueur,Kicklee,Tygnon,Excelangue,Smogo,Smogogo,Rhinocorne,Rhinoféros,Leveinard,Saquedeneu,Kangourex,Hypotrempe,Hypocéan,Poissirène,Poissoroy,Stari,Staross,M. Mime,Insécateur,Lippoutou,Élektek,Magmar,Scarabrute,Tauros,Magicarpe,Léviator,Lokhlass,Métamorph,Évoli,Aquali,Voltali,Pyroli,Porygon,Amonita,Amonistar,Kabuto,Kabutops,Ptéra,Ronflex,Artikodin,Électhor,Sulfura,Minidraco,Draco,Dracolosse,Mewtwo,Mew,Germignon,Macronium,Méganium,Héricendre,Feurisson,Typhlosion,Kaiminus,Crocrodil,Aligatueur,Fouinette,Fouinar,Hoothoot,Noarfang,Coxy,Coxyclaque,Mimigal,Migalos,Nostenfer,Loupio,Lanturn,Pichu,Mélo,Toudoudou,Togepi,Togetic,Natu,Xatu,Wattouat,Lainergie,Pharamp,Joliflor,Marill,Azumarill,Simularbre,Tarpaud,Granivol,Floravol,Cotovol,Capumain,Tournegrin,Héliatronc,Yanma,Axoloto,Maraiste,Mentali,Noctali,Cornèbre,Roigada,Feuforêve,Zarbi,Qulbutoké,Girafarig,Pomdepik,Foretress,Insolourdo,Scorplane,Steelix,Snubbull,Granbull,Qwilfish,Cizayox,Caratroc,Scarhino,Farfuret,Teddiursa,Ursaring,Limagma,Volcaropod,Marcacrin,Cochignon,Corayon,Rémoraid,Octillery,Cadoizo,Démanta,Airmure,Malosse,Démolosse,Hyporoi,Phanpy,Donphan,Porygon2,Cerfrousse,Queulorior,Debugant,Kapoera,Lippouti,Élekid,Magby,Écrémeuh,Leuphorie,Raikou,Entei,Suicune,Embrylex,Ymphect,Tyranocif,Lugia,Ho-Oh,Celebi'.split(',');
 let dexKeys = null; // préparé au premier usage (norm/key ne sont pas encore prêts ici)
-const sprite = n => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/crystal/transparent/' + n + '.png';
+const sprite = (n, shiny) => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/crystal/transparent/' + (shiny ? 'shiny/' : '') + n + '.png';
+const isShiny = name => /\bbrillant\b/i.test(name || ''); // Pokémon brillants de Neo Destiny : sprite shiny
 // Animation d'apparition de Pokémon Cristal, jouée une fois quand le sprite arrive dans la zone centrale de l'écran, puis retour à l'image fixe.
 // Le GIF tourne en boucle : on lit la durée de ses images pour l'arrêter au bout d'un tour.
 const spriteAnims = new Map();
-function spriteAnim(dex) {
-  if (!spriteAnims.has(dex)) spriteAnims.set(dex, fetch(sprite(dex).replace('/transparent/', '/animated/').replace('.png', '.gif'))
+function spriteAnim(dex, shiny) {
+  const key = dex + (shiny ? 's' : '');
+  if (!spriteAnims.has(key)) spriteAnims.set(key, fetch(sprite(dex, shiny).replace('/transparent/', '/animated/').replace('.png', '.gif'))
     .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
     .then(async blob => {
       const b = new Uint8Array(await blob.arrayBuffer());
@@ -891,17 +912,17 @@ function spriteAnim(dex) {
       for (let i = 0; i < b.length - 7; i++) if (b[i] === 0x21 && b[i + 1] === 0xF9 && b[i + 2] === 4 && b[i + 7] === 0) { const d = b[i + 4] | b[i + 5] << 8; ms += (d > 1 ? d : 10) * 10; }
       return { blob, ms };
     }).catch(() => null));
-  return spriteAnims.get(dex);
+  return spriteAnims.get(key);
 }
 const spriteSeen = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && new IntersectionObserver(entries => {
   for (const { isIntersecting, target: img } of entries) {
     if (!isIntersecting || img.dataset.playing) continue;
     img.dataset.playing = '1';
-    spriteAnim(img.dataset.dex).then(a => {
+    spriteAnim(img.dataset.dex, !!img.dataset.shiny).then(a => {
       if (!a || !a.ms) return delete img.dataset.playing;
       const url = URL.createObjectURL(a.blob); // adresse neuve à chaque fois : l'animation repart du début
       img.src = url;
-      setTimeout(() => { img.src = sprite(img.dataset.dex); URL.revokeObjectURL(url); delete img.dataset.playing; }, a.ms);
+      setTimeout(() => { img.src = sprite(img.dataset.dex, !!img.dataset.shiny); URL.revokeObjectURL(url); delete img.dataset.playing; }, a.ms);
     });
   }
 }, { rootMargin: '-25% 0px -25% 0px', threshold: 0.5 }); // zone centrale : la moitié du milieu de l'écran
@@ -1137,7 +1158,7 @@ function card({ r, uid, sold, tab, dup }) {
         <span class="tags">${dup ? `<span class="tag ref">${esc(r[C.ref])}</span>` : ''}${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
         <span class="date">${esc(r[C.date])}</span>${sold && r[C.soldOn] ? '<span class="date">→ ' + esc(r[C.soldOn]) + (days != null ? ' · ' + days + ' j' : '') + '</span>' : ''}${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
-      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex)}" data-dex="${dex}" alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
+      <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex, isShiny(r[C.name]))}" data-dex="${dex}"${isShiny(r[C.name]) ? ' data-shiny="1"' : ''} alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
     </button>${info ? `
     <p class="desc"><b>${esc(info[1])}</b> · ${esc(info[2])}</p>` : ''}
     ${sold || keep ? `<div class="costs">
@@ -1257,7 +1278,7 @@ function stats() {
   const benef = sumOf(sold, C.marge), ca = sumOf(sold, C.vente), soldCost = sumOf(sold, C.total);
   const top = [...sold].sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge])).slice(0, 3);
   const face = x => { const d = dexOf(wizName.get(x.r[C.img]), x.r[C.name]);
-    return d ? `<img class="sprite" src="${sprite(d)}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
+    return d ? `<img class="sprite" src="${sprite(d, isShiny(x.r[C.name]))}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
   const chrono = months.slice().reverse(), best = Math.max(...months.map(m => m.marge));
 
   return `<div class="hero2">
@@ -1537,17 +1558,21 @@ const toInputNum = v => (v || '').trim() === '' ? '' : String(num(v)).replace('.
 // Fiche d'une carte : la carte en grand, et son Pokémon qui sort de sa Poké Ball (puis joue son animation du jeu).
 function showcase() {
   const box = $('showcase'); if (!editing) return box.innerHTML = '';
-  const name = el.name.value, dex = dexOf(wizName.get(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '';
+  const name = el.name.value, dex = dexOf(wizName.get(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '', sh = isShiny(name);
   box.innerHTML = `<button type="button" class="scCard${el.holo.checked ? ' holo' : ''}" aria-label="Changer l'image">${picked
     ? `<img src="${imgUrl(picked, 'high')}" alt="">` : `<span class="noImg">${esc(name)}</span>`}<i class="scEdit">✎</i></button>
-    <div class="scStage">${dex ? `<i class="scGlow${ty}"></i><i class="scBase${ty}"></i><i class="scBeam"></i>${'<i class="scPuff"></i>'.repeat(6)}<img class="scMon" src="${sprite(dex)}" alt="">` : ''}<div class="scBall${dex ? '' : ' alone'}">${ballSvg()}</div>
+    <div class="scStage"${dex ? ' role="button" aria-label="Rejouer l\'apparition"' : ''}>${dex ? `<div class="sxFx${ty}"><i class="sxRays"></i><i class="sxHalo"></i><i class="sxBase"></i>${
+      [14, 30, 50, 68, 84].map((x, i) => `<i class="sxBub" style="left:${x}%;animation-delay:${1.7 + i * .45}s"></i>`).join('')}</div>
+      <i class="sxBeam"></i><i class="sxFlash"></i>${Array.from({ length: 8 }, (_, i) => `<div class="sxSpk" style="--x:${Math.round(Math.cos(i * .785) * 70)}px;--y:${Math.round(Math.sin(i * .785) * 60)}px">${svgPix(STAR, pix(STAR))}</div>`).join('')}
+      <img class="sxMon${sh ? ' shiny' : ''}" src="${sprite(dex, sh)}" alt=""><div class="sxThrow"><div class="sxBall">${ballSvg()}</div></div>` : ''}
     <small class="scSet">${picked ? esc(setLabel(picked)) : ''}</small></div>`;
   box.querySelector('.scCard').addEventListener('click', () => $('chgImg').click());
-  const mon = box.querySelector('.scMon');
-  if (mon && !matchMedia('(prefers-reduced-motion: reduce)').matches) spriteAnim(dex).then(a => { // une fois sorti : son animation du jeu
+  if (dex) box.querySelector('.scStage').addEventListener('click', showcase); // un appui rejoue l'apparition
+  const mon = box.querySelector('.sxMon');
+  if (mon && !matchMedia('(prefers-reduced-motion: reduce)').matches) spriteAnim(dex, sh).then(a => { // une fois sorti : son animation du jeu
     if (!a || !a.ms) return;
     setTimeout(() => { if (!mon.isConnected) return; const u = URL.createObjectURL(a.blob); mon.src = u;
-      setTimeout(() => { mon.src = sprite(dex); URL.revokeObjectURL(u); }, a.ms); }, 1000);
+      setTimeout(() => { if (mon.isConnected) mon.src = sprite(dex, sh); URL.revokeObjectURL(u); }, a.ms); }, 2500);
   });
 }
 function setPicked(path) {
@@ -1802,7 +1827,7 @@ function fx(kind, r, n = 1) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const dex = dexOf(wizName.get(r[C.img]), r[C.name]), img = r[C.img];
   if (!dex && !img) return; // ni Pokémon ni image : le message en bas suffit
-  const pic = () => dex ? `<img class="fxPic" src="${sprite(dex)}" alt="">` : `<img class="fxPic card" src="${imgUrl(img)}" alt="">`;
+  const pic = () => dex ? `<img class="fxPic" src="${sprite(dex, isShiny(r[C.name]))}" alt="">` : `<img class="fxPic card" src="${imgUrl(img)}" alt="">`;
   const who = (dex ? DEX[dex - 1] : r[C.name]).toUpperCase(), cost = money(num(r[C.achat]) + num(r[C.frais]) + num(r[C.fdp])).replace(/<[^>]+>/g, '\u202f'); // texte brut : la boîte l'écrit lettre par lettre
   let scene, line1, line2, at, total, countTo = null;
   if (kind === 'ball') {
