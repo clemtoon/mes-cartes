@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-42"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-43"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="icon-96.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -386,9 +386,10 @@
     background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.08) 100%);
     box-shadow: inset 0 2px 0 rgba(255,255,255,.18); }
   /* holo : reflet arc-en-ciel discret */
-  .pocket.holo::before { content: ''; position: absolute; inset: 3px; border-radius: 3px; pointer-events: none; z-index: 1; mix-blend-mode: color-dodge; opacity: .35;
-    background: linear-gradient(125deg, #ff6ec7, #ffd86e, #7affb2, #6ecbff, #c58bff, #ff6ec7); background-size: 300% 300%; animation: holo 6s ease-in-out infinite; }
-  @keyframes holo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .pocket.holo::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 300%; border-radius: 3px; pointer-events: none; z-index: 1; mix-blend-mode: color-dodge; opacity: .35;
+    background: linear-gradient(125deg, #ff6ec7, #ffd86e, #7affb2, #6ecbff, #c58bff, #ff6ec7); animation: holo 6s ease-in-out infinite; }
+  @keyframes holo { 50% { transform: translateX(-66%); } } /* déplacement, pas de repeinture à chaque image */
+  .bPage { content-visibility: auto; contain-intrinsic-size: auto 470px; } /* pages hors écran : pas calculées */
   @media (prefers-reduced-motion: reduce) { .pocket.holo::before { animation: none; } }
   .pocket .noImg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; border-radius: 3px; text-align: center;
     background: repeating-linear-gradient(45deg, #23233a 0 6px, #1c1c30 6px 12px); color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -1383,15 +1384,30 @@ function margeView() {
 }
 let renderQueued = 0;
 const renderSoon = () => { renderQueued = renderQueued || requestAnimationFrame(() => { renderQueued = 0; render(); }); };
+// Chaque page déjà construite est gardée telle quelle (avec ses écouteurs) : changer d'onglet la remet en place sans la reconstruire.
+// On reconstruit seulement si les cartes, la recherche, les filtres ou les données chargées (Pokédex, liste Wizards) ont changé.
+const listCache = new Map(); let cacheRows = null;
+function showList(build) {
+  const l = $('list'), q = norm($('q').value);
+  if (cacheRows !== rows) { listCache.clear(); cacheRows = rows; delete l.dataset.ck; }
+  const ck = [filter, q, filter === 'binder' ? JSON.stringify(bf) : '', filter === 'stats' || filter === 'marge' ? JSON.stringify(af) : '',
+    dexInfo.length, wizName.size, Object.keys(setNames).length].join('|');
+  if (l.dataset.ck === ck) return;
+  if (l.dataset.ck) { const fr = document.createDocumentFragment(); fr.append(...l.childNodes); listCache.set(l.dataset.ck, fr); if (listCache.size > 8) listCache.delete(listCache.keys().next().value); }
+  l.dataset.ck = ck;
+  if (listCache.has(ck)) { l.replaceChildren(listCache.get(ck)); listCache.delete(ck); return; }
+  build(l);
+}
 function render() {
   if (renderQueued) { cancelAnimationFrame(renderQueued); renderQueued = 0; } // un rendu direct remplace celui prévu
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
-    $('list').innerHTML = filter === 'stats' ? statFilters() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + statFilters() + margeView();
+    showList(l => { l.innerHTML = filter === 'stats' ? statFilters() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + statFilters() + margeView();
     wireFilters(af);
     if (filter === 'marge') $('back').addEventListener('click', () => setFilter('todo'));
     else $('export').addEventListener('click', exportCsv);
+    });
     return;
   }
   const owned = new Set(rows.filter(x => x.tab === 'binder').map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name])).filter(Boolean)).size;
@@ -1412,7 +1428,7 @@ function render() {
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
-  $('list').innerHTML = filter === 'binder' ? binderFilters() + binderView(shown, !q && !Object.values(bf).some(Boolean))
+  showList(l => { l.innerHTML = filter === 'binder' ? binderFilters() + binderView(shown, !q && !Object.values(bf).some(Boolean))
     : shown.map(card).join('') || `<div class="empty"><span class="zzWrap"><img class="zz" src="${sprite(143)}" alt=""><i>z</i><i>z</i><i>Z</i></span>Aucune carte</div>`;
   if (filter === 'binder') {
     wireBinderFilters();
@@ -1420,7 +1436,8 @@ function render() {
       openSheet(true); el.name.value = DEX[b.dataset.miss - 1]; el.name.dispatchEvent(new Event('input'));
     }));
   }
-  else if (spriteSeen) { spriteSeen.disconnect(); document.querySelectorAll('img.sprite[data-dex]').forEach(i => spriteSeen.observe(i)); }
+  });
+  if (filter !== 'binder' && spriteSeen) { spriteSeen.disconnect(); document.querySelectorAll('img.sprite[data-dex]').forEach(i => spriteSeen.observe(i)); }
 }
 
 // Type de chaque carte Wizards (TCGdex, figé le 14/12/2026) : G plante, R feu, W eau, L électrique, P psy, F combat,
