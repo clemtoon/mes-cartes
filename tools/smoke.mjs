@@ -179,8 +179,9 @@ await step('onglet binder', async () => {
   await page.click(tab('binder')); await dump('binder');
   if (NEW) {
     if (!(await page.locator('[data-f=binder].on').count())) throw new Error('onglet Binder pas actif');
-    await page.click(tab('binder')); await wait(300); // un 2e appui reste dans le binder
-    if (!(await page.evaluate(() => document.body.classList.contains('inBinder')))) throw new Error('le 2e appui a quitté le binder');
+    await page.click(tab('binder')); await wait(300); // un 2e appui ramène à « À vendre »
+    if (await page.evaluate(() => document.body.classList.contains('inBinder'))) throw new Error('le 2e appui est resté dans le binder');
+    await page.click(tab('binder')); await wait(300); // et on y retourne pour la suite du scénario
   }
 });
 await step('retour todo', async () => {

@@ -1672,7 +1672,7 @@ $('list').addEventListener('click', blurQ);
 function setFilter(f) {
   filter = f;
   document.body.classList.toggle('inBinder', f === 'binder'); // le binder n'affiche rien de l'achat-revente
-  document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+  document.querySelectorAll('[data-f]').forEach(b => { b.classList.toggle('on', b.dataset.f === f); if (b.classList.contains('binderBtn')) b.setAttribute('aria-pressed', b.dataset.f === f); });
   render();
   const top = $('info').offsetTop - document.querySelector('.sticky').offsetHeight; if (scrollY > top) scrollTo(0, Math.max(0, top));
 }
