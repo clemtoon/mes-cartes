@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-61"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-63"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
-<link rel="icon" href="icon-96.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="img/icon-96.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,11 +23,10 @@
   :root {
     color-scheme: light;
     --ink: #1b1430; --creme: #f6f1da; --coque: #4a2380; --coque2: #2e1457; --bezel: #2b2b40;
-    --a: #e0245e; --jaune: #ffd23f; --turq: #2ec4b6; --vert: #5fd068; --bleu: #3a86ff; --mauve: #6b6380;
+    --a: #e0245e; --jaune: #ffd23f; --turq: #2ec4b6; --vert: #5fd068; --mauve: #6b6380;
     --pixel: 'Press Start 2P', monospace;
     /* noms gardés pour le code existant */
-    --bg: var(--coque2); --surface: var(--creme); --surface-2: #e9e1c2; --text: var(--ink); --muted: var(--mauve);
-    --line: var(--ink); --accent: var(--a);
+    --surface-2: #e9e1c2; --muted: var(--mauve);
     --g1: #c9f2cf; --g2: #5fd068; --g3: #1f8a4f;
     --red: #e8572c;
     --holo: linear-gradient(120deg, #ffd1f0, #c9d8ff, #c8ffe9, #fff3b8);
@@ -40,9 +39,7 @@
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; border-radius: 0; touch-action: manipulation; }
   :focus-visible { outline: 3px dashed var(--jaune); outline-offset: 3px; }
-  /* encadré type menu de jeu GBC */
-  .box { background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-  .press:active, .btn:active, .fab:active, .refresh:active, .binderBtn:active, .seg button:active, #sugg button:active, .chk span:active { transform: translate(3px, 3px); box-shadow: none; }
+  .btn:active, .fab:active, .refresh:active, .binderBtn:active, .seg button:active, #sugg button:active, .chk span:active { transform: translate(3px, 3px); box-shadow: none; }
 
   /* En-tête */
   .hero { color: var(--creme); padding: calc(16px + env(safe-area-inset-top)) 14px 52px; }
@@ -57,14 +54,12 @@
     box-shadow: 3px 3px 0 var(--ink); font-size: 22px; padding: 0; }
   /* Le binder, mis en avant : un classeur rouge (comme dans le binder) avec la progression du Pokédex. */
   .binderBtn { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 10px 14px 10px 10px; text-align: left; color: var(--creme);
-    border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink);
+    border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); position: relative;
     background: radial-gradient(90% 120% at 20% 0%, rgba(255,190,160,.25), transparent 60%), linear-gradient(160deg, #c22a30, #8e1a20 60%, #6a1217); }
   .binderBtn::before { content: ''; position: absolute; inset: 4px; border: 2px dashed rgba(255,214,170,.45); border-radius: 7px; pointer-events: none; }
-  .binderBtn { position: relative; }
   .bbIco { flex: none; position: relative; width: 34px; height: 42px; background: #e9e1c2; border: 3px solid var(--ink); border-radius: 3px 6px 6px 3px;
     box-shadow: inset 8px 0 0 #b81d24; }
   .bbIco i { position: absolute; left: 3px; width: 8px; height: 5px; border-radius: 3px; background: #d6d6dc; border: 1px solid var(--ink); }
-  .bbIco i:nth-child(1) { top: 5px; } .bbIco i:nth-child(2) { top: 16px; } .bbIco i:nth-child(3) { top: 27px; }
   .bbTxt { flex: 1; min-width: 0; } .bbTxt b { display: block; font: 12px/1.4 var(--pixel); } .bbTxt small { font-size: 19px; opacity: .95; }
   .bbGo { font: 16px/1 var(--pixel); }
   .binderBtn.on .bbGo { transform: rotate(180deg); }
@@ -75,20 +70,10 @@
   .inBinder .bbIco i { display: none; }
   .inBinder .bbIco::after { content: '€'; font: 14px/1 var(--pixel); color: var(--ink); }
   .inBinder .bbGo { order: -1; }
-  .refresh.spin { animation: spin 1s steps(8) infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .gate { padding: 40px 24px; text-align: center; color: var(--creme); text-shadow: 2px 2px 0 var(--ink); }
-  .gate { display: grid; gap: 12px; text-shadow: none; color: var(--creme); }
+  .gate { padding: 40px 24px; text-align: center; display: grid; gap: 12px; color: var(--creme); }
   .gate b { display: block; font: 12px/1.6 var(--pixel); margin-bottom: 8px; }
   .hero p { margin: 6px 0 0; font-size: 18px; color: var(--creme); opacity: .9; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-  .stat { background: var(--creme); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 9px; }
-  .stat, .t, .kpi { text-align: center; }
-  button.stat { font: inherit; }
-  button.stat:active { transform: translate(3px, 3px); box-shadow: none; }
-  .stat.on { background: var(--jaune); }
-  .stat small { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
-  .stat b { font-size: 26px; font-weight: 400; white-space: nowrap; }
+  .t, .kpi { text-align: center; }
 
   /* Barre collante : recherche + filtres */
   /* La barre reste en haut ; une fois collée, fond opaque. L'encart du haut laisse la place à la barre d'état de l'iPhone. */
@@ -99,7 +84,6 @@
   .search { display: flex; align-items: center; gap: 10px; background: var(--creme); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0 12px; }
   .search svg { flex: none; color: var(--ink); }
   .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 9px 0; font-size: 24px; -webkit-appearance: none; }
-  .search input::placeholder, .field::placeholder { color: #7d7591; }
   #sugg { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding: 0 4px 4px 0; scrollbar-width: none; }
   #sugg:empty { display: none; }
   #sugg button { flex: none; border: 3px solid var(--ink); background: var(--creme); padding: 4px 10px; font-size: 20px; box-shadow: 3px 3px 0 var(--ink); }
@@ -183,16 +167,11 @@
   input[type=date].field { display: block; text-align: center; }
   input[type=date].field::-webkit-date-and-time-value { text-align: center; }
   .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .row2 { display: grid; grid-template-columns: 136px repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .row2 .field { padding-left: 6px; padding-right: 4px; min-width: 0; }
-  .row2 .chk span { padding: 0 4px; }
-  .row2 { align-items: center; }
   .chk.b input:checked + span { background: var(--jaune); color: var(--ink); }
   .tag.binder { background: var(--jaune); }
   .rowSeller { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
   select.field { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
                  background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
-  .chk input { display: none; }
   .chk span { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 8px; background: var(--surface-2);
               font: 9px/1 var(--pixel); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); opacity: .7; }
   .chk input:checked + span { background: var(--a); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); opacity: 1; }
@@ -202,9 +181,9 @@
   .toast { z-index: 60; position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
            background: var(--ink); color: var(--creme); border: 3px solid var(--a); padding: 10px 14px; font-size: 20px; transition: .2s;
            width: max-content; max-width: 88vw; text-align: center; pointer-events: none; }
-  #delBtn, #binBtn, #sellBtn { position: relative; z-index: 4; }
+  #delBtn, #binBtn, #sellBtn { position: relative; z-index: 4; } /* au-dessus de l'ombre crème du bouton Enregistrer collé juste au-dessus */
   #sellBtn { color: var(--ink); } .sheet:not(.toS) #sellBtn { display: none; } /* seulement pour une carte du binder */
-  #binBtn { color: var(--ink); } .sheet:not(.toB) #binBtn { display: none; } /* seulement pour une carte à vendre */ /* au-dessus de l'ombre crème du bouton Enregistrer collé juste au-dessus */
+  #binBtn { color: var(--ink); } .sheet:not(.toB) #binBtn { display: none; } /* seulement pour une carte à vendre */
   .toast.top { top: calc(12px + env(safe-area-inset-top)); bottom: auto; transform: translate(-50%, -20px); }
   .field.bad { border-color: var(--a); box-shadow: 0 0 0 3px var(--a); } /* même invisible, il recouvrait le bouton Enregistrer */
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -225,9 +204,8 @@
   .head .thumb { width: 98px; }
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
-  .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: 100%; }
+  .side { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; }
   .sprite { display: block; width: 56px; height: 56px; image-rendering: pixelated; margin: 0 auto -4px; }
-  .side { align-items: center; }
   .side .edit { align-self: flex-end; }
   .type { font: 7px/1 var(--pixel); padding: 3px 4px 2px; color: #fff; background: var(--tc); border: 2px solid var(--ink); text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
   /* Courte description du Pokédex, toujours sur 3 lignes pour garder des cadres de même hauteur. */
@@ -262,8 +240,7 @@
   #picker:not([hidden]) { display: grid; gap: 8px; }
   .pres { display: flex; gap: 10px; overflow-x: auto; padding: 2px 4px 6px 2px; scrollbar-width: none; }
   .pres:empty { display: none; }
-  .pres button { flex: none; width: 92px; border: 3px solid transparent; background: none; padding: 0; text-align: center; }
-  .pres button { position: relative; border-radius: 8px; transition: transform .15s; }
+  .pres button { flex: none; width: 92px; border: 3px solid transparent; background: none; padding: 0; text-align: center; position: relative; border-radius: 8px; transition: transform .15s; }
   .pres button.on { transform: translateY(-3px); box-shadow: 0 0 0 3px var(--jaune), 0 0 0 5px var(--ink); }
   .pres button.on::after { content: '✓'; position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--g2);
     border: 2px solid var(--ink); color: #fff; font: 15px/18px 'VT323', monospace; text-align: center; }
@@ -281,9 +258,8 @@
   #ac small { display: block; color: var(--mauve); font-size: 17px; }
   #ac .tag { align-self: center; }
 
-  .lbl { font: 7px/1.5 var(--pixel); color: var(--mauve); margin: 4px 0 -2px; }
   .danger { border: 3px solid transparent; padding: 12px; font: 9px/1.4 var(--pixel); background: none; color: var(--a); }
-  .danger.sure { background: var(--red); color: var(--creme); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .danger.sure { color: var(--creme); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
   .sheet:not(.editing) .editOnly { display: none; }
   .sheet.editing .pick { display: none; }
   .showcase { display: grid; grid-template-columns: 44% 1fr; gap: 12px; align-items: end; margin: 2px 0 4px; }
@@ -293,13 +269,13 @@
   .scCard .noImg { display: grid; place-items: center; height: 100%; padding: 8px; color: var(--creme); font-size: 20px; }
   .scEdit { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; background: var(--creme); border: 2px solid var(--ink);
     font: 16px/24px 'VT323', monospace; font-style: normal; color: var(--ink); }
-  .scCard.holo::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .5;
-    background: linear-gradient(115deg, transparent 30%, #ff6ec7, #ffd86e, #7affb2, #6ecbff, transparent 70%) 0 0 / 300% 100%; animation: scHolo 2.6s .4s ease-in-out infinite; }
+  .scCard.holo::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge;
+    background: linear-gradient(115deg, transparent 30%, #ff6ec7, #ffd86e, #7affb2, #6ecbff, transparent 70%) 0 0 / 300% 100%; }
   @keyframes scHolo { 0% { background-position: 100% 0; } 60%, 100% { background-position: -100% 0; } }
   @keyframes scIn { from { opacity: 0; transform: translateY(24px) rotate(-5deg) scale(.9); } }
   .scStage { position: relative; height: 100%; min-height: 190px; }
   .scSet { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; color: var(--mauve); font-size: 19px; line-height: 1.05; }
-  @media (prefers-reduced-motion: reduce) { .scCard, .scCard.holo::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .scCard { animation: none; } }
   .sheet.editing .newOnly { display: none; }
   .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -321,7 +297,6 @@
   .c-PO { --cc: #b8322e; }
   .tag.cond { background: var(--cc); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
   .conds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .cond input { display: none; }
   .cond span { display: block; text-align: center; font: 8px/1 var(--pixel); padding: 12px 0 10px; background: var(--surface-2); border: 3px solid var(--ink); border-bottom-width: 6px; border-bottom-color: var(--cc); }
   .cond input:checked + span { background: var(--cc); color: #fff; text-shadow: 1px 1px 0 var(--ink); border-bottom-color: var(--ink); }
   /* Filtres facultatifs des pages Stats et Marge */
@@ -365,13 +340,6 @@
   .mrow.ext { grid-template-columns: 0 repeat(4, minmax(0, 1fr)); row-gap: 2px; }
   .mrow.ext > :first-child { grid-column: 1 / -1; }
   .mrow.ext.mhead > :first-child { display: none; } .mrow.ext > :nth-child(2) { grid-column: 2; }
-  .month { display: grid; grid-template-columns: 74px minmax(0, 1fr) 72px; gap: 10px; align-items: center; padding: 5px 0; }
-  .month span { font-size: 20px; }
-  .month span small { display: block; color: var(--mauve); font-size: 16px; }
-  .month .track { height: 14px; position: relative; }
-  .month .bar { position: absolute; top: 0; bottom: 0; left: 0; background: var(--g2); border: 2px solid var(--ink); min-width: 4px; }
-  .month .bar.neg { background: var(--red); }
-  .month b { text-align: right; font-size: 20px; font-weight: 400; white-space: nowrap; }
   .sleep { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%;
            border: 0; background: none; padding: 8px 0; text-align: left; border-top: 2px dotted var(--ink); }
   .sleep img, .sleep .none { width: 40px; aspect-ratio: 63 / 88; display: block; background: var(--surface-2); border: 2px solid var(--ink); }
@@ -382,17 +350,10 @@
 
   /* Binder vintage : couverture en vinyle cousue, étiquette papier, pages à 9 pochettes, anneaux métal */
   /* Classeur d'époque : simili-cuir rouge patiné, coutures, dos plus sombre. */
-  .binder { position: relative; margin: 4px -6px 24px; padding: 14px 7px 16px 24px; border-radius: 8px 16px 16px 8px;
-    background: radial-gradient(90% 60% at 25% 8%, rgba(255,190,160,.18), transparent 60%),
-                radial-gradient(120% 90% at 80% 100%, rgba(0,0,0,.35), transparent 60%),
-                repeating-radial-gradient(circle at 30% 40%, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
-                linear-gradient(160deg, #b3262c 0%, #8e1a20 45%, #6a1217 100%);
-    box-shadow: inset 0 0 0 2px rgba(40,0,0,.6), inset 0 0 18px rgba(30,0,0,.55), 0 18px 40px rgba(0,0,0,.6); }
-  .binder::before { content: ''; position: absolute; inset: 6px 6px 6px 26px; border: 2px dashed rgba(255,214,170,.38); border-radius: 6px 12px 12px 6px; pointer-events: none; }
-  .binder::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; border-radius: 8px 0 0 8px;
-    background: linear-gradient(90deg, #3d070b, #7d141a 55%, #4c0a0e); box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
-  .bPage { position: relative; z-index: 1; margin-bottom: 14px; padding: 8px 5px 6px 24px; border-radius: 3px 6px 6px 3px;
-    background: linear-gradient(160deg, #24211d, #14120f); box-shadow: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .binder { position: relative; margin: 4px -6px 24px; }
+  .binder::before { content: ''; position: absolute; pointer-events: none; }
+  .binder::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px 0 0 8px; box-shadow: inset -2px 0 4px rgba(0,0,0,.6); }
+  .bPage { position: relative; z-index: 1; margin-bottom: 14px; }
   .bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .pocket { position: relative; aspect-ratio: 63 / 88; padding: 2px; border: 1px solid rgba(255,236,200,.2); border-radius: 3px;
     background: rgba(255,236,190,.06); overflow: hidden; }
@@ -418,16 +379,15 @@
   .pocket .pEd1 { position: absolute; right: 5px; bottom: 5px; height: 15px; z-index: 2; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
   /* intercalaire de série : onglet carton avec le logo officiel */
   .bTab { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 10px 14px;
-    border-radius: 4px 14px 14px 4px; background: linear-gradient(180deg, #efe6c8, #ddd0a8); color: #3a2f1a; box-shadow: 0 3px 8px rgba(0,0,0,.45);
     font-family: 'VT323', monospace; }
   .bTab b { display: block; font: 11px/1.5 var(--pixel); letter-spacing: .04em; text-transform: uppercase; }
-  .bTab small { font-size: 17px; opacity: .8; }
+  .bTab small { font-size: 17px; }
   /* Sur la pochette, en bas à gauche : symbole de la série et point de couleur de l'état. */
   .pMarks { position: absolute; left: 5px; bottom: 5px; z-index: 2; display: flex; align-items: center; gap: 3px; }
   .pSet { width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.5); padding: 2px; object-fit: contain; display: block;
     font: 6px/13px var(--pixel); text-align: center; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
   .pCond { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--cc); border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
-  .bPageNo { margin-top: 6px; padding-right: 4px; text-align: right; font-family: 'VT323', monospace; font-size: 17px; color: rgba(255,255,255,.4); }
+  .bPageNo { margin-top: 6px; padding-right: 4px; font-family: 'VT323', monospace; font-size: 17px; }
   /* Animations d'événements : mise en vente (capture), binder (Pokédex), vente (échange par câble). Un appui les passe. */
   #fx { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     padding: 20px; overflow: hidden; background: rgba(27, 20, 48, .9); animation: fxFade .25s ease-out; -webkit-user-select: none; user-select: none; }
@@ -479,8 +439,8 @@
   @keyframes fxLid { from { transform: rotateY(-180deg); } }
   .dexL > *, .dexR > * { position: absolute; }
   .lens { left: 10px; top: 10px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: inset 0 0 0 4px #fff;
-    background: radial-gradient(circle at 35% 35%, #bfe3ff 0 18%, #3a86ff 22% 60%, #1d4fa8 64%); animation: fxGlow .4s .95s 4 alternate; }
-  @keyframes fxGlow { to { filter: brightness(1.7) drop-shadow(0 0 8px #8fd0ff); } }
+    background: radial-gradient(circle at 35% 35%, #bfe3ff 0 18%, #3a86ff 22% 60%, #1d4fa8 64%); animation: lensGlow .4s .95s 4 alternate; }
+  @keyframes lensGlow { to { filter: brightness(1.7) drop-shadow(0 0 8px #8fd0ff); } }
   .led { top: 12px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
   .led.r { left: 60px; background: #ff4b4b; } .led.y { left: 76px; background: var(--jaune); } .led.g { left: 92px; background: var(--vert); }
   .dexL .scr { left: 12px; top: 62px; width: 120px; height: 90px; background: #e9e1c2; border: 3px solid var(--ink); border-radius: 4px 4px 4px 16px; }
@@ -520,13 +480,10 @@
   .fxRide .fxSpin { width: 100%; height: 100%; animation: fxSpinB .3s 1.15s linear 5; }
   @keyframes fxIn2 { to { transform: scale(1); } } @keyframes fxOut2 { from { transform: scale(1); } to { transform: scale(0); } }
   @keyframes fxRide { to { offset-distance: 100%; } } @keyframes fxSpinB { to { transform: rotate(360deg); } }
-  .fxCash { left: 205px; top: 100px; width: 100px; text-align: center; font: 12px/1 var(--pixel); color: var(--jaune); text-shadow: 2px 2px 0 var(--ink); opacity: 0;
-    animation: fxCash 1.2s 2.95s ease-out forwards; }
-  @keyframes fxCash { from { opacity: 0; transform: translateY(20px); } 25% { opacity: 1; } to { opacity: 1; transform: translateY(-34px); } }
   @media (prefers-reduced-motion: reduce) { #fx { display: none; } }
   html, body { overflow-x: clip; } /* la liste qui glisse ne crée pas de défilement horizontal (clip garde la barre collante) */
   /* Interface plus douce (#10) : coins arrondis, zones tactiles d'au moins 48 px, cadres « À vendre » plus compacts. */
-  .box, .stat, .search, #sugg button, .seg button, .mode button, .back, .card, .btn, .field, .chk span, .sell input, .refresh, .binderBtn,
+  .search, #sugg button, .seg button, .mode button, .back, .card, .btn, .field, .chk span, .sell input, .refresh, .binderBtn,
   .filters, .cond span, .fxBox, .toast { border-radius: 10px; }
   .costs, .t, .desc, .thumb, .brand img { border-radius: 6px; }
   .tag, .type { border-radius: 4px; }
@@ -551,18 +508,8 @@
   .head .thumb { width: 84px; }
   .desc { margin-top: 7px; }
   .costs, .targets { margin-top: 7px; }
-  /* Textes des boutons plus lisibles. */
-  .seg button, .mode button { font-size: 11px; }
-  .btn { font-size: 12px; } .sheet .btn { font-size: 13px; }
-  .chk span { font-size: 11px; } .cond span { font-size: 10px; }
-  .chg, .back, .danger { font-size: 11px; }
-  .stat small, small.l, .t small, .fgrid small { font-size: 8px; }
-  .tag { font-size: 8px; } .bbTxt b { font-size: 13px; }
-  .stat b .of { font: 15px 'VT323', monospace; opacity: .7; }
   /* Formulaire : petites sections, prix avec leur libellé, détails repliés. */
-  .sec { font: 21px/1 'VT323', monospace; color: var(--coque); margin: 6px 0 -4px; text-transform: uppercase; letter-spacing: .04em; }
-  .sec i { font: 17px/1 'VT323', monospace; color: var(--mauve); font-style: normal; margin-left: 6px; letter-spacing: 0; }
-  .prices label, .rowSale label { display: grid; gap: 3px; min-width: 0; } .rowSale small, .prices small { font: 18px/1 'VT323', monospace; color: var(--mauve); }
+  .rowSale small, .prices small { font: 18px/1 'VT323', monospace; color: var(--mauve); }
   .prices [name=achat] { font-weight: 700; }
   .more { border: 3px dashed #c9bfe0; border-radius: 10px; }
   .more summary { list-style: none; cursor: pointer; padding: 13px 12px; font: 10px/1.2 var(--pixel); color: var(--coque); }
@@ -572,36 +519,34 @@
   /* Petites animations : rebond au choix, chiffres qui défilent, confettis sur une belle vente. */
   @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 70% { transform: scale(.96); } 100% { transform: scale(1); } }
   .seg button.on, .mode button.on, .chk input:checked + span, .cond input:checked + span, .binderBtn.on .bbIco { animation: pop .3s ease-out; }
-  .seg button, .mode button, .chk span, .cond span, .stat, .chg { transition: transform .08s; }
+  .seg button, .mode button, .chk span, .cond span, .chg { transition: transform .08s; }
   .seg button:active, .mode button:active, .chk span:active, .cond span:active, .chg:active { transform: scale(.93); }
-  .bump { display: inline-block; animation: pop .45s ease-out; }
   .fab { animation: fabIn .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
   @keyframes fabIn { from { transform: scale(0) rotate(-90deg); } }
   .fab:active { transform: scale(.9); }
   .confetti { position: absolute; left: 50%; top: 40%; width: 8px; height: 8px; background: var(--c); opacity: 0;
     animation: confetti 1.4s var(--d) cubic-bezier(.2, .7, .4, 1) forwards; }
   @keyframes confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
-  @media (prefers-reduced-motion: reduce) { .seg button.on, .mode button.on, .chk input:checked + span, .cond input:checked + span, .bump, .fab { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .seg button.on, .mode button.on, .chk input:checked + span, .cond input:checked + span, .fab { animation: none; } }
   /* Encore plus lisible. */
   body { font-size: 23px; }
   .name { font-size: 26px; } .set, .date, .note { font-size: 20px; }
   .desc { font-size: 18px; line-height: 19px; height: calc(3 * 19px + 12px); }
   .costs b { font-size: 24px; } .t b { font-size: 25px; } .targets.four b { font-size: 22px; }
-  .stat small, small.l, .t small, .fgrid small, .prices small { font-size: 9px; }
+  small.l, .t small, .fgrid small { font-size: 9px; }
   .prices small { font: 20px/1 'VT323', monospace; }
-  .stat b { font-size: 28px; }
   .tag { font-size: 9px; } .tag.ref { font-size: 11px; }
   .seg button, .mode button { font-size: 12px; } .chk span { font-size: 12px; } .cond span { font-size: 11px; }
   .btn { font-size: 13px; } .sheet .btn { font-size: 14px; } .chg, .back, .danger { font-size: 12px; }
   .field, .sell input { font-size: 24px; } .search input { font-size: 26px; }
-  #info { font-size: 22px; } .toast { font-size: 22px; } .sec { font-size: 23px; } .bbTxt small { font-size: 21px; }
+  #info { font-size: 22px; } .toast { font-size: 22px; }
   .pick b { font-size: 24px; } .pick small { font-size: 20px; }
   .more summary { font-size: 11px; } .filters summary { font-size: 10px; }
   /* Pokéball d'actualisation : elle tremble pendant le chargement, comme une capture. */
   .pb { display: block; width: 24px; height: 24px; margin: auto; border-radius: 50%; border: 3px solid var(--ink); position: relative;
     background: linear-gradient(var(--red) 0 42%, var(--ink) 42% 58%, #fff 58%); }
   .pb::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
-  .refresh.spin { animation: none; } .refresh.spin .pb { animation: pbShake .9s ease-in-out infinite; transform-origin: 50% 90%; }
+  .refresh.spin .pb { animation: pbShake .9s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes pbShake { 15% { transform: rotate(-22deg); } 30% { transform: rotate(14deg); } 42%, 100% { transform: none; } }
   /* Holos : petites étincelles sur l'image dans la liste. */
   .card.isHolo .head { position: relative; }
@@ -632,7 +577,8 @@
   .sheet .chk.b, .sheet.inB .mode { display: none; }
   .chips { display: flex; } .chips > * { flex: 1; min-width: 0; }
   /* Fiche : la carte holo brille une seule fois, doucement. */
-  .scCard.holo::after { opacity: .3; animation: scHolo 1.6s .5s ease-in-out 1 both; }
+  .scCard.holo::after { opacity: .3; }
+  @media (prefers-reduced-motion: no-preference) { .scCard.holo::after { animation: scHolo 1.6s .5s ease-in-out 1 both; } } /* reflet animé seulement si le téléphone ne limite pas les animations */
   /* Filtres du binder : boutons. */
   .bfBar { display: grid; gap: 8px; margin-bottom: 14px; }
   .bfRow { display: flex; gap: 6px; } .bfRow > * { flex: 1; min-width: 0; }
@@ -655,11 +601,9 @@
     background: radial-gradient(circle at 34% 32%, #d4f3ff 0 14%, #39b6ff 30%, #0a5fb8 75%); animation: lens 3s ease-in-out infinite; }
   @keyframes lens { 50% { filter: brightness(1.35); } }
   .dexTop .led { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #4a060a; margin-top: 2px; }
-  .led.r { background: #ff4b4b; } .led.y { background: #ffd23f; } .led.g { background: #5fd068; }
   .dexTop .led.g { animation: blink 1.6s steps(1) infinite; } @keyframes blink { 50% { opacity: .35; } }
   .bTab { border-radius: 8px; background: #9bbc0f; color: #0f380f; border: 6px solid #d9d9dc; box-shadow: inset 0 0 0 2px #306230, 0 3px 0 #4a060a;
     background-image: repeating-linear-gradient(0deg, rgba(15,56,15,.06) 0 1px, transparent 1px 3px); }
-  .bTab small { opacity: 1; }
   .bPage { padding: 8px; border-radius: 8px; background: #1b1d22; border: 6px solid #d9d9dc; box-shadow: inset 0 0 0 2px #000, 0 3px 0 #4a060a; }
   .bPageNo { color: #9bbc0f; text-align: left; }
   @media (prefers-reduced-motion: reduce) { .dexTop .lens, .dexTop .led.g { animation: none; } }
@@ -700,8 +644,8 @@
   .step { width: 100%; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px 8px 0 0; font: 14px var(--pixel); color: var(--ink); }
   .p1 .step { height: 62px; background: linear-gradient(#ffe680, #f0b300); } .p2 .step { height: 44px; background: linear-gradient(#f2f2f6, #b9b9c6); }
   .p3 .step { height: 32px; background: linear-gradient(#f6c79a, #c47a3a); }
-  .cols { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 6px; }
-  .cols { justify-content: center; } .col { flex: 1; max-width: 48px; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+  .cols { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 6px; justify-content: center; }
+  .col { flex: 1; max-width: 48px; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
   .cbar { width: 100%; background: var(--g2); border: 2px solid var(--ink); border-radius: 4px 4px 0 0; transform-origin: bottom; animation: grow .6s cubic-bezier(.3, 1.4, .5, 1) both; }
   .cbar.neg { background: var(--red); } .col.best .cbar { background: linear-gradient(#ffe680, #f0b300); }
   @keyframes grow { from { transform: scaleY(0); } }
@@ -850,11 +794,11 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="icon-180.png" alt=""><b class="multi"><span>W</span><span>H</span><span>A</span><span>T</span><span>S</span><span>T</span><span>O</span><span>C</span><span>K</span></b><i></i></div>
+<div id="splash" aria-hidden="true"><img src="img/icon-180.png" alt=""><b class="multi"><span>W</span><span>H</span><span>A</span><span>T</span><span>S</span><span>T</span><span>O</span><span>C</span><span>K</span></b><i></i></div>
 <script>/* Sécurité : même si le reste du code plante, l'écran de chargement s'en va. */ setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 4000);</script>
 <div class="hero">
   <div class="brand">
-    <img src="icon-96.png" alt="">
+    <img src="img/icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
     <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
   </div>
@@ -911,7 +855,7 @@
       <div class="pres" id="pres"></div>
     </div>
     <div class="row3 chips">
-      <label class="chk"><input type="checkbox" name="ed1"><span><img class="ed1in" src="ed1.png" alt="Édition 1"></span></label>
+      <label class="chk"><input type="checkbox" name="ed1"><span><img class="ed1in" src="img/ed1.png" alt="Édition 1"></span></label>
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
       <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
     </div>
@@ -951,24 +895,24 @@
 window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = "Erreur JS : " + m + " (ligne " + l + ")"; };
 </script>
 <script>
-(() => { // portée propre : évite les conflits avec les variables globales injectées par Apps Script
+(() => { // portée privée : les variables de l'app ne fuient pas dans la page
 // Colonnes du tableau, dans l'ordre de l'onglet
 const C = { name: 0, date: 1, ed1: 2, holo: 3, achat: 4, frais: 5, fdp: 6, total: 7, p15: 8, p30: 9, p50: 10, vente: 11, marge: 12, margePct: 13, img: 14, seller: 15, uid: 16, soldOn: 17, binder: 18, note: 19, cond: 20, ref: 21 };
 let rows = [], filter = 'todo';
 
 // Images : base TCGdex (gratuite, en français). La colonne « ID carte » garde le chemin de l'image, ex. base/base1/3.
-// Jamais deux barres obliques dans le code hors commentaire (Apps Script croit à un commentaire) : on écrit https:\/\/.
 // Un chemin « en/... » désigne une image anglaise ; sinon c'est le français (anciens chemins sans préfixe).
-const ASSETS = 'https:\/\/assets.tcgdex.net/';
+const ASSETS = 'https://assets.tcgdex.net/';
 const imgUrl = (path, q = 'low') => ASSETS + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
 let setNames = {};
-// Cartes Wizards et noms d'extension, figés depuis TCGdex dans wiz.json (outil : tools/buildwiz.js, hors du site).
+// Cartes Wizards et noms d'extension, figés depuis TCGdex dans data/wiz.json (outil : tools/buildwiz.js, hors du dépôt).
 let wizP = null;
-const wizData = () => wizP || (wizP = fetch('wiz.json').then(r => { if (!r.ok) throw new Error('wiz.json ' + r.status); return r.json(); })
+const wizData = () => wizP || (wizP = fetch('data/wiz.json').then(r => { if (!r.ok) throw new Error('data/wiz.json ' + r.status); return r.json(); })
   .catch(e => { wizP = null; throw e; })); // échec (hors ligne à la 1re ouverture) : on réessaiera au prochain besoin
 wizData().then(d => { setNames = d.sets; renderSoon(); }).catch(() => {});
-const setOf = x => { const p = (x.r[C.img] || '').split('/').slice(-2)[0]; return p ? setNames[p] || p : 'Sans image'; };
-const setLabel = path => { const p = path.split('/').slice(-2); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
+const setNum = path => (path || '').split('/').slice(-2); // chemin d'image → [série, n°]
+const setOf = x => { const p = setNum(x.r[C.img])[0]; return p ? setNames[p] || p : 'Sans image'; };
+const setLabel = path => { const p = setNum(path); return `${setNames[p[0]] || p[0]} · n°${p[1]}`; };
 const thumb = (path, cls = 'thumb') => path
   ? `<img class="${cls}" src="${imgUrl(path)}" alt="" loading="lazy">`
   : `<span class="${cls} none">Choisir<br>l'image</span>`;
@@ -977,12 +921,14 @@ const $ = id => document.getElementById(id);
 // Cartes Wizards (les seules suivies) : pour l'autocomplétion, le choix d'image, les sprites et les noms d'extension.
 const WIZ = ['base1', 'base2', 'base3', 'base5', 'neo1', 'neo2', 'neo3', 'neo4', 'basep'];
 const HOLO_MAX = { base1: 16, base2: 16, base3: 15, base5: 17, neo1: 19, neo2: 18, neo3: 16, neo4: 22, basep: 0 }; // les holos ont les plus petits numéros
-// Pas de regex ici : le préprocesseur d'Apps Script s'y perd et casse la suite du script.
-const key = s => [...norm(String(s).split('œ').join('oe').split('Œ').join('oe'))].filter(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')).join('');
+// Clé de recherche : minuscules sans accents, lettres a–z et chiffres seulement (œ → oe).
+const key = s => norm(String(s).replace(/[œŒ]/g, 'oe')).replace(/[^a-z0-9]/g, '');
 let wiz = null;
 function loadWiz() {
-  if (!wiz) wiz = wizData().then(d => WIZ.flatMap(id => (d.cards[id] || []).map(([lid, name, path, rar]) =>
-    ({ name, key: key(name), set: id, n: +lid || 0, holo: (+lid || 0) <= HOLO_MAX[id], path,
+  // Carte : [n°, nom, image, rareté, type TCG] ; type : G plante, R feu, W eau, L électrique, P psy, F combat,
+  // D obscurité, M métal, C incolore, T dresseur, E énergie (TCGdex, figé le 14/12/2026).
+  if (!wiz) wiz = wizData().then(d => WIZ.flatMap(id => (d.cards[id] || []).map(([lid, name, path, rar, t]) =>
+    ({ name, key: key(name), set: id, n: +lid || 0, holo: (+lid || 0) <= HOLO_MAX[id], path, t: t || '',
        rar: rar === 'R' && (+lid || 0) <= HOLO_MAX[id] ? 'H' : rar }))))
     .catch(e => { wiz = null; throw e; });
   return wiz;
@@ -1008,7 +954,8 @@ function spriteAnim(dex, shiny) {
     }).catch(() => null));
   return spriteAnims.get(key);
 }
-const spriteSeen = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && new IntersectionObserver(entries => {
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)'); // .matches lu à chaque usage : suit le réglage du téléphone
+const spriteSeen = 'IntersectionObserver' in window && !reducedMotion.matches && new IntersectionObserver(entries => {
   for (const { isIntersecting, target: img } of entries) {
     if (!isIntersecting || img.dataset.playing) continue;
     img.dataset.playing = '1';
@@ -1024,21 +971,31 @@ const DEX_ALIAS = { nidoran: 29, raflesia: 45, noeufnoeuf: 102, elector: 145, ma
   scyther: 123, electabuzz: 125, eevee: 133, snorlax: 143, articuno: 144 }; // n° du Pokédex quand le nom de la carte ne contient pas le nom officiel
 // ♂ et ♀ sont des symboles que key() enlève : sans ça, Nidoran ♂ et Nidoran ♀ donnent tous les deux « nidoran ».
 const sexKey = s => key(String(s || '').split('♂').join(' male').split('♀').join(' femelle'));
-function dexOf(...names) {
+// Résultat gardé par nom : chaque rendu redemande les mêmes noms, et la recherche parcourt les 251 noms du Pokédex.
+const dexMemo = new Map();
+function dexOne(name) {
+  const k = sexKey(name); let best = 0, len = 0;
+  (dexKeys = dexKeys || DEX.map(sexKey)).forEach((d, i) => { if (d.length > len && k.includes(d)) { best = i + 1; len = d.length; } });
+  if (!best) for (const a in DEX_ALIAS) if (k.includes(a)) { best = DEX_ALIAS[a]; break; }
+  return best;
+}
+function dexOf(...names) { // le premier nom qui donne un Pokémon gagne
   for (const name of names) {
-    const k = sexKey(name); let best = 0, len = 0;
-    (dexKeys = dexKeys || DEX.map(sexKey)).forEach((d, i) => { if (d.length > len && k.includes(d)) { best = i + 1; len = d.length; } });
-    if (!best) for (const a in DEX_ALIAS) if (k.includes(a)) { best = DEX_ALIAS[a]; break; }
-    if (best) return best;
+    let d = dexMemo.get(name);
+    if (d === undefined) dexMemo.set(name, d = dexOne(name));
+    if (d) return d;
   }
   return 0;
 }
 const TYPE_LABEL = { normal: 'Normal', combat: 'Combat', vol: 'Vol', poison: 'Poison', sol: 'Sol', roche: 'Roche', insecte: 'Insecte', spectre: 'Spectre', acier: 'Acier', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik', psy: 'Psy', glace: 'Glace', dragon: 'Dragon', tenebres: 'Ténèbres', fee: 'Fée' };
 let dexInfo = []; // n° - 1 → [type, catégorie, description]
-fetch('dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') renderSoon(); }).catch(() => {});
-let wizName = new Map(), wizRar = new Map(); // image de la carte → nom officiel / rareté, une fois la liste Wizards chargée
-loadWiz().then(list => { wizName = new Map(list.map(c => [c.path, c.name])); wizRar = new Map(list.map(c => [c.path, c.rar]));
+fetch('data/dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') renderSoon(); }).catch(() => {});
+// Index de la liste Wizards, une fois chargée : image → carte (nom officiel, rareté, type…) ; « série/n° » → carte,
+// pour retrouver le type même quand l'image choisie est la version anglaise ; paires holo du binder (calculées au premier usage).
+let wizByPath = new Map(), wizBySetNum = new Map(), wizTwins = null;
+loadWiz().then(list => { wizByPath = new Map(list.map(c => [c.path, c])); wizBySetNum = new Map(list.map(c => [setNum(c.path).join('/'), c])); wizTwins = null;
   if (filter === 'todo' || filter === 'binder') renderSoon(); }).catch(() => {});
+const wizNameOf = path => (wizByPath.get(path) || {}).name;
 
 function matchWiz(list, q) {
   const k = key(q);
@@ -1073,8 +1030,8 @@ const isEd1Title = title => /\b(ed\.? ?1|edition ?1|1(ere|re|st) edition)\b/.tes
 function marginStyle(pctText) {
   const p = num(pctText);
   if (p < 0) return 'background:var(--red);color:#1b1430';
-  const t = Math.min(p, 100) / 100, h = Math.round(25 + t * 115), l = Math.round(52 - t * 26);
-  return 'background:hsl(' + h + ' 70% ' + (l + 6) + '%);color:#1b1430';
+  const t = Math.min(p, 100) / 100;
+  return `background:hsl(${Math.round(25 + t * 115)} 70% ${Math.round(52 - t * 26) + 6}%);color:#1b1430`;
 }
 
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -1086,25 +1043,12 @@ const money = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d
 const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) ? 2 : 0);
 
 let data = [];
-// Un chiffre qui change défile de l'ancienne à la nouvelle valeur (une fois affiché ; au premier affichage, directement).
-function animNum(id, to, fmt = n => Math.round(n)) {
-  const node = $(id), from = node.dataset.n === undefined ? null : +node.dataset.n;
-  node.dataset.n = to;
-  if (from === null || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return node.innerHTML = fmt(to);
-  const t0 = performance.now(), round = Number.isInteger(to) && Number.isInteger(from);
-  node.classList.remove('bump'); void node.offsetWidth; node.classList.add('bump');
-  (function step(t) {
-    const k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
-    node.innerHTML = fmt(k < 1 && round ? Math.round(v) : k < 1 ? v : to);
-    if (k < 1 && node.dataset.n == to) requestAnimationFrame(step);
-  })(t0);
-}
 const subLine = () => { $('sub').textContent = `${rows.length} cartes · ${rows.filter(x => x.sold).length} vendus`
   + (outbox.length ? ` · ⏳ ${outbox.length} en attente` : ''); };
 function load(values) {
   data = values;
-  rows = values.map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name] + ' ' + (r[C.ref] || '')), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
-    .slice(1).filter(x => x.key);
+  rows = values.slice(1).map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name] + ' ' + (r[C.ref] || '')), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
+    .filter(x => x.key); // ligne 0 : en-tête des colonnes
   rows.forEach(x => x.tab = x.sold ? 'sold' : x.binder ? 'binder' : 'todo');
   // Le code d'exemplaire ne s'affiche que si la même carte est en plusieurs exemplaires dans le même onglet.
   const copies = {}, copyKey = x => x.tab + ' ' + (x.r[C.ref] || '').split('-')[0];
@@ -1248,8 +1192,8 @@ function rowFromCard(c, old) {
     // Le code est donné par la base : « … » le temps de l'envoi, sauf si la carte (son image) n'a pas changé.
     [C.ref]: old && old[C.img] === c.id ? old[C.ref] : c.id ? '…' : '' });
   if (costChanged) {
-    r[C.total] = dec2(num(c.achat) + num(c.frais) + num(c.fdp));
     const t = num(c.achat) + num(c.frais) + num(c.fdp);
+    r[C.total] = dec2(t);
     r[C.p15] = String(Math.round(t * 1.15)); r[C.p30] = String(Math.round(t * 1.3)); r[C.p50] = String(Math.round(t * 1.5));
   }
   const vente = (c.vente || '').trim();
@@ -1262,7 +1206,7 @@ const newUid = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.t
 const MOIS = ['Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
 const shortDate = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t || '').trim()); return m ? MOIS[m[2] - 1] + ' ' + m[3].slice(2) : t || ''; }; // 13/12/2026 → Déc 26
 function card({ r, uid, sold, tab, dup }) {
-  const dex = tab === 'todo' ? dexOf(wizName.get(r[C.img]), r[C.name]) : 0;
+  const dex = tab === 'todo' ? dexOf(wizNameOf(r[C.img]), r[C.name]) : 0;
   const keep = tab === 'binder', days = sold ? daysBetween(r[C.date], r[C.soldOn]) : null;
   const img = r[C.img] || '', ms = marginStyle(r[C.margePct]);
   const info = dex && dexInfo[dex - 1];
@@ -1272,7 +1216,7 @@ function card({ r, uid, sold, tab, dup }) {
       <span>
         <span class="nameRow"><span class="name">${esc(r[C.name])}</span>${dup ? `<span class="tag ref">${esc(r[C.ref])}</span>` : ''}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
-        <span class="tags">${sold ? '<span class="tag sold">Vendu</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
+        <span class="tags">${sold ? '<span class="tag sold">Vendu</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="img/ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
         <span class="date">${esc(shortDate(r[C.date]))}${sold && r[C.soldOn] ? ' → ' + esc(shortDate(r[C.soldOn])) + (days != null ? ' · ' + days + ' j' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex, isShiny(r[C.name]))}" data-dex="${dex}"${isShiny(r[C.name]) ? ' data-shiny="1"' : ''} alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
@@ -1348,12 +1292,12 @@ const bf = { rar: '', holo: '', ed1: '', type: '' };
 const ED1_SETS = new Set(['base1', 'base2', 'base3', 'base5', 'neo1', 'neo2', 'neo3', 'neo4']); // séries Wizards imprimées en Édition 1
 const RARITY = [['H', 'Rare holo'], ['R', 'Rare'], ['U', 'Peu commune'], ['C', 'Commune'], ['P', 'Promo']];
 const TCG_TYPE = { G: 'Plante', R: 'Feu', W: 'Eau', L: 'Électrique', P: 'Psy', F: 'Combat', D: 'Obscurité', M: 'Métal', N: 'Dragon', C: 'Incolore', T: 'Dresseur', E: 'Énergie' };
-const tcgType = x => { const p = (x.r[C.img] || '').split('/').slice(-2); return (WIZ_TYPES[p[0]] || {})[p[1]] || ''; };
-const binderOk = x => (!bf.rar || wizRar.get(x.r[C.img]) === bf.rar) && (!bf.type || tcgType(x) === bf.type)
+const tcgType = x => (wizBySetNum.get(setNum(x.r[C.img]).join('/')) || {}).t || ''; // '' tant que la liste Wizards n'est pas chargée
+const binderOk = x => (!bf.rar || (wizByPath.get(x.r[C.img]) || {}).rar === bf.rar) && (!bf.type || tcgType(x) === bf.type)
   && (!bf.holo || (x.r[C.holo] ? 'x' : '-') === bf.holo) && (!bf.ed1 || (x.r[C.ed1] ? 'x' : '-') === bf.ed1);
 const binderFilters = () => { const tg = (k, v, t, cls = '') => `<button type="button" class="bfB${cls}${bf[k] === v ? ' on' : ''}" data-bk="${k}" data-bv="${v}" aria-pressed="${bf[k] === v}">${t}</button>`;
   return `<div class="bfBar"><div class="bfRow">${RARITY.map(([v, t], i) => tg('rar', v, ['★ Holo', '★ Rare', '◆ Peu', '● Com.', 'Promo'][i], ' rar')).join('')}</div>
-    <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
+    <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="img/ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
     <select class="field" id="bfType" aria-label="Type"><option value="">Tous les types</option>${[...TYPE_ORDER].filter(t => TCG_TYPE[t]).map(t => `<option value="${t}"${bf.type === t ? ' selected' : ''}>${TCG_TYPE[t]}</option>`).join('')}</select></div></div>`; };
 function wireBinderFilters() { // un appui choisit, un second appui enlève le filtre
   document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', () => { bf[b.dataset.bk] = bf[b.dataset.bk] === b.dataset.bv ? '' : b.dataset.bv; render(); }));
@@ -1396,7 +1340,7 @@ function stats() {
   // En-tête : bénéfice total, chiffre d'affaires, taux de marge ; podium des 3 plus belles marges.
   const benef = sumOf(sold, C.marge), ca = sumOf(sold, C.vente), soldCost = sumOf(sold, C.total);
   const top = [...sold].sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge])).slice(0, 3);
-  const face = x => { const d = dexOf(wizName.get(x.r[C.img]), x.r[C.name]);
+  const face = x => { const d = dexOf(wizNameOf(x.r[C.img]), x.r[C.name]);
     return d ? `<img class="sprite" src="${sprite(d, isShiny(x.r[C.name]))}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
   const chrono = months.slice().reverse(), best = Math.max(...months.map(m => m.marge));
 
@@ -1417,7 +1361,7 @@ function stats() {
       <h3>Valeur du stock</h3>
       <p>${todo.length} cartes à vendre · coût ${money(stockCost, 0)}</p>
       <div class="vrow vhead"><span>Vendu à</span><span>Rapporterait</span><span>Marge</span></div>
-      ${tiers.map(t => `<div class="vrow"><span><em class="pp ${['t1', 't2', 't3'][tiers.indexOf(t)]}">${t.k}</em></span><span>${money(t.ca, 0)}</span><b>+${money(t.ca - stockCost, 0)}</b></div>`).join('')}
+      ${tiers.map((t, i) => `<div class="vrow"><span><em class="pp ${['t1', 't2', 't3'][i]}">${t.k}</em></span><span>${money(t.ca, 0)}</span><b>+${money(t.ca - stockCost, 0)}</b></div>`).join('')}
     </div>
     <div class="panel">
       <h3>Par extension</h3>
@@ -1460,15 +1404,17 @@ function margeView() {
   };
   const table = (title, sub, list, cls = '') => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
     <div class="mrow${cls} mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
-    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${g.cost ? `<em class="pp ${tierOf(g.marge / g.cost)}">${pct(g.marge, g.cost)}</em>` : '–'}</span></div>`).join('')}</div>`;
+    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="img/ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${g.cost ? `<em class="pp ${tierOf(g.marge / g.cost)}">${pct(g.marge, g.cost)}</em>` : '–'}</span></div>`).join('')}</div>`;
   const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
   const months = group(monthKey).sort((a, b) => b.k - a.k)
     .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
   const platforms = group(x => (x.r[C.seller] || '').split(' · ')[0].trim() || 'Inconnu').sort((a, b) => b.marge - a.marge);
   const sets = group(setOf).sort((a, b) => b.marge - a.marge);
-  const byCond = group(x => CONDNAME[x.r[C.cond]] ? x.r[C.cond] + ' · ' + CONDNAME[x.r[C.cond]] : 'Sans état')
-    .sort((a, b) => (CONDNAME[a.k.slice(0, 2)] ? CONDS.findIndex(c => c[0] === a.k.slice(0, 2)) : 99) - (CONDNAME[b.k.slice(0, 2)] ? CONDS.findIndex(c => c[0] === b.k.slice(0, 2)) : 99));
-  const kinds = group(x => x.r[C.ed1] && x.r[C.holo] ? 'ED1 holo' : x.r[C.ed1] ? 'ED1' : x.r[C.holo] ? 'Holo' : 'Autres').sort((a, b) => b.marge - a.marge);
+  // Par état : dans l'ordre de l'échelle Cardmarket, « Sans état » en dernier.
+  const condRank = k => k ? CONDS.findIndex(c => c[0] === k) : CONDS.length;
+  const byCond = group(x => CONDNAME[x.r[C.cond]] ? x.r[C.cond] : '').sort((a, b) => condRank(a.k) - condRank(b.k))
+    .map(g => ({ ...g, k: g.k ? g.k + ' · ' + CONDNAME[g.k] : 'Sans état' }));
+  const kinds = group(kindOf).sort((a, b) => b.marge - a.marge);
   const ranked = sold.slice().sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge]));
   const line = x => `<button class="sleep" data-edit="${esc(x.uid)}">
       ${x.r[C.img] ? `<img src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span class="none"></span>'}
@@ -1500,7 +1446,7 @@ function showList(build) {
   const l = $('list'), q = norm($('q').value);
   if (cacheRows !== rows) { listCache.clear(); cacheRows = rows; delete l.dataset.ck; }
   const ck = [filter, q, filter === 'binder' ? JSON.stringify(bf) : '', filter !== 'binder' ? JSON.stringify(af) : '',
-    dexInfo.length, wizName.size, Object.keys(setNames).length].join('|');
+    dexInfo.length, wizByPath.size, Object.keys(setNames).length].join('|');
   if (l.dataset.ck === ck) return;
   if (l.dataset.ck) { const fr = document.createDocumentFragment(); fr.append(...l.childNodes); listCache.set(l.dataset.ck, fr); if (listCache.size > 8) listCache.delete(listCache.keys().next().value); }
   l.dataset.ck = ck;
@@ -1546,9 +1492,6 @@ function render() {
   if (filter !== 'binder' && spriteSeen) { spriteSeen.disconnect(); document.querySelectorAll('img.sprite[data-dex]').forEach(i => spriteSeen.observe(i)); }
 }
 
-// Type de chaque carte Wizards (TCGdex, figé le 14/12/2026) : G plante, R feu, W eau, L électrique, P psy, F combat,
-// D obscurité, M métal, C incolore, T dresseur, E énergie. Clé : série puis numéro.
-const WIZ_TYPES = {"base1":{"1":"P","2":"W","3":"C","4":"R","5":"C","6":"W","7":"F","8":"F","9":"L","10":"P","11":"G","12":"R","13":"W","14":"L","15":"G","16":"L","17":"G","18":"C","19":"F","20":"L","21":"L","22":"C","23":"R","24":"R","25":"W","26":"C","27":"C","28":"R","29":"P","30":"G","31":"P","32":"P","33":"G","34":"F","35":"W","36":"R","37":"G","38":"W","39":"C","40":"C","41":"W","42":"W","43":"P","44":"G","45":"G","46":"R","47":"F","48":"C","49":"P","50":"P","51":"G","52":"F","53":"L","54":"G","55":"G","56":"F","57":"C","58":"L","59":"W","60":"R","61":"C","62":"F","63":"W","64":"W","65":"W","66":"G","67":"L","68":"R","69":"G","70":"T","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"T","81":"T","82":"T","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"E","97":"E","98":"E","99":"E","100":"E","101":"E","102":"E"},"base2":{"1":"C","2":"L","3":"R","4":"L","5":"C","6":"P","7":"G","8":"C","9":"G","10":"G","11":"C","12":"W","13":"G","14":"G","15":"G","16":"C","17":"C","18":"L","19":"R","20":"L","21":"C","22":"P","23":"G","24":"C","25":"G","26":"G","27":"C","28":"W","29":"G","30":"G","31":"G","32":"C","33":"G","34":"C","35":"G","36":"C","37":"G","38":"C","39":"F","40":"G","41":"G","42":"C","43":"F","44":"R","45":"F","46":"W","47":"C","48":"G","49":"G","50":"F","51":"C","52":"G","53":"W","54":"C","55":"F","56":"C","57":"G","58":"G","59":"G","60":"L","61":"F","62":"C","63":"G","64":"T"},"base3":{"1":"F","2":"W","3":"C","4":"C","5":"P","6":"P","7":"F","8":"P","9":"F","10":"W","11":"L","12":"R","13":"G","14":"L","15":"L","16":"F","17":"W","18":"C","19":"C","20":"P","21":"P","22":"F","23":"P","24":"F","25":"W","26":"L","27":"R","28":"G","29":"L","30":"L","31":"G","32":"W","33":"P","34":"G","35":"W","36":"F","37":"F","38":"W","39":"R","40":"W","41":"F","42":"W","43":"P","44":"W","45":"G","46":"G","47":"F","48":"G","49":"W","50":"F","51":"W","52":"W","53":"W","54":"W","55":"P","56":"W","57":"G","58":"T","59":"T","60":"T","61":"T","62":"T"},"base5":{"1":"P","2":"G","3":"W","4":"R","5":"C","6":"F","7":"G","8":"W","9":"P","10":"F","11":"L","12":"P","13":"G","14":"G","15":"T","16":"T","17":"E","18":"P","19":"G","20":"W","21":"R","22":"C","23":"F","24":"G","25":"W","26":"P","27":"F","28":"L","29":"P","30":"G","31":"G","32":"R","33":"C","34":"L","35":"R","36":"G","37":"W","38":"L","39":"P","40":"F","41":"G","42":"C","43":"F","44":"R","45":"W","46":"W","47":"W","48":"C","49":"P","50":"R","51":"C","52":"F","53":"C","54":"P","55":"C","56":"G","57":"G","58":"G","59":"F","60":"L","61":"F","62":"C","63":"G","64":"R","65":"W","66":"C","67":"P","68":"W","69":"L","70":"G","71":"T","72":"T","73":"T","74":"T","75":"T","76":"T","77":"T","78":"T","79":"T","80":"E","81":"E","82":"E","83":"L"},"neo1":{"1":"L","2":"W","3":"G","4":"W","5":"W","6":"G","7":"G","8":"W","9":"C","10":"G","11":"G","12":"L","13":"M","14":"P","15":"M","16":"C","17":"R","18":"R","19":"E","20":"C","21":"F","22":"L","23":"R","24":"D","25":"D","26":"C","27":"G","28":"G","29":"G","30":"C","31":"W","32":"W","33":"L","34":"L","35":"C","36":"G","37":"C","38":"L","39":"G","40":"R","41":"C","42":"C","43":"F","44":"W","45":"W","46":"R","47":"R","48":"W","49":"G","50":"G","51":"C","52":"P","53":"G","54":"G","55":"L","56":"R","57":"R","58":"P","59":"F","60":"C","61":"G","62":"W","63":"G","64":"W","65":"L","66":"W","67":"P","68":"G","69":"F","70":"L","71":"C","72":"G","73":"P","74":"C","75":"G","76":"C","77":"F","78":"G","79":"W","80":"W","81":"W","82":"W","83":"T","84":"T","85":"T","86":"T","87":"T","88":"T","89":"T","90":"T","91":"T","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"E","105":"E","106":"E","107":"E","108":"E","109":"E","110":"E","111":"E"},"neo2":{"1":"P","2":"M","3":"F","4":"D","5":"R","6":"W","7":"M","8":"W","9":"F","10":"M","11":"C","12":"D","13":"D","14":"P","15":"C","16":"P","17":"G","18":"G","19":"G","20":"P","21":"M","22":"F","23":"D","24":"R","25":"W","26":"M","27":"W","28":"F","29":"M","30":"C","31":"D","32":"D","33":"P","34":"C","35":"P","36":"G","37":"W","38":"C","39":"D","40":"C","41":"G","42":"G","43":"F","44":"W","45":"F","46":"G","47":"P","48":"P","49":"P","50":"P","51":"P","52":"P","53":"G","54":"C","55":"G","56":"W","57":"F","58":"L","59":"P","60":"F","61":"G","62":"W","63":"C","64":"G","65":"C","66":"F","67":"P","68":"P","69":"P","70":"G","71":"W","72":"T","73":"T","74":"T","75":"T"},"neo3":{"1":"L","2":"C","3":"P","4":"G","5":"C","6":"R","7":"R","8":"D","9":"G","10":"M","11":"P","12":"C","13":"L","14":"W","15":"F","16":"G","17":"R","18":"C","19":"W","20":"P","21":"L","22":"L","23":"M","24":"D","25":"P","26":"F","27":"W","28":"L","29":"G","30":"F","31":"W","32":"L","33":"R","34":"W","35":"G","36":"F","37":"W","38":"C","39":"P","40":"P","41":"C","42":"L","43":"C","44":"F","45":"W","46":"D","47":"G","48":"W","49":"W","50":"W","51":"F","52":"G","53":"R","54":"P","55":"C","56":"W","57":"F","58":"P","59":"G","60":"T","61":"T","62":"T","63":"T","64":"T","65":"W","66":"W"},"neo4":{"1":"L","2":"G","3":"F","4":"P","5":"W","6":"P","7":"R","8":"C","9":"M","10":"R","11":"F","12":"R","13":"W","14":"C","15":"C","16":"E","17":"G","18":"R","19":"W","20":"P","21":"C","22":"C","23":"L","24":"G","25":"F","26":"W","27":"P","28":"P","29":"P","30":"P","31":"C","32":"W","33":"P","34":"L","35":"G","36":"P","37":"W","38":"F","39":"R","40":"C","41":"G","42":"F","43":"D","44":"C","45":"W","46":"R","47":"W","48":"L","49":"F","50":"R","51":"P","52":"W","53":"G","54":"C","55":"G","56":"C","57":"P","58":"P","59":"P","60":"P","61":"R","62":"W","63":"C","64":"P","65":"P","66":"C","67":"F","68":"R","69":"F","70":"F","71":"G","72":"G","73":"F","74":"W","75":"L","76":"F","77":"G","78":"C","79":"W","80":"W","81":"W","82":"R","83":"G","84":"W","85":"W","86":"P","87":"P","88":"P","89":"P","90":"G","91":"R","92":"T","93":"T","94":"T","95":"T","96":"T","97":"T","98":"T","99":"T","100":"T","101":"T","102":"T","103":"T","104":"T","105":"T","106":"G","107":"R","108":"F","109":"P","110":"C","111":"L","112":"M","113":"D"},"basep":{"1":"L","2":"L","3":"P","4":"L","5":"C","6":"R","7":"C","8":"P","9":"P","10":"C","11":"C","12":"P","13":"G","14":"P","15":"C","16":"T","17":"C","18":"C","19":"P","20":"W","21":"R","22":"W","23":"L","24":"L","25":"L","26":"L","27":"L","28":"L","29":"W","30":"C","31":"C","32":"C","33":"M","34":"R","35":"L","36":"C","37":"F","38":"P","39":"P","40":"T","41":"T","42":"T","43":"F","44":"R","45":"G","46":"L","47":"P","48":"W","49":"C","50":"G","51":"R","52":"R","53":"W"}};
 const TYPE_ORDER = 'GRWLPFDMNCTE';
 const SET_DIR = { base1: 'base', base2: 'base', base3: 'base', base5: 'base', basep: 'base', neo1: 'neo', neo2: 'neo', neo3: 'neo', neo4: 'neo' };
 // Logo officiel : français s'il existe, sinon anglais ; les promos n'ont qu'un symbole.
@@ -1558,8 +1501,19 @@ const SET_DIR = { base1: 'base', base2: 'base', base3: 'base', base5: 'base', ba
 const GAME_TCG = { plante: 'G', insecte: 'G', poison: 'G', feu: 'R', eau: 'W', glace: 'W', electrik: 'L', psy: 'P', spectre: 'P', combat: 'F', sol: 'F', roche: 'F', tenebres: 'D', acier: 'M' };
 let dexTcg = null;
 function dexType(d) {
-  if (!dexTcg && wizName.size) { dexTcg = {}; for (const [img, name] of wizName) { const n = dexOf(name), p = img.split('/').slice(-2), t = (WIZ_TYPES[p[0]] || {})[p[1]]; if (n && t && !dexTcg[n]) dexTcg[n] = t; } }
+  if (!dexTcg && wizByPath.size) { dexTcg = {}; for (const c of wizByPath.values()) { const n = dexOf(c.name); if (n && c.t && !dexTcg[n]) dexTcg[n] = c.t; } }
   return (dexTcg && dexTcg[d]) || GAME_TCG[(dexInfo[d - 1] || [])[0]] || 'C';
+}
+// Paires holo : même nom deux fois dans une série (la plus petite est l'holo) → « série|nom » → n° de l'holo.
+// Promos exclues : plusieurs cartes du même nom, pas des paires holo. Calculé une fois par liste chargée.
+const twinKey = path => setNum(path)[0] + '|' + wizNameOf(path);
+function holoTwins() {
+  if (wizTwins) return wizTwins;
+  const all = new Map();
+  for (const c of wizByPath.values()) if (!c.path.includes('/basep/')) { const k = twinKey(c.path); if (!all.has(k)) all.set(k, []); all.get(k).push(+c.path.split('/').pop()); }
+  wizTwins = new Map();
+  for (const [k, ns] of all) if (ns.length > 1) wizTwins.set(k, Math.min(...ns));
+  return wizTwins;
 }
 const GEN = { g1: ['Génération 1', 'Kanto', 151], g2: ['Génération 2', 'Johto', 100], tr: ['Dresseurs et énergies', '', 0] };
 // missing : montrer en grisé les Pokémon qui n'ont encore aucune carte (seulement sans recherche ni filtre).
@@ -1567,7 +1521,7 @@ function binderView(list, missing) {
   if (!list.length && !missing) return '<p class="empty">Aucune carte</p>';
   const groups = {};
   for (const x of list) {
-    const p = (x.r[C.img] || '').split('/').slice(-2), t = tcgType(x), d = dexOf(wizName.get(x.r[C.img]), x.r[C.name]);
+    const p = setNum(x.r[C.img]), t = tcgType(x), d = dexOf(wizNameOf(x.r[C.img]), x.r[C.name]);
     const g = !d ? (t ? 'tr' : 'autres') : d <= 151 ? 'g1' : 'g2';
     (groups[g] = groups[g] || []).push({ x, n: +p[1] || 0, t, ti: t ? TYPE_ORDER.indexOf(t) : 99, d: d || 999, si: WIZ.indexOf(p[0]) });
   }
@@ -1585,18 +1539,17 @@ function binderView(list, missing) {
   const mark = set => set === 'base1' ? '<span class="pSet" title="Set de Base">SB</span>'
     : SET_DIR[set] ? `<img class="pSet" src="${ASSETS}univ/${SET_DIR[set]}/${set}/symbol.png" alt="" title="${esc(setNames[set] || set)}" loading="lazy">` : '';
   // Versions manquantes, sur tout le binder : ED1 (séries qui en ont), holo (même carte en double dans la série : la plus petite est l'holo)
-  const all = rows.filter(x => x.tab === 'binder'), twins = new Map(), sn = p => { const a = p.split('/'); return a[a.length - 2] + '|' + wizName.get(p); };
-  for (const [p] of wizName) { if (p.includes('/basep/')) continue; const k = sn(p), n = +p.split('/').pop(); twins.set(k, [...(twins.get(k) || []), n]); } // promos : plusieurs cartes du même nom, pas des paires holo
-  const isHoloTwin = p => { const t = twins.get(sn(p)) || []; return t.length > 1 && +p.split('/').pop() === Math.min(...t); };
+  const all = rows.filter(x => x.tab === 'binder'), twins = holoTwins();
+  const isHoloTwin = p => twins.get(twinKey(p)) === +p.split('/').pop();
   const ed1Have = new Set(all.filter(x => x.r[C.ed1]).map(x => x.r[C.img]));
-  const holoHave = new Set(all.filter(x => x.r[C.img] && (x.r[C.holo] || isHoloTwin(x.r[C.img]))).map(x => sn(x.r[C.img])));
-  const lacks = img => { if (!img || !wizName.has(img)) return '';
-    const e = ED1_SETS.has(img.split('/').slice(-2)[0]) && !ed1Have.has(img), h = (twins.get(sn(img)) || []).length > 1 && !holoHave.has(sn(img));
+  const holoHave = new Set(all.filter(x => x.r[C.img] && (x.r[C.holo] || isHoloTwin(x.r[C.img]))).map(x => twinKey(x.r[C.img])));
+  const lacks = img => { if (!img || !wizByPath.has(img)) return '';
+    const e = ED1_SETS.has(setNum(img)[0]) && !ed1Have.has(img), h = twins.has(twinKey(img)) && !holoHave.has(twinKey(img));
     return e || h ? `<span class="pMiss">${e ? '<i title="Il te manque l\'Édition 1">ED1</i>' : ''}${h ? '<i title="Il te manque la version holo">✦</i>' : ''}</span>` : ''; };
-  const pocket = x => { const r = x.r, img = r[C.img], set = (img || '').split('/').slice(-2)[0], cond = CONDNAME[r[C.cond]] ? r[C.cond] : '';
+  const pocket = x => { const r = x.r, img = r[C.img], set = setNum(img)[0], cond = CONDNAME[r[C.cond]] ? r[C.cond] : '';
     return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
-      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span>${lacks(img)}</button>`; };
+      ? '<img class="pEd1" src="img/ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span>${lacks(img)}</button>`; };
   const sections = order.map(g => {
     const sorted = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.si - b.si || a.n - b.n || (a.x && b.x ? a.x.key.localeCompare(b.x.key) : 0));
     const pages = [];
@@ -1612,7 +1565,7 @@ function binderView(list, missing) {
     sections.map(({ g, cards, pages }) => {
       const nb = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
       // Nombre de Pokémon différents sur le total de la génération.
-      const [title, region, size] = GEN[g] || ['Autres cartes', '', 0], species = size && new Set(cards.map(x => dexOf(wizName.get(x.r[C.img]), x.r[C.name]))).size;
+      const [title, region, size] = GEN[g] || ['Autres cartes', '', 0], species = size && new Set(cards.map(x => dexOf(wizNameOf(x.r[C.img]), x.r[C.name]))).size;
       const head = `<div><b>${title}</b><small>${size && missing ? `${region} · ${species} / ${size} Pokémon` : nb}</small></div>`;
       return `<div class="bTab">${head}</div>${
         pages.map(p => `<section class="bPage"><div class="bGrid">${
@@ -1714,7 +1667,7 @@ function holoFx(type) { // carte holo : particules de son type autour du Pokémo
 }
 function showcase() {
   const box = $('showcase'); if (!editing) return box.innerHTML = '';
-  const name = el.name.value, dex = dexOf(wizName.get(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '', sh = isShiny(name);
+  const name = el.name.value, dex = dexOf(wizNameOf(picked), name), ty = dex && dexInfo[dex - 1] ? ' ty-' + dexInfo[dex - 1][0] : '', sh = isShiny(name);
   box.innerHTML = `<button type="button" class="scCard${el.holo.checked ? ' holo' : ''}" aria-label="Changer l'image">${picked
     ? `<img src="${imgUrl(picked, 'high')}" alt="">` : `<span class="noImg">${esc(name)}</span>`}<i class="scEdit">✎</i></button>
     <div class="scStage"${dex ? ' role="button" tabindex="0" aria-label="Rejouer l\'apparition"' : ''}>${dex ? `<div class="sxFx${ty}"><i class="sxRays"></i><i class="sxHalo"></i><i class="sxBase"></i>${
@@ -1726,7 +1679,7 @@ function showcase() {
   if (dex) box.querySelector('.scStage').addEventListener('click', e => e.currentTarget.getAnimations({ subtree: true }).forEach(a => { a.cancel(); a.play(); })); // un appui rejoue l'apparition
   box.getAnimations({ subtree: true }).forEach(a => { if (a.effect.getTiming().iterations !== Infinity) a.playbackRate = 1.5; });
   const mon = box.querySelector('.sxMon');
-  if (mon && !matchMedia('(prefers-reduced-motion: reduce)').matches) spriteAnim(dex, sh).then(a => { // une fois sorti : son animation du jeu
+  if (mon && !reducedMotion.matches) spriteAnim(dex, sh).then(a => { // une fois sorti : son animation du jeu
     if (!a || !a.ms) return;
     setTimeout(() => { if (!mon.isConnected) return; const u = URL.createObjectURL(a.blob); mon.src = u;
       setTimeout(() => { if (mon.isConnected) mon.src = sprite(dex, sh); URL.revokeObjectURL(u); }, a.ms); }, 1700);
@@ -1831,7 +1784,7 @@ function lotShare() {
 // Poids des cartes d'un reçu Vinted (cote Cardmarket), seulement si le lot a autant de cartes que d'annonces.
 const lotW = () => { const n = lot ? lot.n : lotN(); return vt && vt.w && vt.w.length === n ? vt.w : null; };
 // Cote Cardmarket d'une carte (moyenne des ventes sur 30 jours, sinon tendance), lue sur TCGdex ; 0 si inconnue.
-const cmPrice = path => fetch('https://api.tcgdex.net/v2/fr/cards/' + path.split('/').slice(-2).join('-'))
+const cmPrice = path => fetch('https://api.tcgdex.net/v2/fr/cards/' + setNum(path).join('-'))
   .then(r => r.ok ? r.json() : null).then(j => { const p = j && j.pricing && j.pricing.cardmarket; return p && (p.avg30 || p.trend || p.avg) || 0; })
   .catch(() => 0);
 // Cotes des cartes devinées d'un lot ; une carte inconnue ou sans cote vaut la moyenne des autres. null si aucune cote.
@@ -1926,16 +1879,16 @@ function inboxDone(txn, status) {
 }
 const inboxHtml = () => $('q').value ? '' : inbox.map(x => `<div class="card inbox">
   <b class="ibT">À valider · Vinted</b>
-  <span class="date">${esc(x.date.split('-').reverse().join('/'))}${x.seller ? ' · ' + esc(x.seller) : ''}</span>
-  <ul>${x.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
-  <p class="ibP">${x.items.length > 1 ? 'Lot de ' + x.items.length + ' · ' : ''}${money(num(x.article))}${num(x.frais) ? ' + frais ' + money(num(x.frais)) : ''}${num(x.fdp) ? ' + port ' + money(num(x.fdp)) : ''} = <b>${money(num(x.total) || num(x.article) + num(x.frais) + num(x.fdp))}</b></p>
+  <span class="date">${esc((x.date || '').split('-').reverse().join('/'))}${x.seller ? ' · ' + esc(x.seller) : ''}</span>
+  <ul>${(x.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+  <p class="ibP">${(x.items || []).length > 1 ? 'Lot de ' + x.items.length + ' · ' : ''}${money(num(x.article))}${num(x.frais) ? ' + frais ' + money(num(x.frais)) : ''}${num(x.fdp) ? ' + port ' + money(num(x.fdp)) : ''} = <b>${money(num(x.total) || num(x.article) + num(x.frais) + num(x.fdp))}</b></p>
   <div class="ibB"><button class="btn" type="button" data-ib="${esc(x.txn)}">Ajouter</button><button class="btn skip" type="button" data-ibskip="${esc(x.txn)}">Ignorer</button></div>
 </div>`).join('');
-function showVt() { $('vtInfo').hidden = !vt; if (vt) $('vtInfo').textContent = 'Reçu Vinted : ' + vt.items.join(' · '); }
+function showVt() { $('vtInfo').hidden = !vt; if (vt) $('vtInfo').textContent = 'Reçu Vinted : ' + (vt.items || []).join(' · '); }
 // Carte k (1 = première) d'un reçu : nom, image, holo et Édition 1 devinés depuis le titre de son annonce. Rien n'est écrasé si tu as déjà tapé.
 let guessGen = 0, guessed = ''; // guessed : dernier nom mis par la devinette (sinon, c'est toi qui l'as tapé)
 async function guessCard(k) {
-  const title = vt && vt.items[k - 1], g = ++guessGen;
+  const title = vt && (vt.items || [])[k - 1], g = ++guessGen;
   if (!title) return;
   const c = guessWiz(await loadWiz().catch(() => []), title);
   if (g !== guessGen || el.name.value.trim()) return; // fiche changée entre-temps, ou nom déjà tapé
@@ -1950,7 +1903,7 @@ function fromInbox(x) {
   el.date.value = x.date; el.platform.value = 'Vinted'; el.seller.value = x.seller;
   el.achat.value = x.article; el.frais.value = x.frais; el.fdp.value = x.fdp;
   $('lotPrix').value = x.article; $('lotFrais').value = x.frais; $('lotFdp').value = x.fdp; // passer en lot d'un appui garde les montants
-  if (x.items.length > 1) {
+  if ((x.items || []).length > 1) {
     $('lotN').value = Math.min(x.items.length, 50); setMode('lot'); el.achat.value = lotShare();
     const equal = el.achat.value;
     lotCotes(x.items).then(r => {
@@ -1969,11 +1922,6 @@ function fromInbox(x) {
   }
   showVt(); guessCard(1);
 }
-$('list').addEventListener('click', e => {
-  const b = e.target.closest('[data-ib], [data-ibskip]'); if (!b) return;
-  const x = inbox.find(x => x.txn === (b.dataset.ib || b.dataset.ibskip)); if (!x) return;
-  if (b.dataset.ib) fromInbox(x); else { inboxDone(x.txn, 'ignored'); done('Achat ignoré'); }
-});
 $('more').addEventListener('toggle', () => { if ($('more').open) $('more').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 $('pq').addEventListener('focus', () => $('pq').scrollIntoView({ block: 'start' })); // vignettes au-dessus du clavier
 $('backdrop').addEventListener('click', () => openSheet(false));
@@ -2007,7 +1955,11 @@ addForm.addEventListener('touchend', () => {
   if (dragDy > 90) openSheet(false); else addForm.style.transform = '';
   dragY = null;
 });
+// Clics dans la liste : boutons d'un reçu Vinted (Ajouter / Ignorer), sinon ouverture de la fiche d'une carte.
 $('list').addEventListener('click', e => {
+  const ib = e.target.closest('[data-ib], [data-ibskip]');
+  if (ib) { const x = inbox.find(x => x.txn === (ib.dataset.ib || ib.dataset.ibskip)); if (!x) return;
+    if (ib.dataset.ib) fromInbox(x); else { inboxDone(x.txn, 'ignored'); done('Achat ignoré'); } return; }
   const b = e.target.closest('[data-edit]');
   if (b) { const x = rows.find(x => x.uid && x.uid === b.dataset.edit); if (x) openSheet(true, x); else reload(); }
 });
@@ -2092,13 +2044,16 @@ const pix = (rows, a = 0, b = rows.length) => rows.slice(a, b).map((row, j) => r
 const svgPix = (rows, inner) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${inner}</svg>`;
 const ballSvg = () => svgPix(BALL, `<g class="bTop">${pix(BALL, 0, 8)}</g>${pix(BALL, 8)}`);
 // Écrit le texte lettre par lettre, comme les boîtes de dialogue des jeux.
+// Minuteries gardées : une nouvelle animation (ou la fermeture) arrête l'écriture de la précédente.
+let typeTimers = [];
 function typeText(node, text, wait, k = 1) {
-  [...text].forEach((ch, i) => setTimeout(() => { node.textContent += ch; }, (wait + i * 30) / k));
+  [...text].forEach((ch, i) => typeTimers.push(setTimeout(() => { node.textContent += ch; }, (wait + i * 30) / k)));
 }
+const stopTyping = () => { typeTimers.forEach(clearTimeout); typeTimers = []; };
 let fxTimer, fxHide;
 function fx(kind, r, n = 1) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const dex = dexOf(wizName.get(r[C.img]), r[C.name]), img = r[C.img];
+  if (reducedMotion.matches) return;
+  const dex = dexOf(wizNameOf(r[C.img]), r[C.name]), img = r[C.img];
   if (!dex && !img) return; // ni Pokémon ni image : le message en bas suffit
   const pic = () => dex ? `<img class="fxPic" src="${sprite(dex, isShiny(r[C.name]))}" alt="">` : `<img class="fxPic card" src="${imgUrl(img)}" alt="">`;
   const who = (dex ? DEX[dex - 1] : r[C.name]).toUpperCase(), cost = money(num(r[C.achat]) + num(r[C.frais]) + num(r[C.fdp])).replace(/<[^>]+>/g, '\u202f'); // texte brut : la boîte l'écrit lettre par lettre
@@ -2132,7 +2087,7 @@ function fx(kind, r, n = 1) {
     line1 = ''; at = 0; total = 4600; countTo = num(price);
   }
   const o = $('fx');
-  clearTimeout(fxTimer); clearTimeout(fxHide);
+  clearTimeout(fxTimer); clearTimeout(fxHide); stopTyping();
   o.innerHTML = `<div class="fxScene fx-${kind}">${scene}</div>${line1 ? `<div class="fxBox" style="animation-delay:${at}ms"><p></p><small></small></div>` : ''}`;
   o.classList.remove('out'); o.hidden = false;
   const k = kind === 'trade' ? 1.6 : 1.3; // vitesse : toute la scène, le texte et la fermeture suivent
@@ -2148,7 +2103,7 @@ function fx(kind, r, n = 1) {
 }
 function fxClose() {
   const o = $('fx'); if (o.hidden) return;
-  clearTimeout(fxTimer); o.classList.add('out');
+  clearTimeout(fxTimer); stopTyping(); o.classList.add('out');
   fxHide = setTimeout(() => { o.hidden = true; o.innerHTML = ''; }, 300);
 }
 $('fx').addEventListener('click', fxClose);
