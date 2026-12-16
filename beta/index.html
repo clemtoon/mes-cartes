@@ -32,7 +32,7 @@
     --holo: linear-gradient(120deg, #ffd1f0, #c9d8ff, #c8ffe9, #fff3b8);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font: 22px/1.05 'VT323', monospace; color: var(--ink); padding-bottom: calc(110px + env(safe-area-inset-bottom)); /* le dernier élément passe au-dessus de la barre d'onglets */
+  body { margin: 0; font: 22px/1.05 'VT323', monospace; color: var(--ink); padding-bottom: calc(132px + env(safe-area-inset-bottom)); /* le dernier élément passe au-dessus de la barre (56 px) et du + flottant (56 px) */
          background: radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0/6px 6px, var(--coque); background-attachment: fixed; }
   /* lignes d'écran par-dessus tout */
   body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #0000000f 2px 3px); }
@@ -90,8 +90,10 @@
   .chk .ed1in { height: 26px; vertical-align: middle; }
   .tag.sold { background: var(--turq); }
 
-  .costs { display: flex; justify-content: space-between; margin-top: 12px; padding: 8px; border: 2px solid var(--ink); background: var(--surface-2); }
-  .costs div { text-align: center; flex: 1; }
+  /* 3 colonnes de même largeur (grille) : avec flex, la largeur suivait le contenu, donc la ligne de séparation
+     tombait collée au montant d'Achat et les colonnes étaient inégales (surtout à 320 px). */
+  .costs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; padding: 8px 0; border: 2px solid var(--ink); background: var(--surface-2); }
+  .costs div { text-align: center; }
   .costs div + div { border-left: 2px dotted var(--ink); }
   small.l { display: block; font: 7px/1.4 var(--pixel); color: var(--mauve); }
   .costs b { font-size: 22px; font-weight: 400; }
@@ -155,7 +157,7 @@
   .chk.h input:checked + span { background: var(--holo); color: var(--ink); text-shadow: none; }
   .sheet .btn { padding: 15px; font-size: 12px; }
 
-  .toast { z-index: 60; position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; /* au-dessus du + qui dépasse de la barre */
+  .toast { z-index: 60; position: fixed; left: 50%; bottom: calc(136px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; /* au-dessus de la barre et du + flottant */
            background: var(--ink); color: var(--creme); border: 3px solid var(--a); padding: 10px 14px; font-size: 20px; transition: .2s;
            width: max-content; max-width: 88vw; text-align: center; pointer-events: none; }
   #delBtn, #binBtn, #sellBtn { position: relative; z-index: 4; } /* au-dessus de l'ombre crème du bouton Enregistrer collé juste au-dessus */
@@ -182,7 +184,7 @@
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
   .side { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; }
-  .sprite { display: block; width: 56px; height: 56px; image-rendering: pixelated; margin: 0 auto -4px; }
+  .sprite { display: block; width: 56px; height: 56px; image-rendering: pixelated; margin: 0 auto -4px; position: relative; left: 6px; } /* décalé à droite : mieux centré dans le cadre sans la description */
   .side .edit { align-self: flex-end; }
   .type { font: 7px/1 var(--pixel); padding: 3px 4px 2px; color: #fff; background: var(--tc); border: 2px solid var(--ink); text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
   /* Courte description du Pokédex, toujours sur 3 lignes pour garder des cadres de même hauteur. */
@@ -708,7 +710,7 @@
   .head .tags { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
   /* Cases de prix : montants alignés en bas, jamais coupés en deux (#8 #9). */
   .targets .t, .costs div { display: flex; flex-direction: column; justify-content: space-between; }
-  .t b, .costs b { white-space: nowrap; } .costs div { padding: 0 3px; }
+  .t b, .costs b { white-space: nowrap; } .costs div { padding: 0 6px; }
   /* Stats : valeurs alignées dans les 3 cases (#10), lignes des cartes qui dorment lisibles en entier (#11). */
   .kpi { display: flex; flex-direction: column; justify-content: space-between; }
   .sleep small { white-space: normal; } .sleep > span:last-child { text-align: right; }
@@ -771,26 +773,29 @@
   /* ===== Barre d'onglets en bas ===== */
   .inBinder #fBtn { display: none; } /* le binder a ses propres filtres */
   .inBinder .sticky { grid-template-columns: minmax(0, 1fr); }
-  /* Barre d'onglets : coque sombre, onglet actif rose comme les anciens boutons ; le + rond sort de la barre par le haut. */
+  /* Barre d'onglets (3 onglets, basse pour rendre de la place à la liste) : coque sombre, onglet actif rose ; le + rond flotte au-dessus, en bas à droite. */
   /* z 10 : sous la feuille d'ajout (20/21), l'écran d'effets #fx (50) et le toast (60). */
-  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; gap: 2px;
-            margin: 0; padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); background: var(--coque2); border-top: 4px solid var(--ink); }
-  /* Dans le binder la barre reste, et « Binder » en est l'onglet actif (le JS lui met .on). */
-  .tabbar .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: auto; min-width: 0; min-height: 52px; margin: 0; padding: 4px 0;
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; gap: 2px;
+            margin: 0; padding: 3px 6px calc(3px + env(safe-area-inset-bottom)); background: var(--coque2); border-top: 4px solid var(--ink); }
+  /* Dans le binder aucun onglet n'est actif : « Binder » est le bouton de l'en-tête (le JS lui met .on). */
+  .tabbar .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 0; min-height: 46px; margin: 0; padding: 2px 0;
                  border: 3px solid transparent; border-radius: 10px; background: none; box-shadow: none; text-shadow: none; color: var(--creme); font: 8px/1 var(--pixel); position: static; }
   .tabbar .tab::before { display: none; }
   .tabbar .tab svg { width: 22px; height: 22px; }
   .tabbar button.tab.on { background: var(--a); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink); }
   .tabbar .tab:active { transform: translate(2px, 2px); box-shadow: none; }
-  .tabbar .bbTxt { display: block; flex: none; } .tabbar .bbTxt b { font: 8px/1 var(--pixel); }
-  .plusSlot { position: relative; align-self: stretch; }
-  /* Le + rond (bouton A) dépasse de la barre par le haut, au centre */
-  .tabbar .fab { position: absolute; left: 6px; right: auto; top: -30px; bottom: auto; width: 64px; height: 64px; min-height: 0; padding: 0; border: 4px solid var(--ink); border-radius: 50%;
-                 background: var(--a); color: var(--creme); font: 22px/1 var(--pixel); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
-  .tabbar .fab:active { transform: translate(3px, 3px); box-shadow: none; }
+  /* Le + rond (bouton A) : flottant en bas à droite, posé juste au-dessus de la barre (--bar = sa hauteur, safe area comprise). */
+  :root { --bar: calc(56px + env(safe-area-inset-bottom)); }
+  .fab { position: fixed; right: 14px; bottom: calc(var(--bar) + 12px); z-index: 10; width: 56px; height: 56px; min-height: 0; padding: 0; border: 4px solid var(--ink); border-radius: 50%;
+         background: var(--a); color: var(--creme); font: 22px/1 var(--pixel); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
+  .fab:active { transform: translate(3px, 3px); box-shadow: none; }
+  /* Bouton Binder de l'en-tête (même gabarit que Actualiser) : jaune-rose quand on est dans le binder, comme un onglet actif. */
+  .binderBtn.on { background: var(--a); color: var(--creme); }
+  .binderBtn svg { width: 22px; height: 22px; }
+  .brand { gap: 6px; }
   /* Clavier iOS ouvert (recherche, prix, filtres) : la barre se cache, sinon elle flotte au milieu de l'écran et cache le bouton « Vendu ». */
-  body:has(input:focus, select:focus, textarea:focus) .tabbar { display: none; }
-  @media (max-width: 340px) { .hero, .sticky { padding-left: 10px; padding-right: 10px; } .tabbar { grid-template-columns: 1fr 1fr 72px 1fr 1fr; padding-left: 2px; padding-right: 2px; } .tabbar .fab { left: 4px; } }
+  body:has(input:focus, select:focus, textarea:focus) :is(.tabbar, .fab) { display: none; } /* le + flotte hors de la barre : il se cache aussi */
+  @media (max-width: 340px) { .hero, .sticky { padding-left: 10px; padding-right: 10px; } .tabbar { padding-left: 2px; padding-right: 2px; } .fab { right: 10px; } .hero h1 { font-size: 12px; } } /* 320 px : titre un cran plus petit pour loger Actualiser + Binder */
 
   /* Boutons-icônes carrés (recherche, filtres) : 44 px mini, même relief que les onglets. */
   .ibtn { position: relative; width: 44px; height: 46px; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 10px;
@@ -823,6 +828,7 @@
     <img src="img/icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
     <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
+    <button class="refresh binderBtn" data-f="binder" aria-label="Mon binder"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h11v14H3z"/><path d="M5 3h2v2H5zM5 7h2v2H5zM5 11h2v2H5z" fill="var(--creme)"/></svg></button>
   </div>
 </div>
 
@@ -841,10 +847,9 @@
 <nav class="tabbar seg" role="group" aria-label="Navigation">
   <button class="tab on" data-f="todo"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 2h8l6 6-6 6-2-2H1zM4 5h2v2H4z" fill-rule="evenodd"/></svg><span>Vendre</span></button>
   <button class="tab" data-f="sold"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 8l4 4 8-8"/></svg><span>Vendu</span></button>
-  <span class="plusSlot"><button class="fab" id="toggleAdd" aria-label="Ajouter une carte">+</button></span>
   <button class="tab" data-f="stats"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 9h4v6H1zM6 5h4v10H6zM11 1h4v14h-4z"/></svg><span>Stats</span></button>
-  <button class="tab binderBtn" data-f="binder" aria-label="Mon binder"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h11v14H3z"/><path d="M5 3h2v2H5zM5 7h2v2H5zM5 11h2v2H5z" fill="var(--coque2)"/></svg><span class="bbTxt"><b>Binder</b></span></button>
 </nav>
+<button class="fab" id="toggleAdd" aria-label="Ajouter une carte">+</button>
 <div id="sheetWrap">
   <div class="backdrop" id="backdrop"></div>
   <form class="sheet" id="add" aria-label="Ajouter une carte">
@@ -1243,12 +1248,11 @@ function card({ r, uid, sold, tab, dup }) {
         <span class="date">${esc(shortDate(r[C.date]))}${sold && r[C.soldOn] ? ' → ' + esc(shortDate(r[C.soldOn])) + (days != null ? ' · ' + days + ' j' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex, isShiny(r[C.name]))}" data-dex="${dex}"${isShiny(r[C.name]) ? ' data-shiny="1"' : ''} alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
-    </button>${info ? `
-    <p class="desc"><b>${esc(info[1])}</b> · ${esc(info[2])}</p>` : ''}
+    </button>
     ${sold || keep ? `<div class="costs">
       <div><small class="l">Achat</small><b>${eur(r[C.achat])}</b></div>
       <div><small class="l">Frais</small><b>${money(num(r[C.frais]) + num(r[C.fdp]))}</b></div>
-      <div class="total"><small class="l">Coût total</small><b>${eur(r[C.total])}</b></div>
+      <div class="total"><small class="l">Total</small><b>${eur(r[C.total])}</b></div>
     </div>` : ''}
     ${keep ? '' : `<div class="targets${sold ? '' : ' four'}">${sold ? `
       <div class="t sale"><small>Vendu</small><b>${eur(r[C.vente])}</b></div>
