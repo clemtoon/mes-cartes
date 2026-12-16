@@ -36,3 +36,5 @@ Le propriétaire préfère que la session principale (Opus) joue le chef de proj
   une zone distincte (ex. `<style>` pour le designer, `<script>` pour le dev), puis fusion par le chef de projet.
   Un worktree peut partir d'un commit ancien : dire au sous-agent de se mettre d'abord sur le dernier commit de la branche.
 - Les sous-agents ne poussent jamais ; le chef de projet pousse et publie après vérification.
+- Procédures en skills (`.claude/skills/`) : `/chantier` pour mener une demande ou une issue, `/publier` pour mettre la beta
+  en ligne (version, cache, harnais, miroir `beta`), `/promouvoir` pour faire passer la beta en app principale.
