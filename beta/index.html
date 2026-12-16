@@ -275,7 +275,7 @@
   @keyframes scIn { from { opacity: 0; transform: translateY(24px) rotate(-5deg) scale(.9); } }
   .scStage { position: relative; height: 100%; min-height: 190px; }
   .scSet { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; color: var(--mauve); font-size: 19px; line-height: 1.05; }
-  @media (prefers-reduced-motion: reduce) { .scCard, .scCard.holo::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .scCard { animation: none; } }
   .sheet.editing .newOnly { display: none; }
   .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .lotRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -439,7 +439,8 @@
   @keyframes fxLid { from { transform: rotateY(-180deg); } }
   .dexL > *, .dexR > * { position: absolute; }
   .lens { left: 10px; top: 10px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: inset 0 0 0 4px #fff;
-    background: radial-gradient(circle at 35% 35%, #bfe3ff 0 18%, #3a86ff 22% 60%, #1d4fa8 64%); animation: fxGlow .4s .95s 4 alternate; }
+    background: radial-gradient(circle at 35% 35%, #bfe3ff 0 18%, #3a86ff 22% 60%, #1d4fa8 64%); animation: lensGlow .4s .95s 4 alternate; }
+  @keyframes lensGlow { to { filter: brightness(1.7) drop-shadow(0 0 8px #8fd0ff); } }
   .led { top: 12px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
   .led.r { left: 60px; background: #ff4b4b; } .led.y { left: 76px; background: var(--jaune); } .led.g { left: 92px; background: var(--vert); }
   .dexL .scr { left: 12px; top: 62px; width: 120px; height: 90px; background: #e9e1c2; border: 3px solid var(--ink); border-radius: 4px 4px 4px 16px; }
@@ -576,7 +577,8 @@
   .sheet .chk.b, .sheet.inB .mode { display: none; }
   .chips { display: flex; } .chips > * { flex: 1; min-width: 0; }
   /* Fiche : la carte holo brille une seule fois, doucement. */
-  .scCard.holo::after { opacity: .3; animation: scHolo 1.6s .5s ease-in-out 1 both; }
+  .scCard.holo::after { opacity: .3; }
+  @media (prefers-reduced-motion: no-preference) { .scCard.holo::after { animation: scHolo 1.6s .5s ease-in-out 1 both; } } /* reflet animé seulement si le téléphone ne limite pas les animations */
   /* Filtres du binder : boutons. */
   .bfBar { display: grid; gap: 8px; margin-bottom: 14px; }
   .bfRow { display: flex; gap: 6px; } .bfRow > * { flex: 1; min-width: 0; }
