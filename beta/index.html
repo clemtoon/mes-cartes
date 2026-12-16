@@ -789,9 +789,13 @@
   .fab { position: fixed; right: 14px; bottom: calc(var(--bar) + 12px); z-index: 10; width: 56px; height: 56px; min-height: 0; padding: 0; border: 4px solid var(--ink); border-radius: 50%;
          background: var(--a); color: var(--creme); font: 22px/1 var(--pixel); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
   .fab:active { transform: translate(3px, 3px); box-shadow: none; }
-  /* Bouton Binder de l'en-tête (même gabarit que Actualiser) : jaune-rose quand on est dans le binder, comme un onglet actif. */
-  .binderBtn.on { background: var(--a); color: var(--creme); }
-  .binderBtn svg { width: 22px; height: 22px; }
+  /* Bouton Binder de l'en-tête : un mini-Pokédex en pixel art (coque rouge, lentille bleue, voyants, écran), à l'image de l'écran Binder.
+     Même relief que les autres boutons (bord 3px, ombre pleine). Dans le binder (.on) : fond jaune, lentille allumée et voyant vert qui clignote. */
+  .binderBtn { background: var(--jaune); display: grid; place-items: center; }
+  .binderBtn svg { width: 34px; height: 34px; }
+  .binderBtn.on { background: var(--turq); }
+  .binderBtn .ln { transition: fill .15s; } .binderBtn.on .ln { fill: #bfeaff; } .binderBtn.on .lg { fill: var(--vert); animation: blink 1.6s steps(1) infinite; }
+  @media (prefers-reduced-motion: reduce) { .binderBtn.on .lg { animation: none; } }
   .brand { gap: 6px; }
   /* Clavier iOS ouvert (recherche, prix, filtres) : la barre se cache, sinon elle flotte au milieu de l'écran et cache le bouton « Vendu ». */
   body:has(input:focus, select:focus, textarea:focus) :is(.tabbar, .fab) { display: none; } /* le + flotte hors de la barre : il se cache aussi */
@@ -828,7 +832,7 @@
     <img src="img/icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
     <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
-    <button class="refresh binderBtn" data-f="binder" aria-label="Mon binder"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h11v14H3z"/><path d="M5 3h2v2H5zM5 7h2v2H5zM5 11h2v2H5z" fill="var(--creme)"/></svg></button>
+    <button class="refresh binderBtn" data-f="binder" aria-label="Mon binder"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h12v14H2z" fill="#1b1430"/><path d="M3 2h10v12H3z" fill="#e0245e"/><path d="M3 2h10v1H3z" fill="#ff6b8e"/><path d="M4 3h4v4H4z" fill="#1b1430"/><path class="ln" d="M5 4h2v2H5z" fill="#45b4ff"/><path d="M5 4h1v1H5z" fill="#fff"/><path d="M9 4h1v1H9z" fill="#ff4b4b"/><path class="lg" d="M11 4h1v1h-1z" fill="#2a5a30"/><path d="M9 6h3v1H9z" fill="#8c1238"/><path d="M4 8h8v4H4z" fill="#1b1430"/><path d="M5 9h6v2H5z" fill="#c9f2cf"/><path d="M5 9h6v1H5z" fill="#f6f1da"/></svg></button>
   </div>
 </div>
 
