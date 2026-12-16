@@ -107,7 +107,8 @@
 <script id="parseur">
 const Parseur = (() => {
   // Grille par défaut ($ / million de tokens : entrée, sortie), à titre d'estimation. fable : valeur supposée = opus.
-  const PRIX = { haiku: [1, 5], sonnet: [3, 15], opus: [15, 75], fable: [15, 75] };
+  // Sonnet calibré sur le « cost-state » réel d'une session (0,3114 $ pour 37 en / 5 011 sortie / 1,33 M cache lu / 32 k cache écrit 1 h = 1,4 / 7 $ par M) ; haiku et opus restent des estimations, à régler dans la page.
+  const PRIX = { haiku: [1, 5], sonnet: [1.4, 7], opus: [15, 75], fable: [15, 75] };
   const FAMS = ['haiku', 'sonnet', 'opus', 'fable'];
   const famille = m => { m = String(m || '').toLowerCase(); return FAMS.find(f => m.includes(f)) || 'sonnet'; }; // inconnu -> sonnet
   // Une ligne b = [agent, famille, heure(UTC aaaa-mm-jjThh), entrée, sortie, cache lu, cache écrit 5 min, cache écrit 1 h, appels, réflexion]
