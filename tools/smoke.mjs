@@ -159,31 +159,75 @@ await step('chargement', async () => {
   await page.waitForSelector('#list .card');
   await page.waitForSelector('#splash', { state: 'detached', timeout: 5000 });
 });
+// Deux mises en page : barre d'onglets en bas (.tabbar, bouton Filtres #fBtn) ou, avant la promotion, onglets en haut (.seg) et résumé « Filtres » seul.
+const NEW = (await page.locator('.tabbar').count()) > 0;
+const tab = f => NEW ? `.tabbar [data-f=${f}]` : f === 'binder' ? '.binderBtn' : `.seg [data-f=${f}]`;
+// Ouvre / ferme le bloc de filtres : #fBtn dans la nouvelle mise en page, le résumé dans l'ancienne.
+const toggleFilters = () => page.click(NEW ? '#fBtn' : 'details.filters > summary');
+// Un champ qui a le focus cache la barre d'onglets : on le quitte (Entrée) avant de cliquer ailleurs.
+const leaveInput = async () => {
+  if (await page.evaluate(() => document.activeElement && document.activeElement.id === 'q')) await page.keyboard.press('Enter'); // Entrée dans la recherche
+  await page.evaluate(() => { const a = document.activeElement; if (a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); }); // liste déroulante des filtres
+  await wait(100);
+};
 await step('onglet todo', () => dump('todo'));
-await step('onglet sold', async () => { await page.click('.seg [data-f=sold]'); await dump('sold'); });
-await step('onglet stats', async () => { await page.click('.seg [data-f=stats]'); await dump('stats'); });
+await step('onglet sold', async () => { await page.click(tab('sold')); await dump('sold'); });
+await step('onglet stats', async () => { await page.click(tab('stats')); await dump('stats'); });
 await step('onglet marge', async () => { await page.click('#heroMarge'); await dump('marge'); });
 await step('retour stats', async () => { await page.click('#back'); await dump('stats-back'); });
-await step('onglet binder', async () => { await page.click('.binderBtn'); await dump('binder'); });
+await step('onglet binder', async () => {
+  await page.click(tab('binder')); await dump('binder');
+  if (NEW) {
+    if (!(await page.locator('.tabbar [data-f=binder].on').count())) throw new Error('onglet Binder pas actif');
+    await page.click(tab('binder')); await wait(300); // un 2e appui reste dans le binder
+    if (!(await page.evaluate(() => document.body.classList.contains('inBinder')))) throw new Error('le 2e appui a quitté le binder');
+  }
+});
 await step('retour todo', async () => {
-  await page.click('.binderBtn'); await dump('todo-back');
-  if (!(await page.locator('.seg [data-f=todo].on').count())) throw new Error('pas revenu sur À vendre');
+  await leaveInput();
+  await page.click(NEW ? tab('todo') : tab('binder')); await dump('todo-back');
+  if (!(await page.locator(`${tab('todo')}.on`).count())) throw new Error('pas revenu sur À vendre');
 });
 await step('filtres période 30 j', async () => {
-  await page.click('details.filters > summary'); await wait(100);
+  await toggleFilters(); await wait(100);
   await page.selectOption('[data-af=period]', '30');
   await dump('todo-filtered');
   await page.click('#afReset'); await wait(300);
   if (await page.locator('details.filters.on').count()) throw new Error('filtres pas effacés');
+});
+if (NEW) await step('filtres repliés : pastille et résumé', async () => {
+  await leaveInput();
+  if (await page.locator('details.filters[open]').count()) await toggleFilters(); // l'étape précédente les laisse ouverts : on part de fermé
+  await toggleFilters(); await wait(100); // ouvre
+  if (!(await page.locator('details.filters[open]').count())) throw new Error('filtres pas ouverts');
+  await page.selectOption('[data-af=period]', '30'); await wait(200);
+  await leaveInput();
+  await toggleFilters(); await wait(200); // referme
+  if (await page.locator('details.filters[open]').count()) throw new Error('filtres pas repliés');
+  const badge = await page.locator('#fBtn .badge').innerText();
+  if (badge.trim() !== '1') throw new Error('pastille = « ' + badge + ' »');
+  if (!(await page.locator('details.filters > summary').isVisible())) throw new Error('résumé masqué');
+  if (!(await page.locator('#afReset').isVisible())) throw new Error('✕ masqué');
+  // la pastille suit aussi une page restaurée du cache (autre onglet puis retour)
+  await leaveInput();
+  await page.click(tab('sold')); await wait(200); await page.click(tab('todo')); await wait(200);
+  if ((await page.locator('#fBtn .badge').innerText()).trim() !== '1') throw new Error('pastille perdue après changement d\'onglet');
+  await page.click('#afReset'); await wait(300);
+  if (await page.locator('details.filters.on').count()) throw new Error('filtres pas effacés');
+  if (await page.evaluate(() => document.getElementById('fBtn').dataset.n) !== '0') throw new Error('pastille pas remise à 0');
+  await toggleFilters(); await wait(100); // referme
 });
 await step('recherche pika', async () => {
   await page.locator('#q').pressSequentially('pika'); await wait(300); await settle(0);
   fs.writeFileSync(path.join(outDir, 'search.txt'), `#info: ${await text('#info')}\n#sugg: ${await text('#sugg')}\n#list:\n${await text('#list')}\n`);
   await page.click('#qx'); await wait(300);
   if (await page.inputValue('#q')) throw new Error('recherche pas vidée');
+  await leaveInput(); // Entrée : le champ perd le focus, la barre du bas revient
+  if (NEW && !(await page.locator('.tabbar').isVisible())) throw new Error('barre d\'onglets toujours cachée');
 });
 await step('fiche ajout', async () => {
   const before = calls('add');
+  await leaveInput();
   await page.click('#toggleAdd'); await wait(300);
   await page.locator('input[name=name]').pressSequentially('Dracau');
   await page.waitForSelector('#ac button');
@@ -221,12 +265,14 @@ await step('lot depuis la boîte de réception', async () => {
   await escape();
 });
 await step('binder : poche manquante', async () => {
-  await page.click('.binderBtn'); await wait(400);
+  await leaveInput();
+  await page.click(tab('binder')); await wait(400);
   await page.click('[data-miss] >> nth=0'); await wait(400);
   const v = await page.inputValue('input[name=name]');
   if (!v) throw new Error('nom vide');
   await escape();
-  await page.click('.binderBtn'); await wait(300);
+  await leaveInput();
+  await page.click(NEW ? tab('todo') : tab('binder')); await wait(300);
   return 'nom = ' + v;
 });
 
