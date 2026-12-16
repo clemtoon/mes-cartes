@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-62"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-63"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
-<link rel="icon" href="icon-96.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="img/icon-96.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -794,11 +794,11 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="icon-180.png" alt=""><b class="multi"><span>W</span><span>H</span><span>A</span><span>T</span><span>S</span><span>T</span><span>O</span><span>C</span><span>K</span></b><i></i></div>
+<div id="splash" aria-hidden="true"><img src="img/icon-180.png" alt=""><b class="multi"><span>W</span><span>H</span><span>A</span><span>T</span><span>S</span><span>T</span><span>O</span><span>C</span><span>K</span></b><i></i></div>
 <script>/* Sécurité : même si le reste du code plante, l'écran de chargement s'en va. */ setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 4000);</script>
 <div class="hero">
   <div class="brand">
-    <img src="icon-96.png" alt="">
+    <img src="img/icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
     <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
   </div>
@@ -855,7 +855,7 @@
       <div class="pres" id="pres"></div>
     </div>
     <div class="row3 chips">
-      <label class="chk"><input type="checkbox" name="ed1"><span><img class="ed1in" src="ed1.png" alt="Édition 1"></span></label>
+      <label class="chk"><input type="checkbox" name="ed1"><span><img class="ed1in" src="img/ed1.png" alt="Édition 1"></span></label>
       <label class="chk h"><input type="checkbox" name="holo"><span>Holo</span></label>
       <label class="chk b"><input type="checkbox" name="binder"><span>Binder</span></label>
     </div>
@@ -905,9 +905,9 @@ let rows = [], filter = 'todo';
 const ASSETS = 'https://assets.tcgdex.net/';
 const imgUrl = (path, q = 'low') => ASSETS + (path.startsWith('en/') ? path : 'fr/' + path) + '/' + q + '.webp';
 let setNames = {};
-// Cartes Wizards et noms d'extension, figés depuis TCGdex dans wiz.json (outil : tools/buildwiz.js, hors du site).
+// Cartes Wizards et noms d'extension, figés depuis TCGdex dans data/wiz.json (outil : tools/buildwiz.js, hors du dépôt).
 let wizP = null;
-const wizData = () => wizP || (wizP = fetch('wiz.json').then(r => { if (!r.ok) throw new Error('wiz.json ' + r.status); return r.json(); })
+const wizData = () => wizP || (wizP = fetch('data/wiz.json').then(r => { if (!r.ok) throw new Error('data/wiz.json ' + r.status); return r.json(); })
   .catch(e => { wizP = null; throw e; })); // échec (hors ligne à la 1re ouverture) : on réessaiera au prochain besoin
 wizData().then(d => { setNames = d.sets; renderSoon(); }).catch(() => {});
 const setNum = path => (path || '').split('/').slice(-2); // chemin d'image → [série, n°]
@@ -989,7 +989,7 @@ function dexOf(...names) { // le premier nom qui donne un Pokémon gagne
 }
 const TYPE_LABEL = { normal: 'Normal', combat: 'Combat', vol: 'Vol', poison: 'Poison', sol: 'Sol', roche: 'Roche', insecte: 'Insecte', spectre: 'Spectre', acier: 'Acier', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik', psy: 'Psy', glace: 'Glace', dragon: 'Dragon', tenebres: 'Ténèbres', fee: 'Fée' };
 let dexInfo = []; // n° - 1 → [type, catégorie, description]
-fetch('dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') renderSoon(); }).catch(() => {});
+fetch('data/dex-fr.json').then(r => r.json()).then(d => { dexInfo = d; if (filter === 'todo') renderSoon(); }).catch(() => {});
 // Index de la liste Wizards, une fois chargée : image → carte (nom officiel, rareté, type…) ; « série/n° » → carte,
 // pour retrouver le type même quand l'image choisie est la version anglaise ; paires holo du binder (calculées au premier usage).
 let wizByPath = new Map(), wizBySetNum = new Map(), wizTwins = null;
@@ -1216,7 +1216,7 @@ function card({ r, uid, sold, tab, dup }) {
       <span>
         <span class="nameRow"><span class="name">${esc(r[C.name])}</span>${dup ? `<span class="tag ref">${esc(r[C.ref])}</span>` : ''}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
-        <span class="tags">${sold ? '<span class="tag sold">Vendu</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
+        <span class="tags">${sold ? '<span class="tag sold">Vendu</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="img/ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}${CONDNAME[r[C.cond]] ? `<span class="tag cond c-${r[C.cond]}" title="${CONDNAME[r[C.cond]]}">${r[C.cond]}</span>` : ''}</span>
         <span class="date">${esc(shortDate(r[C.date]))}${sold && r[C.soldOn] ? ' → ' + esc(shortDate(r[C.soldOn])) + (days != null ? ' · ' + days + ' j' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="side"><span class="edit" aria-hidden="true">✎</span>${dex ? `<img class="sprite" src="${sprite(dex, isShiny(r[C.name]))}" data-dex="${dex}"${isShiny(r[C.name]) ? ' data-shiny="1"' : ''} alt="" loading="lazy">${info ? `<span class="type">${TYPE_LABEL[info[0]]}</span>` : ''}` : ''}</span>
@@ -1297,7 +1297,7 @@ const binderOk = x => (!bf.rar || (wizByPath.get(x.r[C.img]) || {}).rar === bf.r
   && (!bf.holo || (x.r[C.holo] ? 'x' : '-') === bf.holo) && (!bf.ed1 || (x.r[C.ed1] ? 'x' : '-') === bf.ed1);
 const binderFilters = () => { const tg = (k, v, t, cls = '') => `<button type="button" class="bfB${cls}${bf[k] === v ? ' on' : ''}" data-bk="${k}" data-bv="${v}" aria-pressed="${bf[k] === v}">${t}</button>`;
   return `<div class="bfBar"><div class="bfRow">${RARITY.map(([v, t], i) => tg('rar', v, ['★ Holo', '★ Rare', '◆ Peu', '● Com.', 'Promo'][i], ' rar')).join('')}</div>
-    <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
+    <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="img/ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
     <select class="field" id="bfType" aria-label="Type"><option value="">Tous les types</option>${[...TYPE_ORDER].filter(t => TCG_TYPE[t]).map(t => `<option value="${t}"${bf.type === t ? ' selected' : ''}>${TCG_TYPE[t]}</option>`).join('')}</select></div></div>`; };
 function wireBinderFilters() { // un appui choisit, un second appui enlève le filtre
   document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', () => { bf[b.dataset.bk] = bf[b.dataset.bk] === b.dataset.bv ? '' : b.dataset.bv; render(); }));
@@ -1404,7 +1404,7 @@ function margeView() {
   };
   const table = (title, sub, list, cls = '') => `<div class="panel"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}
     <div class="mrow${cls} mhead"><span></span><span>Ventes</span><span>CA</span><span>Marge</span><span>%</span></div>
-    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${g.cost ? `<em class="pp ${tierOf(g.marge / g.cost)}">${pct(g.marge, g.cost)}</em>` : '–'}</span></div>`).join('')}</div>`;
+    ${list.map(g => `<div class="mrow${cls}"><span>${esc(g.k).replace(/^ED1/, '<img class="ed1in" src="img/ed1.png" alt="Édition 1">')}</span><span>${g.n}</span><span>${money(g.ca, 0)}</span><b class="${g.marge < 0 ? 'neg' : ''}">${money(g.marge, 0)}</b><span>${g.cost ? `<em class="pp ${tierOf(g.marge / g.cost)}">${pct(g.marge, g.cost)}</em>` : '–'}</span></div>`).join('')}</div>`;
   const monthKey = x => { const d = parseDay(x.r[C.soldOn]); return d ? d.getFullYear() * 100 + d.getMonth() : -1; };
   const months = group(monthKey).sort((a, b) => b.k - a.k)
     .map(g => ({ ...g, k: g.k < 0 ? 'Sans date' : new Date(Math.floor(g.k / 100), g.k % 100).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) }));
@@ -1549,7 +1549,7 @@ function binderView(list, missing) {
   const pocket = x => { const r = x.r, img = r[C.img], set = setNum(img)[0], cond = CONDNAME[r[C.cond]] ? r[C.cond] : '';
     return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
-      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span>${lacks(img)}</button>`; };
+      ? '<img class="pEd1" src="img/ed1.png" alt="Edition 1">' : ''}<span class="pMarks">${mark(set)}${cond ? `<i class="pCond c-${cond}" title="${CONDNAME[cond]}"></i>` : ''}</span>${lacks(img)}</button>`; };
   const sections = order.map(g => {
     const sorted = groups[g].sort((a, b) => a.ti - b.ti || a.d - b.d || a.si - b.si || a.n - b.n || (a.x && b.x ? a.x.key.localeCompare(b.x.key) : 0));
     const pages = [];
