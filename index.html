@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
-<meta name="build" content="2026-12-15-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-16-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock</title>
-<link rel="icon" href="icon-96.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="img/icon-96.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -287,7 +287,7 @@
 <body>
 <div class="hero">
   <div class="brand">
-    <img src="icon-96.png" alt="">
+    <img src="img/icon-96.png" alt="">
     <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span></h1><p id="sub">Chargement…</p></div>
     <button class="binderBtn" data-f="binder" aria-label="Mon binder" title="Mon binder">📒</button>
     <button class="refresh" id="refresh" aria-label="Actualiser">↻</button>
@@ -564,7 +564,7 @@ function card({ r, uid, sold, tab }) {
         <span class="name">${esc(r[C.name])}</span>
         ${img ? `<span class="set">${esc(setLabel(img))}</span>` : ''}
         ${seller ? `<span class="set">Acheté à ${esc(seller)}</span>` : ''}
-        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
+        <span class="tags">${sold ? '<span class="tag sold">Vendue</span>' : keep ? '<span class="tag binder">Binder</span>' : ''}${r[C.ed1] ? '<img class="ed1logo" src="img/ed1.png" alt="Edition 1">' : ''}${r[C.holo] ? '<span class="tag holo">Holo</span>' : ''}</span>
         <span class="date">${esc(r[C.date])}${sold && r[C.soldOn] ? ' → vendue le ' + esc(r[C.soldOn]) + (days != null ? ' (' + days + ' j)' : '') : ''}</span>${r[C.note] ? `<span class="note">📝 ${esc(r[C.note])}</span>` : ''}
       </span>
       <span class="edit" aria-hidden="true">✎</span>
@@ -735,7 +735,7 @@ function binderView(list, cost) {
   const pocket = x => { const r = x.r, img = r[C.img];
     return `<button class="pocket${r[C.holo] ? ' holo' : ''}" data-edit="${esc(x.uid)}" aria-label="${esc(r[C.name])}">${img
       ? `<img class="cardImg" src="${imgUrl(img)}" alt="" loading="lazy">` : `<span class="noImg">${esc(r[C.name])}</span>`}${r[C.ed1]
-      ? '<img class="pEd1" src="ed1.png" alt="Edition 1">' : ''}</button>`; };
+      ? '<img class="pEd1" src="img/ed1.png" alt="Edition 1">' : ''}</button>`; };
   const sections = order.map(g => {
     const cards = groups[g].sort((a, b) => a.ti - b.ti || a.n - b.n || a.x.key.localeCompare(b.x.key)).map(c => c.x);
     const pages = [];

@@ -115,6 +115,8 @@ page.setDefaultTimeout(8000);
 await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+01:00'));
 page.on('pageerror', e => errors.push('pageerror: ' + (e.stack || e.message)));
 page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text() + (m.location().url ? ' @ ' + m.location().url : '')); });
+// Fichier local introuvable (chemin d'image, de données ou de police oublié après un déplacement) : erreur, même si l'app le tolère.
+page.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errors.push(`http ${r.status()}: ${r.url().slice(BASE.length)}`); });
 
 const wait = ms => page.waitForTimeout(ms);
 async function step(name, fn) {
