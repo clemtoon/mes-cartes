@@ -26,10 +26,10 @@
   header { color: var(--creme); padding: calc(10px + env(safe-area-inset-top)) 14px 6px; }
   h1 { margin: 0; font: 14px/1.3 var(--pixel); text-shadow: 2px 2px 0 var(--ink); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   header p { margin: 4px 0 0; font-size: 20px; opacity: .9; }
-  #live { font: 8px/1 var(--pixel); padding: 5px 6px; border: 2px solid var(--ink); background: var(--vert); color: var(--ink); text-shadow: none; }
-  #live.off { background: var(--jaune); } #live[hidden] { display: none; }
-  #live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--a); border: 1px solid var(--ink); }
-  #live.tic::before { animation: tic .6s steps(2) 1; } @keyframes tic { 50% { background: var(--creme); } }
+  #live, #cloud { font: 8px/1 var(--pixel); padding: 5px 6px; border: 2px solid var(--ink); background: var(--vert); color: var(--ink); text-shadow: none; }
+  #cloud { background: var(--turq); } #live.off, #cloud.off { background: var(--jaune); } #live[hidden], #cloud[hidden] { display: none; }
+  #live::before, #cloud::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--a); border: 1px solid var(--ink); }
+  #live.tic::before, #cloud.tic::before { animation: tic .6s steps(2) 1; } @keyframes tic { 50% { background: var(--creme); } }
   nav { display: flex; gap: 6px; padding: 6px 10px; position: sticky; top: 0; z-index: 20; background: var(--coque2); overflow-x: auto; scrollbar-width: none; }
   nav button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 3px solid var(--ink); border-radius: 10px; background: var(--creme); box-shadow: 3px 3px 0 var(--ink); font: 9px/1.2 var(--pixel); }
   nav button[aria-selected=true] { background: var(--jaune); }
@@ -83,6 +83,8 @@
   th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; } th { font: 8px/1.4 var(--pixel); border: 0; }
   .tw { overflow-x: auto; }
   label.f { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  input[type=text] { width: 62%; min-height: 44px; border: 3px solid var(--ink); background: #fff; padding: 2px 6px; border-radius: 6px; }
+  input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--coque); }
   input[type=number] { width: 84px; min-height: 44px; border: 3px solid var(--ink); background: #fff; padding: 2px 6px; border-radius: 6px; }
   .accueil ol { padding-left: 22px; margin: 6px 0; } .accueil li { margin: 8px 0; } code { font: inherit; background: var(--surface-2); padding: 0 4px; overflow-wrap: anywhere; }
   body.drag::before { content: "Dépose les fichiers ici"; position: fixed; inset: 8px; z-index: 45; display: grid; place-items: center; border: 4px dashed var(--jaune); background: #2e1457d9; color: var(--creme); font: 12px var(--pixel); }
@@ -94,8 +96,8 @@
 </head>
 <body>
 <header>
-  <h1>CONSO CLAUDE <span id="live" hidden role="status">EN DIRECT</span></h1>
-  <p>Ta consommation de tokens, façon Game Boy. Tout reste dans ce navigateur (localStorage), rien n'est envoyé.</p>
+  <h1>CONSO CLAUDE <span id="live" hidden role="status">EN DIRECT</span> <span id="cloud" hidden></span></h1>
+  <p>Ta consommation de tokens, façon Game Boy. Tout reste dans ce navigateur (localStorage) ; la synchro cloud ne fait que lire un fichier anonyme.</p>
 </header>
 <nav id="nav" role="tablist" aria-label="Sections"></nav>
 <main id="main"></main>
@@ -176,7 +178,12 @@ const Parseur = (() => {
     return { id: S.id, p: String(S.cwd).split('/').pop(), t0: t0.length ? Math.min(...t0) : 0, t1, cout: S.cost, act,
       reqs: reqs.map(r => ({ t: r.t, titre: r.titre, nSub: r.nSub, b: [...r.b.values()] })), mis };
   });
-  return { PRIX, FAMS, famille, cout, nouveau, ajouterMeta, lire, finir };
+  // Version publiable : plus aucun texte venu des prompts. Requêtes « Requête N », description des missions vidée,
+  // dossier de travail (p) vidé ; seules les deux constantes du parseur (CONST) restent.
+  const CONST = ['(avant la première requête)', '(session sans requête lisible)']; // un prompt qui commencerait par « ( » ne doit pas passer pour une constante
+  const anonymise = ss => ss.map(S => { let n = 0;
+    return Object.assign({}, S, { p: '', reqs: S.reqs.map(r => Object.assign({}, r, { titre: CONST.includes(r.titre) ? r.titre : 'Requête ' + (++n) })), mis: S.mis.map(m => Object.assign({}, m, { d: '' })) }); });
+  return { PRIX, FAMS, famille, cout, nouveau, ajouterMeta, lire, finir, anonymise };
 })();
 </script>
 
@@ -190,7 +197,7 @@ const Parseur = (() => {
   const ecris = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
   /* ---------- État ---------- */
-  const cfg = Object.assign({ prix: {}, budget: 5 }, lis(K.cfg, {}));
+  const cfg = Object.assign({ prix: {}, budget: 5, cloud: true, depot: 'clemtoon/mes-cartes', branche: 'conso' }, lis(K.cfg, {}));
   const prix = () => Object.fromEntries(FAMS.map(f => [f, (cfg.prix[f] && cfg.prix[f].length === 2) ? cfg.prix[f] : Parseur.PRIX[f]]));
   let sessions = (lis(K.data, {}).sessions) || [], demo = false, direct = false;
   const st = { tab: 'bilan', jour: null, sess: null, unite: 'usd' };
@@ -271,6 +278,7 @@ const Parseur = (() => {
     <ol><li>En fin de session Claude Code, lance <code>node tools/conso-export.mjs</code> : il écrit un petit <code>conso-AAAA-MM-JJ.json</code>.</li>
     <li>Récupère ce fichier (les transcriptions disparaissent avec la session cloud).</li>
     <li>Dépose-le ici (bouton ou glisser-déposer) : l'historique se fusionne sans doublons.</li></ol>
+    <p class="muted small">Sessions cloud : le hook du dépôt publie chaque réponse (chiffres seulement) sur la branche <code>conso</code>, que cette page lit toute seule (Réglages → Cloud).</p>
     <p class="muted small">En direct sur ton ordinateur : <code>node tools/conso-serve.mjs</code>, puis ouvre l'adresse affichée. Tout reste dans ton navigateur ; rien n'est envoyé.</p>
     <button class="btn" data-act="fichiers">Choisir des fichiers</button><button class="btn sec" data-act="demo">Données de démo</button></section>`;
 
@@ -322,7 +330,9 @@ const Parseur = (() => {
         <span>${tot(j) ? fmt(tot(j)).replace(' $', '') : ''}</span><div class="pile">${FAMS.map(f => par.get(j).get(f) ? `<i class="${f}" style="height:${(100 * par.get(j).get(f) / max).toFixed(1)}%"></i>` : '').join('')}</div><span>${jc(j)}</span></button>`).join('')}</div>${legende()}
       <p class="small muted">Détail : ${esc(resume)}</p></section>`; };
 
-  const titreSess = S => { const r = S.reqs.find(r => !r.titre.startsWith('(')) || S.reqs[0]; return r.titre; };
+  // Les sessions du cloud sont anonymes (« Requête N ») : un titre générique ne dit rien, on donne la date.
+  const ANON = /^Requête \d+$/;
+  const titreSess = S => { const r = S.reqs.find(r => !r.titre.startsWith('(')) || S.reqs[0]; return ANON.test(r.titre) ? 'Session du ' + dateLongue(S.t0) : r.titre; };
   const vueSessions = A => { if (st.sess) return vueDetail(A);
     const m = new Map(); A.L.forEach(r => { const o = m.get(r.si) || { si: r.si, L: [] }; o.L.push(r); m.set(r.si, o); });
     const liste = [...m.values()].map(o => Object.assign(o, { u: somme(o.L, 'usd'), t: somme(o.L, 'tok') })).sort((a, b) => b.u - a.u);
@@ -353,6 +363,11 @@ const Parseur = (() => {
 
   const vueReglages = () => `<section class="card"><h2>Charger des données</h2><p class="small">Fichiers <code>.json</code> exportés, <code>.jsonl</code> bruts (plusieurs à la fois), ou glisse-les sur la page. Les sessions déjà connues sont mises à jour, jamais dupliquées.</p>
     <button class="btn" data-act="fichiers">Choisir des fichiers</button><button class="btn sec" data-act="dossier">Dossier (ordinateur)</button><button class="btn sec" data-act="demo">Données de démo</button><p id="msg" class="small" role="status"></p></section>
+    <section class="card"><h2>Cloud</h2><p class="small muted">Lit un fichier anonyme (<code>conso.json</code>, sans texte de requête) sur la branche d'un dépôt GitHub, toutes les 20 s. Sans effet si le mode direct local est actif.</p>
+      <label class="f">Synchro cloud <input type="checkbox" id="cloudon" ${cfg.cloud ? 'checked' : ''}></label>
+      <label class="f">Dépôt <input type="text" id="cloudrepo" value="${esc(cfg.depot)}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Dépôt GitHub, propriétaire/nom"></label>
+      <label class="f">Branche <input type="text" id="cloudbr" value="${esc(cfg.branche)}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Branche"></label>
+      <p class="small muted" id="cloudmsg">${esc(nuage.etat())}</p></section>
     <section class="card"><h2>Prix <span class="est">ESTIMATION</span></h2><p class="small muted">$ par million de tokens, colonnes : entrée puis sortie. Cache lu = 0,1 × entrée ; cache écrit = 1,25 × (5 min) ou 2 × (1 h).</p>
     ${FAMS.map(f => `<div class="row" style="justify-content:space-between"><span><i class="sw ${f}"></i> ${NOMF[f]}</span><span>
       <input type="number" step="0.1" min="0" inputmode="decimal" data-p="${f}" data-k="0" value="${prix()[f][0]}" aria-label="${NOMF[f]} entrée, $ par million"> <input type="number" step="0.1" min="0" inputmode="decimal" data-p="${f}" data-k="1" value="${prix()[f][1]}" aria-label="${NOMF[f]} sortie, $ par million"></span></div>`).join('')}
@@ -442,6 +457,47 @@ const Parseur = (() => {
     es.addEventListener('error', () => { if (!dejaOuvert) { es.close(); return; } pas.className = 'off'; pas.textContent = 'RECONNEXION…'; }); // EventSource retente seul
     setInterval(() => { if (direct && st.tab === 'bilan' && !document.hidden) rendre(); }, 20000); }; // fait expirer la pastille « agent actif » (60 s)
 
+  /* ---------- Cloud : lit conso.json sur la branche `conso` (poussé par le hook tools/conso-sync.mjs) ---------- */
+  // `If-None-Match` + ETag : un 304 ne compte pas dans les 60 requêtes/h de l'API GitHub non authentifiée.
+  // Le mode direct local prime (il lit la source) : tant qu'il est actif, on ne sollicite pas GitHub.
+  const nuage = (() => {
+    const n = { etag: '', t: 0, err: '', suivant: 0, tempo: 0, essais: 0 }, pas = () => $('#cloud'), reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delta = () => { const s = Math.max(1, Math.round((Date.now() - n.t) / 1000)); return s < 60 ? s + ' s' : Math.round(s / 60) + ' min'; };
+    const etat = () => !cfg.cloud ? 'Désactivée.' : direct ? 'Mode direct local actif : le cloud est en pause.' : n.err ? n.err : n.t ? 'Dernière mise à jour il y a ' + delta() + ' (' + cfg.depot + ', branche ' + cfg.branche + ').' : 'En attente de la première réponse…';
+    const texte = () => { const p = pas(); if (!p) return;
+      if (!cfg.cloud || direct) { p.hidden = true; return; }
+      p.hidden = !n.t && !n.err; p.className = n.err ? 'off' : (p.classList.contains('tic') ? 'tic' : '');
+      p.textContent = n.err ? 'CLOUD · ' + (n.err.startsWith('Limite') ? 'limite GitHub' : n.err.startsWith('Aucune') ? 'aucune donnée' : 'hors ligne') : 'CLOUD · il y a ' + delta();
+      const m = $('#cloudmsg'); if (m) m.textContent = etat(); };
+    const planifie = ms => { clearTimeout(n.tempo); n.tempo = setTimeout(lance, ms); };
+    const lance = async () => {
+      if (!cfg.cloud || !/^[\w.-]+\/[\w.-]+$/.test(cfg.depot) || !cfg.branche) return;
+      if (demo) { planifie(20000); return; }
+      if (document.hidden) return; // reprise à la réapparition de l'onglet
+      if (direct) { planifie(20000); texte(); return; }
+      try {
+        const h = { Accept: 'application/vnd.github.raw' }; if (n.etag) h['If-None-Match'] = n.etag;
+        const r = await fetch('https://api.github.com/repos/' + cfg.depot + '/contents/conso.json?ref=' + encodeURIComponent(cfg.branche), { headers: h, cache: 'no-store' });
+        if (r.status === 304) { n.t = Date.now(); n.err = ''; }
+        else if (r.ok) {
+          const d = await r.json(); n.etag = r.headers.get('ETag') || ''; n.t = Date.now(); n.err = '';
+          const neuves = (d && Array.isArray(d.sessions) ? d.sessions : []).filter(s => s && s.id && Array.isArray(s.reqs)), f = fusionne(sessions, neuves);
+          if (f.ajout || f.maj) { sessions = f.liste; ecris(K.data, { sessions }); pas().classList.remove('tic'); void pas().offsetWidth; pas().classList.add('tic');
+            if (st.tab !== 'reglages' && !document.activeElement.matches('input')) rendre(); }
+        } else if (r.status === 403 || r.status === 429) { // limite de requêtes : on espace (jusqu'à la remise à zéro annoncée, 5 à 30 min)
+          const reset = (+r.headers.get('X-RateLimit-Reset') || 0) * 1000 - Date.now(), att = Math.min(30 * 60000, Math.max(5 * 60000, reset > 0 ? reset : 0));
+          n.err = 'Limite de requêtes GitHub atteinte, nouvel essai dans ' + Math.round(att / 60000) + ' min.'; texte(); planifie(att); return;
+        } else if (r.status === 404) { n.err = 'Aucune donnée cloud (dépôt ou branche introuvable).'; texte(); planifie(60000); return; }
+        else throw new Error('HTTP ' + r.status);
+      } catch { n.err = 'Hors ligne ou GitHub injoignable : nouvel essai dans 1 min.'; texte(); planifie(60000); return; }
+      texte(); planifie(20000);
+    };
+    // L'« il y a X s » avance seul ; en reduced-motion, par pas de 15 s (pas de compteur qui défile).
+    setInterval(() => { if (!document.hidden) texte(); }, reduit ? 15000 : 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { n.err = n.err.startsWith('Limite') ? n.err : ''; planifie(300); } });
+    return { demarre: () => planifie(900), relance: () => { n.etag = ''; n.err = ''; n.t = 0; texte(); planifie(100); }, etat, texte };
+  })();
+
   /* ---------- Données de démo (fictives, générées ici) ---------- */
   const genDemo = () => { let g = 7; const rnd = () => (g = (g * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
     const TIT = ['Ajouter un filtre par extension', 'Corriger le décalage des sprites', 'Refaire le bouton Binder', 'Écrire les tests du harnais', 'Relire le service worker', 'Page de statistiques', 'Idée de podium animé', 'Nettoyer les données Wizards'];
@@ -473,8 +529,10 @@ const Parseur = (() => {
   document.addEventListener('change', e => { const t = e.target;
     if (t.id === 'fic' || t.id === 'dos') { charger(t.files); t.value = ''; return; }
     if (t.dataset.p) { const f = t.dataset.p, v = Math.max(0, parseFloat(t.value) || 0), cur = prix()[f].slice(); cur[+t.dataset.k] = v; cfg.prix[f] = cur; ecris(K.cfg, cfg); rendre(); }
+    else if (t.id === 'cloudon') { cfg.cloud = t.checked; ecris(K.cfg, cfg); cfg.cloud ? nuage.relance() : nuage.texte(); }
+    else if (t.id === 'cloudrepo' || t.id === 'cloudbr') { cfg.depot = ($('#cloudrepo').value.trim() || 'clemtoon/mes-cartes'); cfg.branche = ($('#cloudbr').value.trim() || 'conso'); ecris(K.cfg, cfg); nuage.relance(); }
     else if (t.id === 'budget') { cfg.budget = Math.max(0, parseFloat(t.value) || 0); ecris(K.cfg, cfg); rendre(); } });
-  rendre(); brancher();
+  rendre(); brancher(); nuage.demarre();
 })();
 </script>
 </body>

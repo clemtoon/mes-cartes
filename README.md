@@ -84,7 +84,20 @@ Aucune dépendance ; les données restent dans le navigateur (`localStorage`), r
   nouvel appel (Server-Sent Events) : pastille « EN DIRECT », session en cours, agents actifs, XP et PV du boss qui bougent. Le direct fonctionne là où les
   transcriptions sont lues : sur l'ordinateur pour les sessions locales. Pour une session cloud, il faudrait lancer le serveur dans le conteneur, que le
   téléphone ne peut pas joindre : d'où l'export de fin de session.
-- Le fichier exporté contient le début (70 caractères) de chaque requête : ne pas le committer dans un dépôt public.
+- Le fichier exporté contient le début (70 caractères) de chaque requête : ne pas le committer dans un dépôt public
+  (`node tools/conso-export.mjs --anonyme` produit la version sans texte : « Requête N », sans descriptions ni dossier).
+- **Suivi cloud (presque en direct, y compris sur téléphone)** : `.claude/settings.json` déclenche `tools/conso-sync.mjs` à chaque fin de réponse
+  (hooks `Stop`, `SubagentStop`, `SessionEnd`). Le script rend la main tout de suite, puis, en tâche de fond, lit les transcriptions, en tire un JSON
+  anonyme et le pousse (sans `--force`, sans toucher à l'arbre de travail ni à l'index) dans `conso.json` sur la branche orpheline **`conso`**,
+  en fusionnant avec ce que d'autres sessions y ont déjà mis. Au plus un push toutes les 20 s, rien si rien n'a changé, erreurs avalées
+  (journal : `<tmp>/conso-sync.log`). `tools/conso.html` lit ce fichier toutes les 20 s (API GitHub, `ETag` : les 304 ne comptent pas dans les
+  60 requêtes/h) : pastille « CLOUD · il y a X s » ; dépôt, branche et activation se règlent dans Réglages → Cloud. Délai attendu : 20 à 60 s.
+  Le mode direct local (`conso-serve.mjs`) prime quand il est actif.
+  - **Public** (le dépôt l'est) : identifiant de session, heures (à l'heure près), tokens, famille de modèle, types d'agents (`dev`, `designer`…), nombres d'appels.
+  - **Jamais publié** : texte des prompts (les requêtes sont « Requête 1 », « Requête 2 »…), descriptions des sous-agents, chemins, noms de branches.
+    `node tools/conso-anonyme-test.mjs` le vérifie sur de fausses transcriptions ; la synchro refuse de pousser si un texte d'origine survit.
+  - **Désactiver** : retirer les hooks de `.claude/settings.json`, puis supprimer la branche (`git push origin --delete conso`). La page peut aussi
+    ne plus lire le cloud (Réglages → Cloud).
 - Les montants sont des estimations (grille modifiable dans Réglages) ; la « facture Claude Code » (`cost-state`) n'est affichée que si la transcription la contient.
 
 ## Serveur
