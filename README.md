@@ -15,6 +15,7 @@ fonts/                       polices VT323 et Press Start 2P (woff2)
 beta/                        canal BETA : même structure (index.html, sw.js, img/, data/, fonts/), autonome sous /beta/
 tools/smoke.mjs              harnais de test Playwright (base simulée, captures) de l'app ou de la beta
 tools/compare.mjs            comparaison de deux passages du harnais (textes et captures)
+tools/conso.html             tableau de bord de consommation de tokens Claude Code (hors app) ; conso-export.mjs et conso-serve.mjs l'alimentent
 .github/workflows/keep-alive.yml   ping quotidien de la base Supabase
 ```
 
@@ -66,6 +67,25 @@ Un push sur la branche par défaut publie le site (GitHub Pages).
   et se recharge seule (`beta-N` pour la beta, date `aaaa-mm-jj-n` pour l'app).
 - Changer aussi `CACHE` dans le `sw.js` du canal (`whatstock-vN` à la racine, `whatstock-beta-vN` dans `beta/`) dès
   qu'un fichier de la coquille change (liste `SHELL` : page, images, données, polices), sinon les téléphones gardent l'ancien.
+
+## Suivre sa consommation
+
+Outils pour voir les tokens (et un coût **estimé**) de Claude Code par session, requête et agent, avec un peu de jeu (niveau, boss du budget, score, succès).
+Aucune dépendance ; les données restent dans le navigateur (`localStorage`), rien n'est envoyé.
+
+- **Exporter** (fin de session) : `node tools/conso-export.mjs [dossier]` lit `~/.claude/projects/**/*.jsonl` et écrit un petit
+  `conso-AAAA-MM-JJ.json` (quelques Ko) dans le dossier courant (`--out <dossier>` pour changer). Les transcriptions d'une session cloud disparaissent avec
+  le conteneur : exporter avant la fin, récupérer le fichier.
+- **Déposer** : ouvrir `tools/conso.html` (en fichier, ou via le serveur ci-dessous), puis Réglages (ou accueil) → choisir le(s) fichier(s) ou les glisser sur la page.
+  Les `.json` exportés et les `.jsonl` bruts (plusieurs à la fois, dossier sur ordinateur) fusionnent l'historique par session, sans doublons.
+- **Lire** : Bilan (totaux, dresseur, boss du jour, score A–S, 14 jours, podium ; toucher un jour filtre tout), Sessions (détail par requête, agent, modèle),
+  Agents, Succès, Réglages (prix par modèle, budget quotidien, effacer). Bouton « Données de démo » pour essayer.
+- **En direct** : `node tools/conso-serve.mjs [dossier] [--port 8787]` sert la page sur `http://localhost:8787` (127.0.0.1 uniquement) et pousse chaque
+  nouvel appel (Server-Sent Events) : pastille « EN DIRECT », session en cours, agents actifs, XP et PV du boss qui bougent. Le direct fonctionne là où les
+  transcriptions sont lues : sur l'ordinateur pour les sessions locales. Pour une session cloud, il faudrait lancer le serveur dans le conteneur, que le
+  téléphone ne peut pas joindre : d'où l'export de fin de session.
+- Le fichier exporté contient le début (70 caractères) de chaque requête : ne pas le committer dans un dépôt public.
+- Les montants sont des estimations (grille modifiable dans Réglages) ; la « facture Claude Code » (`cost-state`) n'est affichée que si la transcription la contient.
 
 ## Serveur
 
