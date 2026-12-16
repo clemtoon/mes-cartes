@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-66"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-67"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="img/icon-96.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -129,14 +129,14 @@
   /* Feuille d'ajout (le + rond est dans la barre d'onglets du bas, voir .tabbar) : fond et feuille (z 20/21) passent au-dessus de la barre (z 10). */
   .backdrop { position: fixed; inset: 0; background: rgba(27,20,48,.6); opacity: 0; pointer-events: none; transition: .2s; z-index: 20; touch-action: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--creme); z-index: 21; border-top: 4px solid var(--ink);
-           padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.9,.3,1);
+           padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.9,.3,1), visibility 0s .25s; visibility: hidden; /* fermée = invisible : sinon, clavier iOS ouvert (recherche), le bord de la fiche remontait derrière le clavier (#23) */
            display: grid; gap: 10px; max-height: 92vh; overflow-y: auto;
            box-shadow: inset 0 0 0 3px var(--creme), inset 0 0 0 5px var(--coque);
            overscroll-behavior: contain; } /* le défilement de la fiche ne passe pas à la page derrière */
   body.locked { overflow: hidden; }
   .sheet { overflow-x: hidden; } .showcase { overflow-x: clip; } /* rayons et lancer coupés sur les côtés : rien ne dépasse, la fiche ne glisse pas de côté */
   .open .backdrop { opacity: 1; pointer-events: auto; }
-  .open .sheet { transform: none; }
+  .open .sheet { transform: none; visibility: visible; transition-delay: 0s; }
   .grab { width: 44px; height: 6px; background: var(--ink); margin: 2px auto 4px; }
   .sheet h2 { margin: 4px 0 2px; font: 13px/1.4 var(--pixel); color: var(--coque); text-shadow: 2px 2px 0 #c9b8ef; }
   .field { width: 100%; min-width: 0; height: 46px; border: 3px solid var(--ink); background: #fff; border-radius: 0;
@@ -184,7 +184,7 @@
   .set { display: block; color: var(--mauve); font-size: 18px; margin-top: 2px; }
   .edit { color: var(--ink); font-size: 20px; padding: 0 2px; }
   .side { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; }
-  .sprite { display: block; width: 56px; height: 56px; image-rendering: pixelated; margin: 0 auto -4px; position: relative; left: 6px; } /* décalé à droite : mieux centré dans le cadre sans la description */
+  .sprite { display: block; width: 56px; height: 56px; image-rendering: pixelated; margin: 0 auto -4px; position: relative; left: 2px; } /* décalé à droite : mieux centré dans le cadre sans la description */
   .side .edit { align-self: flex-end; }
   .type { font: 7px/1 var(--pixel); padding: 3px 4px 2px; color: #fff; background: var(--tc); border: 2px solid var(--ink); text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
   /* Courte description du Pokédex, toujours sur 3 lignes pour garder des cadres de même hauteur. */
@@ -1672,7 +1672,8 @@ function setFilter(f) {
   render();
   const top = $('info').offsetTop - document.querySelector('.sticky').offsetHeight; if (scrollY > top) scrollTo(0, Math.max(0, top));
 }
-document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => setFilter(btn.dataset.f)));
+// Recliquer sur le Binder quand on y est ramène à « À vendre » : c'est un bouton d'en-tête, pas un onglet, donc il fait aussi retour.
+document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => setFilter(btn.dataset.f === 'binder' && filter === 'binder' ? 'todo' : btn.dataset.f)));
 
 // Glisser le doigt à gauche ou à droite : page suivante ou précédente (À vendre, Vendues, Stats). Le binder n'en fait pas partie.
 // La liste suit le doigt ; lâchée assez loin (ou d'un geste vif), elle part et la page voisine arrive du côté opposé.
