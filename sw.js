@@ -7,14 +7,19 @@
 // - Le serveur des cartes (Supabase) : jamais mis en cache, l'app garde déjà la dernière liste de son côté.
 // - Les images de cartes et les sprites Pokémon : gardés ici pour toujours (elles ne changent jamais). Le cache du navigateur ne suffit pas :
 //   sur iPhone, l'app d'écran d'accueil a le sien, petit et souvent vidé, d'où des photos retéléchargées à chaque ouverture.
-const CACHE = 'whatstock-v8', IMG = 'whatstock-img';
+// Caches préfixés « whatstock-beta- » : l'app (racine) et la beta partagent la même origine, donc le même stockage de caches.
+// Avec les mêmes noms, chaque mise à jour de l'une effaçait la coquille hors ligne de l'autre. Les images de cartes
+// ont aussi leur propre cache ici : elles se retéléchargent une fois dans la beta, c'est le prix de l'isolement.
+const CACHE = 'whatstock-beta-v9', IMG = 'whatstock-beta-img';
 const SHELL = ['./', 'index.html', 'img/icon-180.png', 'img/icon-96.png', 'img/ed1.png', 'data/wiz.json', 'data/dex-fr.json', 'fonts/vt323.woff2', 'fonts/press-start-2p.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
+// Ne supprimer que les anciennes coquilles de la beta : les caches de l'app (whatstock-vN, whatstock-img) ne sont pas à elle.
+// Les anciens whatstock-v7/v8 de la beta sont laissés au service worker de la racine, qui les efface.
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('whatstock-beta-v') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
