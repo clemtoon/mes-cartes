@@ -161,7 +161,7 @@ await step('chargement', async () => {
 });
 // Deux mises en page : barre d'onglets en bas (.tabbar, bouton Filtres #fBtn) ou, avant la promotion, onglets en haut (.seg) et résumé « Filtres » seul.
 const NEW = (await page.locator('.tabbar').count()) > 0;
-const tab = f => NEW ? `.tabbar [data-f=${f}]` : f === 'binder' ? '.binderBtn' : `.seg [data-f=${f}]`;
+const tab = f => f === 'binder' ? '.binderBtn' : NEW ? `.tabbar [data-f=${f}]` : `.seg [data-f=${f}]`; // le bouton Binder est dans l'en-tête (.binderBtn)
 // Ouvre / ferme le bloc de filtres : #fBtn dans la nouvelle mise en page, le résumé dans l'ancienne.
 const toggleFilters = () => page.click(NEW ? '#fBtn' : 'details.filters > summary');
 // Un champ qui a le focus cache la barre d'onglets : on le quitte (Entrée) avant de cliquer ailleurs.
@@ -178,7 +178,7 @@ await step('retour stats', async () => { await page.click('#back'); await dump('
 await step('onglet binder', async () => {
   await page.click(tab('binder')); await dump('binder');
   if (NEW) {
-    if (!(await page.locator('.tabbar [data-f=binder].on').count())) throw new Error('onglet Binder pas actif');
+    if (!(await page.locator('[data-f=binder].on').count())) throw new Error('onglet Binder pas actif');
     await page.click(tab('binder')); await wait(300); // un 2e appui reste dans le binder
     if (!(await page.evaluate(() => document.body.classList.contains('inBinder')))) throw new Error('le 2e appui a quitté le binder');
   }
