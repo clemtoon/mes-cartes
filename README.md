@@ -93,6 +93,9 @@ Aucune dépendance ; les données restent dans le navigateur (`localStorage`), r
   (journal : `<tmp>/conso-sync.log`). `tools/conso.html` lit ce fichier toutes les 20 s (API GitHub, `ETag` : les 304 ne comptent pas dans les
   60 requêtes/h) : pastille « CLOUD · il y a X s » ; dépôt, branche et activation se règlent dans Réglages → Cloud. Délai attendu : 20 à 60 s.
   Le mode direct local (`conso-serve.mjs`) prime quand il est actif.
+- **Ouverture automatique** (ordinateur) : le hook `SessionStart` lance `tools/conso-ouvre.mjs`, qui démarre `conso-serve.mjs` (port 8787) s'il ne tourne pas
+  et ouvre la page dans le navigateur, une seule fois. Ignoré en session cloud (pas d'écran) : là, ouvrir la page et lire la source Cloud.
+  Pour l'avoir dans tous les projets, mettre le même hook dans `~/.claude/settings.json` avec le chemin complet du script.
   - **Public** (le dépôt l'est) : identifiant de session, heures (à l'heure près), tokens, famille de modèle, types d'agents (`dev`, `designer`…), nombres d'appels.
   - **Jamais publié** : texte des prompts (les requêtes sont « Requête 1 », « Requête 2 »…), descriptions des sous-agents, chemins, noms de branches.
     `node tools/conso-anonyme-test.mjs` le vérifie sur de fausses transcriptions ; la synchro refuse de pousser si un texte d'origine survit.
