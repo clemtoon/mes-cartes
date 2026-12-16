@@ -21,15 +21,16 @@ Lire `README.md` d'abord (structure, serveur, données, tests, promotion de la b
 
 ## Organisation du travail : un chef de projet et des sous-agents
 
-Le propriétaire préfère que la session principale (Opus) joue le chef de projet et délègue l'exécution
-à des sous-agents moins chers, pour économiser des tokens. Cette consigne vaut demande explicite de déléguer.
+Le propriétaire préfère que la session principale (Sonnet) joue le chef de projet et délègue l'exécution
+à des sous-agents adaptés à la difficulté, pour économiser des tokens. Cette consigne vaut demande explicite de déléguer.
 
 - **Chef de projet (session principale)** : lit le code, fait le plan, découpe en tâches, écrit des consignes
   précises et autonomes pour chaque sous-agent, relit leurs rapports, vérifie, fusionne, publie.
   Il n'écrit lui-même que les petites retouches (quelques lignes) et la relecture finale.
 - **Sous-agents** (définis dans `.claude/agents/`) :
   - `designer` (Sonnet) : CSS, mise en page, animations, textes affichés, accessibilité.
-  - `dev` (Sonnet) : logique JS, API, service worker, données, outils.
+  - `dev` (Opus 5.5, le « rockstar ») : logique JS, API, service worker, données, outils ; les tâches difficiles.
+  - `junior` (Haiku) : tâches vraiment faciles et mécaniques (texte, valeur, petite retouche) ; remonte au chef de projet si ça se complique.
   - `testeur` (Haiku) : harnais Playwright, comparaison de captures, scénarios ; ne corrige pas l'app.
 - Toujours une référence d'abord : faire lancer le harnais par le `testeur` avant les changements.
 - Travaux en parallèle sur le même fichier : un worktree par sous-agent (`isolation: worktree`), chacun sur
