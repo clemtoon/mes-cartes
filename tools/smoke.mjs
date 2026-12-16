@@ -1,5 +1,7 @@
-// Harnais de test : ouvre beta/index.html dans Chromium (Playwright) avec une base Supabase simulée et une date figée.
-// Usage : node tools/smoke.mjs <dossier de sortie>   → captures (.png), textes (.txt) et summary.json dans ce dossier.
+// Harnais de test : ouvre l'app (beta/ par défaut, ou la racine avec « . ») dans Chromium (Playwright) avec une base Supabase
+// simulée et une date figée.
+// Usage : node tools/smoke.mjs <dossier de sortie> [dossier de l'app = beta]   → captures (.png), textes (.txt) et summary.json.
+// Le dossier de l'app est relatif à la racine du dépôt : « beta » pour la beta, « . » pour l'app principale.
 // Code de sortie 1 si une erreur JS / console est apparue ou si une étape a échoué ; comparer deux dossiers avec tools/compare.mjs.
 import { createRequire } from 'module';
 import http from 'node:http';
@@ -11,9 +13,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const outDir = process.argv[2];
-if (!outDir) { console.error('Usage : node tools/smoke.mjs <outDir>'); process.exit(2); }
+if (!outDir) { console.error('Usage : node tools/smoke.mjs <outDir> [appDir=beta]'); process.exit(2); }
 fs.mkdirSync(outDir, { recursive: true });
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../beta');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', process.argv[3] || 'beta');
+if (!fs.existsSync(path.join(ROOT, 'index.html'))) { console.error(`Pas d'index.html dans ${ROOT}`); process.exit(2); }
 const started = Date.now();
 
 // ---------- Serveur statique ----------
