@@ -723,6 +723,11 @@
   /* Petits défauts (#18) : sous-titre du binder sur une ligne, podium en 2 lignes, espace des milliers visible en gros. */
   .podName { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1; }
   .hero2 > b .th { width: .45em; }
+  /* Sélecteur du podium (#27) : trois boutons segmentés, 46 px de haut, libellés qui passent à la ligne sur 320 px. */
+  .podSel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 6px; }
+  .podSel button { min-height: 46px; padding: 4px 2px; border: 3px solid var(--ink); border-radius: 10px; background: var(--creme); color: var(--ink); font: 8px/1.3 var(--pixel); box-shadow: 3px 3px 0 var(--ink); }
+  .podSel button.on { background: var(--a); color: var(--creme); text-shadow: 1px 1px 0 var(--ink); }
+  .podSel button:active { transform: translate(3px, 3px); box-shadow: none; }
   /* Binder : filtres dans l'écran (#2). */
   .bfBar { grid-template-columns: minmax(0, 1fr); }
   /* Petit iPhone (320 px) : textes un cran plus petits là où la place manque (#2 #7 #8). */
@@ -824,7 +829,7 @@
 <div class="sticky">
   <label class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Chercher une carte" autocomplete="off" aria-label="Chercher une carte">
+    <input id="q" type="search" placeholder="Chercher une carte" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Chercher une carte">
     <button type="button" class="qx" id="qx" aria-label="Vider la recherche">✕</button>
   </label>
   <button type="button" class="ibtn js-fBtn" id="fBtn" aria-label="Filtres"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 2h14v2H1zM3 5h10v2H3zM5 8h6v2H5zM7 11h2v4H7z"/></svg><i class="badge" aria-hidden="true"></i></button>
@@ -1331,6 +1336,25 @@ function wireBinderFilters() { // un appui choisit, un second appui enlève le f
 }
 const tierOf = p => p < 0 ? 'pneg' : p < .15 ? 'plow' : p < .3 ? 't1' : p < .5 ? 't2' : 't3';
 const speedOf = d => d <= 14 ? 'fast' : d <= 45 ? 'mid' : 'slow';
+// Podium : trois classements au choix (marge %, prix de vente, marge en €), retenu pendant la session et d'une session à l'autre.
+const PODS = { pct: ['Marge %', 'Plus belles marges'], vente: ['Prix de vente', 'Ventes les plus chères'], eur: ['Marge en €', 'Plus grosses marges'] };
+let podMode = 'pct'; try { const m = localStorage.getItem('podium'); if (PODS[m]) podMode = m; } catch (e) {}
+const podVal = (x, m) => m === 'vente' ? num(x.r[C.vente]) : m === 'eur' ? num(x.r[C.marge]) : num(x.r[C.total]) ? num(x.r[C.marge]) / num(x.r[C.total]) * 100 : 0;
+function podiumPanel(sold) {
+  if (!sold.length) return '';
+  return `<div class="panel" id="podPanel">${podiumInner(sold)}</div>`;
+}
+function podiumInner(sold) {
+  const top = [...sold].sort((a, b) => podVal(b, podMode) - podVal(a, podMode)).slice(0, 3);
+  const face = x => { const d = dexOf(wizNameOf(x.r[C.img]), x.r[C.name]);
+    return d ? `<img class="sprite" src="${sprite(d, isShiny(x.r[C.name]))}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
+  const show = x => { const v = podVal(x, podMode), sg = v >= 0 ? '+' : '';
+    return podMode === 'vente' ? money(v, 0) : podMode === 'eur' ? sg + money(v, 0) : sg + Math.round(v) + ' %'; };
+  return `<h3>${PODS[podMode][1]}</h3>
+    <div class="podSel" role="group" aria-label="Classement du podium">${Object.entries(PODS).map(([k, [t]]) => `<button type="button" data-pod="${k}" aria-pressed="${k === podMode}" class="${k === podMode ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="podium">${[top[1], top[0], top[2]].map((x, i) => x ? `<button class="pod p${[2, 1, 3][i]}" data-edit="${esc(x.uid)}">
+      <span class="podFace">${face(x)}</span><span class="podName">${esc(x.r[C.name])}</span><b>${show(x)}</b><span class="step">${[2, 1, 3][i]}</span></button>` : '<span></span>').join('')}</div>`;
+}
 function stats() {
   const R = analysed();
   const sold = R.filter(x => x.sold), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
@@ -1365,9 +1389,6 @@ function stats() {
   const undated = sold.length - dated.length;
   // En-tête : bénéfice total, chiffre d'affaires, taux de marge ; podium des 3 plus belles marges.
   const benef = sumOf(sold, C.marge), ca = sumOf(sold, C.vente), soldCost = sumOf(sold, C.total);
-  const top = [...sold].sort((a, b) => num(b.r[C.marge]) - num(a.r[C.marge])).slice(0, 3);
-  const face = x => { const d = dexOf(wizNameOf(x.r[C.img]), x.r[C.name]);
-    return d ? `<img class="sprite" src="${sprite(d, isShiny(x.r[C.name]))}" alt="">` : x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="">` : ''; };
   const chrono = months.slice().reverse(), best = Math.max(...months.map(m => m.marge));
 
   return `<button type="button" class="hero2" id="heroMarge" aria-label="Détail de la marge">
@@ -1376,8 +1397,7 @@ function stats() {
       <div class="h2row"><span><em>${sold.length}</em>ventes</span><span><em>${money(ca, 0)}</em>encaissés</span><span><em>${soldCost ? Math.round(benef / soldCost * 100) + ' %' : '–'}</em>de marge</span></div>
       <span class="h2go">Détail ›</span>
     </button>
-    ${top.length ? `<div class="panel"><h3>Plus belles ventes</h3><div class="podium">${[top[1], top[0], top[2]].map((x, i) => x ? `<button class="pod p${[2, 1, 3][i]}" data-edit="${esc(x.uid)}">
-      <span class="podFace">${face(x)}</span><span class="podName">${esc(x.r[C.name])}</span><b>${num(x.r[C.marge]) >= 0 ? '+' : ''}${money(num(x.r[C.marge]), 0)}</b><span class="step">${[2, 1, 3][i]}</span></button>` : '<span></span>').join('')}</div></div>` : ''}
+    ${podiumPanel(sold)}
     <div class="kpis">
       <div class="kpi"><small>Marge ce mois</small><b class="${thisMonth ? (thisMonth.marge < 0 ? 'neg' : 'pos') : ''}">${thisMonth ? money(thisMonth.marge, 0) : '–'}</b></div>
       <div class="kpi"><small>Délai moyen de vente</small><b>${avgDelay != null ? avgDelay + ' j' : '–'}</b></div>
@@ -1623,8 +1643,13 @@ function toast(msg) {
 }
 const fail = err => toast(String(err && err.message || err));
 
+// Podium : on change le contenu du panneau sans le recréer (pas de nouvelle animation d'entrée) ; la page en cache suit.
+document.addEventListener('click', e => { const b = e.target.closest('[data-pod]'); if (!b) return;
+  podMode = b.dataset.pod; try { localStorage.setItem('podium', podMode); } catch (x) {}
+  $('podPanel').innerHTML = podiumInner(analysed().filter(x => x.sold)); });
 let qTimer;
-$('qx').addEventListener('click', () => { $('q').value = ''; $('q').dispatchEvent(new Event('input')); $('q').focus(); });
+// La croix efface ET ferme le clavier (sur iPhone, garder le focus laissait le clavier ouvert sur une liste déjà complète) ; la liste est remise à jour tout de suite.
+$('qx').addEventListener('click', () => { clearTimeout(qTimer); $('q').value = ''; $('q').blur(); setFilter(filter === 'stats' || filter === 'marge' ? 'todo' : filter); });
 $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => setFilter(filter === 'stats' || filter === 'marge' ? 'todo' : filter), 120); });
 $('sugg').addEventListener('click', e => {
   if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; $('q').blur(); render(); }
