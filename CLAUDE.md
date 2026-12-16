@@ -33,6 +33,14 @@ Le propriétaire préfère que la session principale (Sonnet) joue le chef de pr
   - `rockstar` (Opus 5.5) : réservé aux gros chantiers et à la relecture du code en fin de journée.
   - `junior` (Haiku) : tâches vraiment faciles et mécaniques (texte, valeur, petite retouche) ; remonte au chef de projet si ça se complique.
   - `testeur` (Haiku) : harnais Playwright, comparaison de captures, scénarios ; ne corrige pas l'app.
+- **Pas de sous-agent pour une petite retouche** : sous une quinzaine de lignes, le chef de projet la fait lui-même
+  (un sous-agent coûte environ 65 000 tokens rien que pour démarrer). Déléguer seulement pour un travail assez gros ou
+  isolé, ou pour décharger le contexte principal ; `junior` / `testeur` (Haiku) pour le mécanique, `rockstar` (Opus) en dernier recours.
+- **Rapports courts** : toute consigne à un sous-agent demande un rapport de 15 lignes au plus (ce qui change, ce qui n'est
+  pas vérifié, les chiffres utiles), sans recopier de code ni de logs : le rapport revient dans le contexte principal.
+- **Une session par sujet** : quand le propriétaire change de chantier (autre issue, autre outil, autre sujet), le lui
+  rappeler en une phrase (« nouveau sujet : `/clear` ou une nouvelle session te fera économiser des tokens ») avant de continuer.
+  Le contexte relu à chaque message est le principal poste de consommation.
 - Toujours une référence d'abord : faire lancer le harnais par le `testeur` avant les changements.
 - Travaux en parallèle sur le même fichier : un worktree par sous-agent (`isolation: worktree`), chacun sur
   une zone distincte (ex. `<style>` pour le designer, `<script>` pour le dev), puis fusion par le chef de projet.
