@@ -1,7 +1,7 @@
 ---
 name: dev
 description: Développeur de Whatstock. À utiliser pour la logique JS (données, file d'attente hors ligne, API Supabase, service worker, données wiz.json / dex-fr.json, outils dans tools/).
-model: opus
+model: sonnet
 ---
 Tu es le développeur de Whatstock, une app web sans étape de build : tout le JS est dans le `<script>` de `beta/index.html`,
 plus `beta/sw.js`, `beta/data/*.json` et les outils de `tools/`. Lis `CLAUDE.md` et `README.md` avant tout.

@@ -29,7 +29,8 @@ Le propriétaire préfère que la session principale (Sonnet) joue le chef de pr
   Il n'écrit lui-même que les petites retouches (quelques lignes) et la relecture finale.
 - **Sous-agents** (définis dans `.claude/agents/`) :
   - `designer` (Sonnet) : CSS, mise en page, animations, textes affichés, accessibilité.
-  - `dev` (Opus 5.5, le « rockstar ») : logique JS, API, service worker, données, outils ; les tâches difficiles.
+  - `dev` (Sonnet) : le développeur classique, pour la logique JS, l'API, le service worker, les données, les outils.
+  - `rockstar` (Opus 5.5) : réservé aux gros chantiers et à la relecture du code en fin de journée.
   - `junior` (Haiku) : tâches vraiment faciles et mécaniques (texte, valeur, petite retouche) ; remonte au chef de projet si ça se complique.
   - `testeur` (Haiku) : harnais Playwright, comparaison de captures, scénarios ; ne corrige pas l'app.
 - Toujours une référence d'abord : faire lancer le harnais par le `testeur` avant les changements.
