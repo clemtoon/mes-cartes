@@ -26,9 +26,6 @@ tools/compare.mjs            comparaison de deux passages du harnais (textes et 
 Les deux parlent à la même base Supabase. Chaque canal garde sa propre copie des fichiers : la beta doit rester
 autonome sous `/beta/` (portée de son service worker).
 
-La branche `beta` du dépôt (sur `origin`) est un miroir du dossier `beta/` : chaque publication de la beta y ajoute un
-commit dont l'arborescence est le contenu de `beta/`.
-
 ### Caches hors ligne séparés
 
 L'app et la beta sont sur la même origine, donc partagent le même stockage de caches du navigateur. Chaque service worker

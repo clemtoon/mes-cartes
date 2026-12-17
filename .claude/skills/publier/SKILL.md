@@ -1,11 +1,10 @@
 ---
 name: publier
-description: Publier la beta de Whatstock (dossier beta/) — version et cache à jour, harnais vérifié, commit « Beta : … » poussé sur main, puis miroir sur la branche beta. À utiliser quand le propriétaire dit « publie », « pousse sur la beta », « mets en ligne la beta ».
+description: Publier la beta de Whatstock (dossier beta/) — version et cache à jour, harnais vérifié, commit « Beta : … » poussé sur main. À utiliser quand le propriétaire dit « publie », « pousse sur la beta », « mets en ligne la beta ».
 ---
 # Publier la beta
 
 GitHub Pages sert `main` : la beta est en ligne dès que `main` contient le nouveau `beta/`.
-La branche `beta` est un miroir du dossier `beta/` : à chaque publication, un commit dont l'arbre est exactement `beta/`.
 
 Arrête-toi et demande au propriétaire si une étape échoue ; ne force jamais un push (`--force`), ne réécris pas l'historique.
 
@@ -38,14 +37,6 @@ suivi des lignes d'attribution demandées par l'environnement. Pas d'identifiant
   relancer l'étape 3 si `beta/` a bougé, puis pousser.
 - Pousser aussi la branche de session si on travaille sur une branche `claude/…`.
 
-## 6. Miroir sur la branche beta
-```bash
-git fetch origin beta
-C=$(git commit-tree HEAD:beta -p origin/beta -m "<même message que le commit>")
-git push origin "$C:refs/heads/beta"
-```
-Vérifier : `git rev-parse origin/beta^{tree}` (après `git fetch origin beta`) = `git rev-parse HEAD:beta`.
-
-## 7. Compte rendu
+## 6. Compte rendu
 Version publiée (`beta-N`), cache changé ou non, résultat du harnais et différences expliquées, adresses :
 beta `https://clemtoon.github.io/mes-cartes/beta/`. Rappeler que rien n'a été testé sur un vrai iPhone.

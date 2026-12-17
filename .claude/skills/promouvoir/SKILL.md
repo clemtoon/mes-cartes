@@ -43,7 +43,7 @@ Ne PAS copier `beta/sw.js` tel quel (voir étape 4).
 
 ## 6. Publier
 Commit `App : <ce que la beta apporte, en effets visibles>` + lignes d'attribution de l'environnement ;
-`git push origin HEAD:main` (avance rapide). La branche miroir `beta` ne change pas (sauf si `beta/` a changé).
+`git push origin HEAD:main` (avance rapide).
 
 ## 7. Compte rendu
 Version publiée, adresse `https://clemtoon.github.io/mes-cartes/`, différences constatées. Rappeler que l'app installée se
