@@ -130,7 +130,7 @@
   /* Feuille d'ajout (le + rond est dans la barre d'onglets du bas, voir .tabbar) : fond et feuille (z 20/21) passent au-dessus de la barre (z 10). */
   .backdrop { position: fixed; inset: 0; background: rgba(27,20,48,.6); opacity: 0; pointer-events: none; transition: .2s; z-index: 20; touch-action: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--creme); z-index: 21; border-top: 4px solid var(--ink);
-           padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.9,.3,1), visibility 0s .25s; visibility: hidden; /* fermée = invisible : sinon, clavier iOS ouvert (recherche), le bord de la fiche remontait derrière le clavier (#23) */
+           padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .2s cubic-bezier(.2,.9,.3,1), visibility 0s .2s; visibility: hidden; /* fermée = invisible : sinon, clavier iOS ouvert (recherche), le bord de la fiche remontait derrière le clavier (#23) */
            display: grid; gap: 10px; max-height: 92vh; overflow-y: auto;
            box-shadow: inset 0 0 0 3px var(--creme), inset 0 0 0 5px var(--coque);
            overscroll-behavior: contain; } /* le défilement de la fiche ne passe pas à la page derrière */
@@ -477,7 +477,7 @@
   .search input:placeholder-shown + .qx { display: none; }
   .mode button { min-height: 46px; }
   .refresh { width: 44px; height: 44px; }
-  #sugg button { min-height: 40px; }
+  #sugg button { min-height: 44px; }
   .back { min-height: 44px; }
   .field, .chk span { height: 52px; }
   select.field { background-position: calc(100% - 17px) 22px, calc(100% - 12px) 22px; }
@@ -782,14 +782,14 @@
   /* iPhone : la barre du geste (≈34 px) rajoute de la hauteur ; on n en garde qu une part, les libellés restent au-dessus du trait. */
             margin: 0; padding: 3px 6px calc(3px + env(safe-area-inset-bottom) * .4); background: var(--coque2); border-top: 4px solid var(--ink); }
   /* Dans le binder aucun onglet n'est actif : « Binder » est le bouton de l'en-tête (le JS lui met .on). */
-  .tabbar .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; min-height: 38px; margin: 0; padding: 2px 0;
+  .tabbar .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 2px 0;
                  border: 3px solid transparent; border-radius: 10px; background: none; box-shadow: none; text-shadow: none; color: var(--creme); font: 8px/1 var(--pixel); position: static; }
   .tabbar .tab::before { display: none; }
   .tabbar .tab svg { width: 20px; height: 20px; }
   .tabbar button.tab.on { background: var(--a); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink); }
   .tabbar .tab:active { transform: translate(2px, 2px); box-shadow: none; }
   /* Le + rond (bouton A) : flottant en bas à droite, posé juste au-dessus de la barre (--bar = sa hauteur, safe area comprise). */
-  :root { --bar: calc(48px + env(safe-area-inset-bottom) * .4); }
+  :root { --bar: calc(54px + env(safe-area-inset-bottom) * .4); } /* 54 = onglets de 44 px (Fitts) + marges + trait du haut */
   .fab { position: fixed; right: 14px; bottom: calc(var(--bar) + 12px); z-index: 10; width: 56px; height: 56px; min-height: 0; padding: 0; border: 4px solid var(--ink); border-radius: 50%;
          background: var(--a); color: var(--creme); font: 22px/1 var(--pixel); box-shadow: 4px 4px 0 var(--ink); text-shadow: 2px 2px 0 var(--ink); }
   .fab:active { transform: translate(3px, 3px); box-shadow: none; }
@@ -825,6 +825,12 @@
   .inbox .ibP { grid-column: 1 / -1; margin: 2px 0 6px; font-size: 18px; line-height: 1; }
   .inbox .ibB { grid-column: 1 / -1; gap: 8px; } .inbox .btn { min-height: 44px; padding: 0; font-size: 11px; }
   .inbox .ibT { white-space: nowrap; }
+  /* Ergonomie au pouce : un retour de pression sur tous les boutons, et la suppression (destructrice) loin des actions courantes. */
+  .danger:active, .back:active, .chg:active, .qx:active { transform: translate(2px, 2px); }
+  .danger { transition: transform .08s; }
+  #delBtn { margin-top: 22px; border-top: 2px dashed var(--mauve); border-radius: 0; } /* écart + filet : un doigt qui vise « vendre » ne tombe pas sur « supprimer » */
+  /* Placé en dernier pour gagner la cascade : sous « réduire les animations », la feuille et le fond apparaissent sans glissement. */
+  @media (prefers-reduced-motion: reduce) { .sheet, .backdrop, .danger, .bfB, .tabbar .tab, .mode button, .chk span, .cond span, .chg { transition: none; } }
   @media (max-width: 340px) { .inbox .ibT { font-size: 8px; } .inbox .date { font-size: 17px; } }
 </style>
 </head>
