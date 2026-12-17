@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-74"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-75"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="img/icon-96.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -43,8 +43,9 @@
 
   /* En-tête */
   .hero { color: var(--creme); padding: calc(10px + env(safe-area-inset-top)) 14px 6px; } /* une seule ligne qui défile et disparaît ; seule la rangée recherche reste collée */
-  .hero h1 span:last-child { margin-left: .2em; }
+  .hero h1 span:last-of-type { margin-left: .2em; }
   .hero h1 { margin: 0; font: 14px/1.2 var(--pixel); text-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  #ver { margin-left: .5em; font: 8px var(--pixel); color: var(--creme); text-shadow: none; vertical-align: 1px; opacity: .8; } /* numéro de build : savoir quelle version l'iPhone affiche */
   .multi span:nth-child(5n+1) { color: #ff3b4e; } .multi span:nth-child(5n+2) { color: #b07cff; } .multi span:nth-child(5n+3) { color: #4fdc6a; }
   .multi span:nth-child(5n+4) { color: var(--jaune); } .multi span:nth-child(5n) { color: #45b4ff; }
   .brand { display: flex; align-items: center; gap: 8px; }
@@ -833,7 +834,7 @@
 <div class="hero">
   <div class="brand">
     <img src="img/icon-96.png" alt="">
-    <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span></h1><p id="sub">Chargement…</p></div>
+    <div><h1 class="multi" aria-label="Whatstock"><span>W</span><span>h</span><span>a</span><span>t</span><span>s</span><span>t</span><span>o</span><span>c</span><span>k</span><span>β</span><small id="ver"></small></h1><p id="sub">Chargement…</p></div>
     <button class="refresh" id="refresh" aria-label="Actualiser"><span class="pb"></span></button>
     <button class="refresh binderBtn" data-f="binder" aria-label="Mon binder"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h12v14H2z" fill="#1b1430"/><path d="M3 2h10v12H3z" fill="#e0245e"/><path d="M3 2h10v1H3z" fill="#ff6b8e"/><path d="M4 3h4v4H4z" fill="#1b1430"/><path class="ln" d="M5 4h2v2H5z" fill="#45b4ff"/><path d="M5 4h1v1H5z" fill="#fff"/><path d="M9 4h1v1H9z" fill="#ff4b4b"/><path class="lg" d="M11 4h1v1h-1z" fill="#2a5a30"/><path d="M9 6h3v1H9z" fill="#8c1238"/><path d="M4 8h8v4H4z" fill="#1b1430"/><path d="M5 9h6v2H5z" fill="#c9f2cf"/><path d="M5 9h6v1H5z" fill="#f6f1da"/></svg></button>
   </div>
@@ -929,6 +930,7 @@
 <script>
 window.onerror = (m, s, l, c) => { document.getElementById("sub").textContent = "Erreur JS : " + m + " (ligne " + l + ")"; };
 </script>
+<script>document.getElementById('ver').textContent = document.querySelector('meta[name=build]').content.replace('beta-', '');</script>
 <script>
 (() => { // portée privée : les variables de l'app ne fuient pas dans la page
 // Colonnes d'une ligne, dans l'ordre renvoyé par la base
