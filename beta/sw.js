@@ -59,6 +59,7 @@ async function cacheFirst(req) {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
+  if (req.headers.has('range')) return; // vérification de version de la page (2 Ko) : directe, sans recopier la page en cache
   const scope = new URL(self.registration.scope);
   if (url.origin === scope.origin && url.pathname.startsWith(scope.pathname)) {
     // Toutes les adresses de la page (avec #k=…, ?r=…) partagent la même entrée.
