@@ -1082,8 +1082,9 @@ const eur = v => (v === '' || v == null) ? '–' : money(num(v), /[.,]/.test(v) 
 let data = [];
 const subLine = () => { $('sub').textContent = `${rows.length} cartes · ${rows.filter(x => x.sold).length} vendus`
   + (outbox.length ? ` · ⏳ ${outbox.length} en attente` : ''); };
+let lastSig = ''; // empreinte de ce qui est affiché (cartes + boîte de réception)
 function load(values) {
-  data = values;
+  data = values; lastSig = JSON.stringify(values) + JSON.stringify(inbox);
   rows = values.slice(1).map(r => ({ r, uid: r[C.uid] || '', key: norm(r[C.name] + ' ' + (r[C.ref] || '')), sold: (r[C.vente] || '').trim() !== '', binder: !!(r[C.binder] || '').trim() }))
     .filter(x => x.key); // ligne 0 : en-tête des colonnes
   rows.forEach(x => x.tab = x.sold ? 'sold' : x.binder ? 'binder' : 'todo');
@@ -1137,6 +1138,8 @@ async function api(action, ...args) {
   return res.data;
 }
 function show(values) {
+  // Même contenu que la liste déjà affichée (cas courant à l'ouverture) : on évite de reconstruire ~300 cartes et de relancer leurs images.
+  if (rows.length && JSON.stringify(values) + JSON.stringify(inbox) === lastSig) return subLine();
   try { localStorage.setItem('rows', JSON.stringify(values)); } catch (e) {}
   load(values);
 }
@@ -2200,7 +2203,8 @@ try { cached = JSON.parse(localStorage.getItem('rows') || 'null'); if (cached) l
 // L'icône d'écran d'accueil garde l'ancienne page en mémoire : on compare la version publiée et on recharge si elle a changé.
 function checkUpdate() {
   const mine = document.querySelector('meta[name=build]').content;
-  fetch(location.pathname, { cache: 'no-cache' }).then(r => r.text()).then(t => {
+  // Seuls les 2 premiers Ko (la balise build est dans l'en-tête) : 190 Ko de moins à chaque ouverture / retour sur l'app. Le service worker laisse passer les requêtes Range.
+  fetch(location.pathname, { cache: 'no-cache', headers: { Range: 'bytes=0-2047' } }).then(r => r.text()).then(t => {
     const m = t.match(/<meta name="build" content="([^"]+)"/);
     if (m && m[1] !== mine) location.reload();
   }).catch(() => {});
