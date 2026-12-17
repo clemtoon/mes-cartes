@@ -609,7 +609,7 @@
   .hero2 small { font: 20px/1 'VT323', monospace; color: #c9bfe0; letter-spacing: .05em; text-transform: uppercase; }
   .hero2 > b { display: block; margin: 4px 0 12px; font: 30px/1.1 var(--pixel); color: #ffd23f; text-shadow: 3px 3px 0 #b8500f, 5px 5px 0 #000; white-space: nowrap;
     animation: pop .6s ease-out; } .hero2 > b.neg { color: #ff8a8a; }
-  .h2row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .h2row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .h2row span { padding: 7px 4px; border-radius: 8px; background: rgba(255,255,255,.08); text-align: center; font-size: 18px; color: #c9bfe0; line-height: 1; }
   .h2row em { display: block; font-style: normal; font-size: 24px; color: #fff; margin-bottom: 3px; white-space: nowrap; }
   .h2ball { position: absolute; right: -26px; top: -26px; width: 110px; height: 110px; border-radius: 50%; opacity: .16; border: 8px solid #fff;
@@ -1315,6 +1315,11 @@ function inPeriod(day) {
 const afOk = x => (!af.set || setOf(x) === af.set) && (!af.kind || kindOf(x) === af.kind)
   && (!af.cond || (x.r[C.cond] || '') === af.cond) && inPeriod(parseDay(x.r[x.sold ? C.soldOn : C.date]));
 const analysed = () => rows.filter(afOk);
+// Période des ventes (30 j / 12 mois / tout), propre aux stats de ventes : le stock n'est pas filtré. Gardée d'une session à l'autre.
+const SPS = { 30: ['30 j', 30], 365: ['12 mois', 365], '': ['Tout'] };
+let sp = ''; try { const m = localStorage.getItem('whatstock-periode'); if (m in SPS) sp = m; } catch (e) {}
+const soldOf = R => R.filter(x => { if (!x.sold) return false; if (!sp) return true; const d = parseDay(x.r[C.soldOn]); return !!d && (new Date() - d) / 864e5 <= SPS[sp][1]; }); // vente sans date : écartée dès qu'une période est choisie
+const spBar = () => `<div class="podSel" role="group" aria-label="Période des ventes">${Object.entries(SPS).map(([k, [t]]) => `<button type="button" data-sp="${k}" aria-pressed="${k === sp}" class="${k === sp ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 // Barre de filtres repliable : st = valeurs choisies, fields = [clé, libellé, choix « tous », [[valeur, texte]…]].
 function filtersBar(st, fields, note) {
   const n = Object.values(st).filter(Boolean).length;
@@ -1380,7 +1385,7 @@ function podiumInner(sold) {
 }
 function stats() {
   const R = analysed();
-  const sold = R.filter(x => x.sold), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
+  const sold = soldOf(R), dated = sold.filter(x => parseDay(x.r[C.soldOn]));
   // Marge par mois de vente, 12 derniers mois avec au moins une vente.
   const byMonth = new Map();
   dated.forEach(x => {
@@ -1414,10 +1419,10 @@ function stats() {
   const benef = sumOf(sold, C.marge), ca = sumOf(sold, C.vente), soldCost = sumOf(sold, C.total);
   const chrono = months.slice().reverse(), best = Math.max(...months.map(m => m.marge));
 
-  return `<button type="button" class="hero2" id="heroMarge" aria-label="Détail de la marge">
+  return (sold.length ? '' : '<p class="empty">Aucune vente sur cette période.</p>') + `<button type="button" class="hero2" id="heroMarge" aria-label="Détail de la marge">
       <i class="h2ball" aria-hidden="true"></i>
       <small>Bénéfice total</small><b class="${benef < 0 ? 'neg' : ''}">${money(benef, 0)}</b>
-      <div class="h2row"><span><em>${sold.length}</em>ventes</span><span><em>${money(ca, 0)}</em>encaissés</span><span><em>${soldCost ? Math.round(benef / soldCost * 100) + ' %' : '–'}</em>de marge</span></div>
+      <div class="h2row"><span><em>${money(soldCost, 0)}</em>investis</span><span><em>${money(ca, 0)}</em>encaissés</span><span><em>${sold.length}</em>ventes</span><span><em>${soldCost ? Math.round(benef / soldCost * 100) + ' %' : '–'}</em>rendement (ROI)</span></div>
       <span class="h2go">Détail ›</span>
     </button>
     ${podiumPanel(sold)}
@@ -1459,9 +1464,8 @@ function stats() {
 
 // Page Marge : ouverte depuis les KPI de marge de l'en-tête.
 function margeView() {
-  const R = analysed();
-  const sold = R.filter(x => x.sold);
-  if (!sold.length) return `<p class="empty">${rows.some(x => x.sold) ? 'Aucune vente avec ces filtres.' : 'Aucune vente pour l\'instant.'}</p>`;
+  const sold = soldOf(analysed());
+  if (!sold.length) return `<p class="empty">${rows.some(x => x.sold) ? 'Aucune vente avec ces filtres ou sur cette période.' : 'Aucune vente pour l\'instant.'}</p>`;
   const sum = (list, col) => list.reduce((s, x) => s + num(x.r[col]), 0);
   const pct = (m, c) => c ? (m / c * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '–';
   const ca = sum(sold, C.vente), cost = sum(sold, C.total), marge = sum(sold, C.marge);
@@ -1514,7 +1518,7 @@ const listCache = new Map(); let cacheRows = null;
 function showList(build) {
   const l = $('list'), q = norm($('q').value);
   if (cacheRows !== rows) { listCache.clear(); cacheRows = rows; delete l.dataset.ck; }
-  const ck = [filter, q, filter === 'binder' ? JSON.stringify(bf) : '', filter !== 'binder' ? JSON.stringify(af) : '',
+  const ck = [filter, q, filter === 'binder' ? JSON.stringify(bf) : '', filter !== 'binder' ? JSON.stringify(af) : '', sp,
     dexInfo.length, wizByPath.size, Object.keys(setNames).length].join('|');
   if (l.dataset.ck === ck) return;
   if (l.dataset.ck) { const fr = document.createDocumentFragment(); fr.append(...l.childNodes); listCache.set(l.dataset.ck, fr); if (listCache.size > 8) listCache.delete(listCache.keys().next().value); }
@@ -1527,7 +1531,7 @@ function render() {
   if (!localStorage.getItem('key')) return gate(); // tant qu'il n'y a pas de clé, l'écran d'accès reste affiché
   if (filter === 'stats' || filter === 'marge') {
     $('sugg').innerHTML = ''; $('info').textContent = '';
-    showList(l => { l.innerHTML = filter === 'stats' ? statFilters() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + statFilters() + margeView();
+    showList(l => { l.innerHTML = filter === 'stats' ? spBar() + statFilters() + stats() + `<button class="btn" id="export" type="button">Exporter mes cartes (CSV)</button>` : '<button class="back" id="back">‹ Retour</button>' + spBar() + statFilters() + margeView();
     wireFilters(af);
     if (filter === 'marge') $('back').addEventListener('click', () => setFilter('stats'));
     else { $('export').addEventListener('click', exportCsv); $('heroMarge').addEventListener('click', () => setFilter('marge')); }
@@ -1669,7 +1673,10 @@ const fail = err => toast(String(err && err.message || err));
 // Podium : on change le contenu du panneau sans le recréer (pas de nouvelle animation d'entrée) ; la page en cache suit.
 document.addEventListener('click', e => { const b = e.target.closest('[data-pod]'); if (!b) return;
   podMode = b.dataset.pod; try { localStorage.setItem('podium', podMode); } catch (x) {}
-  $('podPanel').innerHTML = podiumInner(analysed().filter(x => x.sold)); });
+  $('podPanel').innerHTML = podiumInner(soldOf(analysed())); });
+// Période : change le réglage et reconstruit (la clé de cache contient la période).
+document.addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (!b) return;
+  sp = b.dataset.sp; try { localStorage.setItem('whatstock-periode', sp); } catch (x) {} render(); });
 let qTimer;
 // La croix efface ET ferme le clavier (sur iPhone, garder le focus laissait le clavier ouvert sur une liste déjà complète) ; la liste est remise à jour tout de suite.
 $('qx').addEventListener('click', () => { clearTimeout(qTimer); $('q').value = ''; $('q').blur(); setFilter(filter === 'stats' || filter === 'marge' ? 'todo' : filter); });
