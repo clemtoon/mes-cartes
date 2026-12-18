@@ -1,0 +1,138 @@
+#info: 9 cartes · coût total 373,50 €
+#list:
+Lugia
+Neo Genesis · n°9
+Vendu
+Holo
+NM
+Avr 26 → Mai 26 · 51 j
+✎
+Achat
+90,00 €
+Frais
+9,00 €
+Total
+99,00 €
+Vendu
+150,00 €
+Marge
+51,00 €
+Marge %
+51,5%
+Tortank
+B1-2
+Set de Base · n°2
+Vendu
+Holo
+NM
+Janv 26 → Janv 26 · 15 j
+✎
+Achat
+40,00 €
+Frais
+6,00 €
+Total
+46,00 €
+Vendu
+80,00 €
+Marge
+34,00 €
+Marge %
+73,9%
+Alakazam
+B1-1
+Set de Base · n°1
+Vendu
+Holo
+EX
+Févr 26 → Mars 26 · 33 j
+✎
+Achat
+70,00 €
+Frais
+7,50 €
+Total
+77,50 €
+Vendu
+60,00 €
+Marge
+-17,50 €
+Marge %
+-22,6%
+Leveinard
+B1-3
+Set de Base · n°3
+Vendu
+Holo
+EX
+Oct 26 → Déc 26 · 56 j
+✎
+Achat
+25,00 €
+Frais
+4,50 €
+Total
+29,50 €
+Vendu
+60,00 €
+Marge
+30,50 €
+Marge %
+103,4%
+Léviator
+B1-6
+Set de Base · n°6
+Vendu
+Holo
+LP
+Juil 26 → Août 26 · 46 j
+✎
+Achat
+55,00 €
+Frais
+6,80 €
+Total
+61,80 €
+Vendu
+50,00 €
+Marge
+-11,80 €
+Marge %
+-19,1%
+Entei
+Neo Revelation · n°6
+Vendu
+Holo
+MT
+Sept 26 → Nov 26 · 46 j
+✎
+Achat
+35,00 €
+Frais
+6,00 €
+Total
+41,00 €
+Vendu
+41,00 €
+Marge
+0,00 €
+Marge %
+0,0%
+Mew
+Wizards Black Star Promos · n°9
+Vendu
+NM
+Août 26 → Oct 26 · 48 j
+✎
+Achat
+8,00 €
+Frais
+4,00 €
+Total
+12,00 €
+Vendu
+30,00 €
+Marge
+18,00 €
+Marge %
+150,0%

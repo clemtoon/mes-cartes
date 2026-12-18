@@ -1,0 +1,26 @@
+#formTitle: Modifier la carte · B1-4
+#lotN = 
+#lotPrix = 
+#lotFrais = 
+#lotFdp = 
+name = Dracaufeu
+#pq = 
+ed1 = [ ]
+holo = [x]
+binder = [ ]
+cond = [ ] MT
+cond = [ ] NM
+cond = [x] EX
+cond = [ ] GD
+cond = [ ] LP
+cond = [ ] PL
+cond = [ ] PO
+achat = 180
+frais = 5
+fdp = 4
+date = 2026-12-02
+platform = Vinted
+seller = jean42
+note = Petite rayure au dos
+vente = 
+soldOn = 
