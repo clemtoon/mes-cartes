@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-83"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-84"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="img/icon-96.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -1342,17 +1342,22 @@ const statFilters = (note = 'Ventes filtrées par date de vente, stock par date 
   ['cond', 'Etat', 'Tous', CONDS.map(([c, t]) => [c, c + ' · ' + t])]], note);
 // Binder : rareté (liste Wizards), holo, ED1 et type de la carte (Plante, Feu…).
 const bf = { rar: '', holo: '', ed1: '', type: '' };
+let bStats = false; // page Stats du binder (à la place des pages de cartes)
 const ED1_SETS = new Set(['base1', 'base2', 'base3', 'base5', 'neo1', 'neo2', 'neo3', 'neo4']); // séries Wizards imprimées en Édition 1
 const RARITY = [['H', 'Rare holo'], ['R', 'Rare'], ['U', 'Peu commune'], ['C', 'Commune'], ['P', 'Promo']];
 const TCG_TYPE = { G: 'Plante', R: 'Feu', W: 'Eau', L: 'Électrique', P: 'Psy', F: 'Combat', D: 'Obscurité', M: 'Métal', N: 'Dragon', C: 'Incolore', T: 'Dresseur', E: 'Énergie' };
 const tcgType = x => (wizBySetNum.get(setNum(x.r[C.img]).join('/')) || {}).t || ''; // '' tant que la liste Wizards n'est pas chargée
 const binderOk = x => (!bf.rar || (wizByPath.get(x.r[C.img]) || {}).rar === bf.rar) && (!bf.type || tcgType(x) === bf.type)
   && (!bf.holo || (x.r[C.holo] ? 'x' : '-') === bf.holo) && (!bf.ed1 || (x.r[C.ed1] ? 'x' : '-') === bf.ed1);
-const binderFilters = () => { const tg = (k, v, t, cls = '') => `<button type="button" class="bfB${cls}${bf[k] === v ? ' on' : ''}" data-bk="${k}" data-bv="${v}" aria-pressed="${bf[k] === v}">${t}</button>`;
-  return `<div class="bfBar"><div class="bfRow">${RARITY.map(([v, t], i) => tg('rar', v, ['★ Holo', '★ Rare', '◆ Peu', '● Com.', 'Promo'][i], ' rar')).join('')}</div>
+const binderFilters = () => { if (bStats) return '<button type="button" class="back" id="bsBack">‹ Retour au binder</button>';
+  const tg = (k, v, t, cls = '') => `<button type="button" class="bfB${cls}${bf[k] === v ? ' on' : ''}" data-bk="${k}" data-bv="${v}" aria-pressed="${bf[k] === v}">${t}</button>`;
+  return `<div class="bfBar"><div class="bfRow"><button type="button" class="bfB" id="bsBtn">Stats du binder</button></div><div class="bfRow">${RARITY.map(([v, t], i) => tg('rar', v, ['★ Holo', '★ Rare', '◆ Peu', '● Com.', 'Promo'][i], ' rar')).join('')}</div>
     <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="img/ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
     <select class="field" id="bfType" aria-label="Type"><option value="">Tous les types</option>${[...TYPE_ORDER].filter(t => TCG_TYPE[t]).map(t => `<option value="${t}"${bf.type === t ? ' selected' : ''}>${TCG_TYPE[t]}</option>`).join('')}</select></div></div>`; };
 function wireBinderFilters() { // un appui choisit, un second appui enlève le filtre
+  const bs = (id, v) => $(id) && $(id).addEventListener('click', () => { bStats = v; render(); scrollTo(0, 0); });
+  bs('bsBtn', true); bs('bsBack', false);
+  if (bStats) return;
   document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', () => { bf[b.dataset.bk] = bf[b.dataset.bk] === b.dataset.bv ? '' : b.dataset.bv; render(); }));
   $('bfType').addEventListener('change', e => { bf.type = e.target.value; render(); });
 }
@@ -1515,7 +1520,7 @@ const listCache = new Map(); let cacheRows = null;
 function showList(build) {
   const l = $('list'), q = norm($('q').value);
   if (cacheRows !== rows) { listCache.clear(); cacheRows = rows; delete l.dataset.ck; }
-  const ck = [filter, q, filter === 'binder' ? JSON.stringify(bf) : '', filter !== 'binder' ? JSON.stringify(af) : '',
+  const ck = [filter, q, filter === 'binder' ? JSON.stringify(bf) + bStats : '', filter !== 'binder' ? JSON.stringify(af) : '',
     dexInfo.length, wizByPath.size, Object.keys(setNames).length].join('|');
   if (l.dataset.ck === ck) return;
   if (l.dataset.ck) { const fr = document.createDocumentFragment(); fr.append(...l.childNodes); listCache.set(l.dataset.ck, fr); if (listCache.size > 8) listCache.delete(listCache.keys().next().value); }
@@ -1550,12 +1555,12 @@ function render() {
 
   const cost = shown.reduce((s, x) => s + num(x.r[C.total]), 0);
   $('info').innerHTML = `${shown.length} carte${shown.length > 1 ? 's' : ''} · coût total ${money(cost)}`;
-  showList(l => { l.innerHTML = filter === 'binder' ? binderFilters() + binderView(shown, !q && !Object.values(bf).some(Boolean))
+  showList(l => { l.innerHTML = filter === 'binder' ? binderFilters() + (bStats ? binderStats() : binderView(shown, !q && !Object.values(bf).some(Boolean)))
     : (filter === 'sold' ? statFilters('Filtrées par date de vente.') : statFilters('Filtrées par date d\'achat.') + inboxHtml()) + (shown.map(card).join('') || `<div class="empty"><span class="zzWrap"><img class="zz" src="${sprite(143)}" alt=""><i>z</i><i>z</i><i>Z</i></span>Aucune carte</div>`);
   if (filter !== 'binder') wireFilters(af);
   if (filter === 'binder') {
     wireBinderFilters();
-    document.querySelectorAll('[data-miss]').forEach(b => b.addEventListener('click', () => { // carte manquante : l'ajouter au binder
+    if (!bStats) document.querySelectorAll('[data-miss]').forEach(b => b.addEventListener('click', () => { // carte manquante : l'ajouter au binder
       openSheet(true); el.name.value = DEX[b.dataset.miss - 1]; el.name.dispatchEvent(new Event('input'));
     }));
   }
@@ -1644,6 +1649,21 @@ function binderView(list, missing) {
           p.cards.map(c => c.x ? pocket(c.x) : missPocket(c.miss)).join('') + '<span class="pocket emptyP"></span>'.repeat(9 - p.cards.length)}</div><div class="bPageNo">${p.t && TCG_TYPE[p.t] ? TCG_TYPE[p.t] + ' · ' : ''}page ${++pageNo} / ${total}</div></section>`).join('')}`;
     }).join('')
   }</div>`;
+}
+
+// Stats du binder : complétion du Pokédex (251), chiffres clés et plus grosses cartes (par prix d'achat : pas de cote en ligne ici).
+function binderStats() {
+  const all = rows.filter(x => x.tab === 'binder');
+  if (!all.length) return '<p class="empty">Aucune carte</p>';
+  const dexs = new Set(all.map(x => dexOf(wizNameOf(x.r[C.img]), x.r[C.name])).filter(Boolean));
+  const g1 = [...dexs].filter(d => d <= 151).length, g2 = dexs.size - g1;
+  const bar = (t, n, m) => `<div class="hb" style="grid-template-columns:minmax(0,1fr) 62px;height:auto;padding:4px 0"><span><span class="hbN">${t}</span><span class="hbTrack"><span class="hbBar" style="display:block;width:${n / m * 100}%"></span></span></span><b class="hbV">${Math.round(n / m * 100)} %</b></div>`;
+  const top = [...all].sort((a, b) => num(b.r[C.total]) - num(a.r[C.total])).slice(0, 5), max = Math.max(1, num(top[0].r[C.total]));
+  const kpi = (t, v) => `<div class="kpi"><small>${t}</small><b>${v}</b></div>`;
+  return `<div class="kpis">${kpi('Cartes', all.length)}${kpi('Valeur d\'achat', money(all.reduce((s, x) => s + num(x.r[C.total]), 0), 0))}${kpi('Pokémon', dexs.size + ' / 251')}</div>
+    <div class="panel"><h3>Complétion du Pokédex</h3>${bar('Total', dexs.size, 251)}${bar('Kanto · Génération 1', g1, 151)}${bar('Johto · Génération 2', g2, 100)}
+      <p>${all.filter(x => x.r[C.ed1]).length} en Édition 1 · ${all.filter(x => x.r[C.holo]).length} holo</p></div>
+    <div class="panel"><h3>Plus grosses cartes</h3>${top.map(x => `<button class="hb" data-edit="${esc(x.uid)}">${x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span></span>'}<span><span class="hbN">${esc(x.r[C.name])}</span><span class="hbTrack"><span class="hbBar" style="display:block;width:${num(x.r[C.total]) / max * 100}%"></span></span></span><b class="hbV">${money(num(x.r[C.total]), 0)}</b></button>`).join('')}</div>`;
 }
 
 // Copie de toutes les cartes en CSV (Excel, Numbers ou tout tableur) : la sauvegarde que l'on garde soi-même.

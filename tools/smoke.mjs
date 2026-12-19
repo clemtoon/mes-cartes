@@ -184,6 +184,11 @@ await step('onglet binder', async () => {
     await page.click(tab('binder')); await wait(300); // et on y retourne pour la suite du scénario
   }
 });
+await step('stats du binder', async () => { // seulement la beta qui l'a
+  if (!(await page.locator('#bsBtn').count())) return;
+  await page.click('#bsBtn'); await dump('binder-stats'); await page.click('#bsBack');
+  if (!(await page.locator('.bPage').count())) throw new Error('retour au binder sans pages');
+});
 await step('retour todo', async () => {
   await leaveInput();
   await page.click(NEW ? tab('todo') : tab('binder')); await dump('todo-back');
