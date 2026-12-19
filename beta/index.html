@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="beta-86"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="beta-87"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock β</title>
 <link rel="icon" href="img/icon-96.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -582,6 +582,14 @@
     background: radial-gradient(circle at 34% 32%, #d4f3ff 0 14%, #39b6ff 30%, #0a5fb8 75%); animation: lens 3s ease-in-out infinite; }
   @keyframes lens { 50% { filter: brightness(1.35); } }
   .dexTop .led { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #4a060a; margin-top: 2px; }
+  /* Page Stats : un écran du Pokédex (vert LCD sur fond sombre) */
+  .dexS { color: #9bbc0f; font: 20px/1.2 'VT323', monospace; } .dexS h3 { margin: 14px 0 6px; font: 9px/1.4 var(--pixel); text-transform: uppercase; }
+  .dsKpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; } .dsKpi small { display: block; font-size: 16px; opacity: .8; } .dsKpi b { font-weight: 400; font-size: 24px; white-space: nowrap; }
+  .dsBar { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 8px; } .dsBar b { font-weight: 400; }
+  .dsBar i { grid-column: 1 / -1; height: 12px; border: 2px solid #306230; } .dsBar u { display: block; height: 100%; min-width: 2px; background: #9bbc0f; }
+  .dsTop { display: grid; grid-template-columns: 18px 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+  .dsTop em { font-style: normal; opacity: .7; } .dsTop span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dsSp { width: 48px; height: 48px; image-rendering: pixelated; } .dsCard { height: 48px; width: auto; margin: auto; display: block; border-radius: 3px; }
   .dexStats { position: absolute; top: 8px; right: 12px; z-index: 1; min-height: 44px; min-width: 76px; padding: 6px 12px; font-size: 11px; } /* centré entre le bord (3 px) et la barre noire (58 px) */
   .dexTop .led.g { animation: blink 1.6s steps(1) infinite; } @keyframes blink { 50% { opacity: .35; } }
   .bTab { border-radius: 8px; background: #9bbc0f; color: #0f380f; border: 6px solid #d9d9dc; box-shadow: inset 0 0 0 2px #306230, 0 3px 0 #4a060a;
@@ -1350,7 +1358,7 @@ const TCG_TYPE = { G: 'Plante', R: 'Feu', W: 'Eau', L: 'Électrique', P: 'Psy', 
 const tcgType = x => (wizBySetNum.get(setNum(x.r[C.img]).join('/')) || {}).t || ''; // '' tant que la liste Wizards n'est pas chargée
 const binderOk = x => (!bf.rar || (wizByPath.get(x.r[C.img]) || {}).rar === bf.rar) && (!bf.type || tcgType(x) === bf.type)
   && (!bf.holo || (x.r[C.holo] ? 'x' : '-') === bf.holo) && (!bf.ed1 || (x.r[C.ed1] ? 'x' : '-') === bf.ed1);
-const binderFilters = () => { if (bStats) return '<button type="button" class="back" id="bsBack">‹ Retour au binder</button>';
+const binderFilters = () => { if (bStats) return '';
   const tg = (k, v, t, cls = '') => `<button type="button" class="bfB${cls}${bf[k] === v ? ' on' : ''}" data-bk="${k}" data-bv="${v}" aria-pressed="${bf[k] === v}">${t}</button>`;
   return `<div class="bfBar"><div class="bfRow">${RARITY.map(([v, t], i) => tg('rar', v, ['★ Holo', '★ Rare', '◆ Peu', '● Com.', 'Promo'][i], ' rar')).join('')}</div>
     <div class="bfRow">${tg('ed1', 'x', '<img class="ed1in" src="img/ed1.png" alt="Édition 1">')}${tg('holo', 'x', 'Holo', ' h')}
@@ -1595,6 +1603,7 @@ function holoTwins() {
 }
 const GEN = { g1: ['Génération 1', 'Kanto', 151], g2: ['Génération 2', 'Johto', 100], tr: ['Dresseurs et énergies', '', 0] };
 // missing : montrer en grisé les Pokémon qui n'ont encore aucune carte (seulement sans recherche ni filtre).
+const DEXTOP = '<div class="dexTop" aria-hidden="true"><i class="lens"></i><i class="led r"></i><i class="led y"></i><i class="led g"></i></div>';
 function binderView(list, missing) {
   if (!list.length && !missing) return '<p class="empty">Aucune carte</p>';
   const groups = {};
@@ -1639,7 +1648,7 @@ function binderView(list, missing) {
   });
   const total = sections.reduce((s, x) => s + x.pages.length, 0);
   let pageNo = 0;
-  return `<div class="binder"><div class="dexTop" aria-hidden="true"><i class="lens"></i><i class="led r"></i><i class="led y"></i><i class="led g"></i></div><button type="button" class="bfB dexStats" id="bsBtn">Stats</button>${
+  return `<div class="binder">${DEXTOP}<button type="button" class="bfB dexStats" id="bsBtn">Stats</button>${
     sections.map(({ g, cards, pages }) => {
       const nb = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
       // Nombre de Pokémon différents sur le total de la génération.
@@ -1655,16 +1664,19 @@ function binderView(list, missing) {
 // Stats du binder : complétion du Pokédex (251), chiffres clés et plus grosses cartes (par prix d'achat : pas de cote en ligne ici).
 function binderStats() {
   const all = rows.filter(x => x.tab === 'binder');
-  if (!all.length) return '<p class="empty">Aucune carte</p>';
+  if (!all.length) { bStats = false; return binderView([], false); } // pas de retour possible sans carte
   const dexs = new Set(all.map(x => dexOf(wizNameOf(x.r[C.img]), x.r[C.name])).filter(Boolean));
   const g1 = [...dexs].filter(d => d <= 151).length, g2 = dexs.size - g1;
-  const bar = (t, n, m) => `<div class="hb" style="grid-template-columns:minmax(0,1fr) 62px;height:auto;padding:4px 0"><span><span class="hbN">${t}</span><span class="hbTrack"><span class="hbBar" style="display:block;width:${n / m * 100}%"></span></span></span><b class="hbV">${Math.round(n / m * 100)} %</b></div>`;
-  const top = [...all].sort((a, b) => num(b.r[C.total]) - num(a.r[C.total])).slice(0, 5), max = Math.max(1, num(top[0].r[C.total]));
-  const kpi = (t, v) => `<div class="kpi"><small>${t}</small><b>${v}</b></div>`;
-  return `<div class="kpis">${kpi('Cartes', all.length)}${kpi('Valeur d\'achat', money(all.reduce((s, x) => s + num(x.r[C.total]), 0), 0))}${kpi('Pokémon', dexs.size + ' / 251')}</div>
-    <div class="panel"><h3>Complétion du Pokédex</h3>${bar('Total', dexs.size, 251)}${bar('Kanto · Génération 1', g1, 151)}${bar('Johto · Génération 2', g2, 100)}
-      <p>${all.filter(x => x.r[C.ed1]).length} en Édition 1 · ${all.filter(x => x.r[C.holo]).length} holo</p></div>
-    <div class="panel"><h3>Plus grosses cartes</h3>${top.map(x => `<button class="hb" data-edit="${esc(x.uid)}">${x.r[C.img] ? `<img class="pcard" src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span></span>'}<span><span class="hbN">${esc(x.r[C.name])}</span><span class="hbTrack"><span class="hbBar" style="display:block;width:${num(x.r[C.total]) / max * 100}%"></span></span></span><b class="hbV">${money(num(x.r[C.total]), 0)}</b></button>`).join('')}</div>`;
+  const bar = (t, n, m) => `<div class="dsBar"><span>${t}</span><b>${n} / ${m} · ${Math.round(n / m * 100)} %</b><i><u style="width:${n / m * 100}%"></u></i></div>`;
+  const top = [...all].sort((a, b) => num(b.r[C.total]) - num(a.r[C.total])).slice(0, 5);
+  const face = x => { const d = dexOf(wizNameOf(x.r[C.img]), x.r[C.name]); // sprite du Pokémon, sinon la carte (dresseurs, énergies)
+    return d ? `<img class="dsSp" src="${sprite(d, isShiny(x.r[C.name]))}" alt="">` : x.r[C.img] ? `<img class="dsCard" src="${imgUrl(x.r[C.img])}" alt="" loading="lazy">` : '<span></span>'; };
+  const kpi = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
+  return `<div class="binder">${DEXTOP}<button type="button" class="bfB dexStats" id="bsBack">‹ Retour</button>
+    <div class="bTab"><div><b>Statistiques</b><small>${dexs.size} / 251 Pokémon · ${Math.round(dexs.size / 251 * 100)} %</small></div></div>
+    <section class="bPage dexS"><div class="dsKpi">${kpi('Cartes', all.length)}${kpi('Valeur d\'achat', money(all.reduce((s, x) => s + num(x.r[C.total]), 0), 0))}${kpi('ED1 · Holo', all.filter(x => x.r[C.ed1]).length + ' · ' + all.filter(x => x.r[C.holo]).length)}</div>
+      <h3>Complétion</h3>${bar('Pokédex', dexs.size, 251)}${bar('Kanto', g1, 151)}${bar('Johto', g2, 100)}
+      <h3>Plus grosses cartes</h3>${top.map((x, i) => `<button class="dsTop" data-edit="${esc(x.uid)}"><em>${i + 1}</em>${face(x)}<span>${esc(x.r[C.name])}</span><b>${money(num(x.r[C.total]), 0)}</b></button>`).join('')}</section></div>`;
 }
 
 // Copie de toutes les cartes en CSV (Excel, Numbers ou tout tableur) : la sauvegarde que l'on garde soi-même.
