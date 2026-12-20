@@ -14,8 +14,10 @@ const { chromium } = require('playwright');
 
 const outDir = process.argv[2];
 if (!outDir) { console.error('Usage : node tools/smoke.mjs <outDir> [appDir=beta]'); process.exit(2); }
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), ROOT = path.resolve(REPO, process.argv[3] || 'beta');
+// Sortie dans le dépôt : les captures finissaient publiées avec la beta (« smoke.mjs beta » écrivait dans beta/).
+if (!path.relative(REPO, path.resolve(outDir)).startsWith('..')) { console.error('Dossier de sortie hors du dépôt, ex. le scratchpad'); process.exit(2); }
 fs.mkdirSync(outDir, { recursive: true });
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', process.argv[3] || 'beta');
 if (!fs.existsSync(path.join(ROOT, 'index.html'))) { console.error(`Pas d'index.html dans ${ROOT}`); process.exit(2); }
 const started = Date.now();
 
@@ -90,6 +92,7 @@ const INBOX = [{ txn: 't1', date: '2026-12-01', seller: 'bob', items: ['Pikachu 
 
 // ---------- Navigateur ----------
 const errors = [], steps = [], apiCalls = [], aborted = new Set();
+let down = 0; // > 0 : les N prochains enregistrements reçoivent un 503 (base en panne)
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: 'reduce',
   locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
@@ -100,6 +103,7 @@ await context.route('**/*', async route => {
   if (url.startsWith('https://kgxxqzmpqseaukqybikt.supabase.co/rest/v1/rpc/api')) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
     let body = {}; try { body = req.postDataJSON() || {}; } catch (e) {}
+    if (down > 0 && body.action !== 'rows') { down--; return route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }); }
     apiCalls.push({ action: body.action, args: body.args });
     const res = body.action === 'rows' ? { data: ROWS, inbox: INBOX } : { data: ROWS };
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(res) });
@@ -117,7 +121,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(8000);
 await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+01:00'));
 page.on('pageerror', e => errors.push('pageerror: ' + (e.stack || e.message)));
-page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text() + (m.location().url ? ' @ ' + m.location().url : '')); });
+page.on('console', m => { if (m.type() === 'error' && !/status of 503/.test(m.text())) errors.push('console: ' + m.text() + (m.location().url ? ' @ ' + m.location().url : '')); });
 // Fichier local introuvable (chemin d'image, de données ou de police oublié après un déplacement) : erreur, même si l'app le tolère.
 page.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errors.push(`http ${r.status()}: ${r.url().slice(BASE.length)}`); });
 
@@ -266,6 +270,19 @@ await step('vente', async () => {
   await page.click('form.sell button >> nth=0');
   await wait(1000); await closeFx();
   if (calls('sold') <= before) throw new Error('aucun appel sold');
+});
+// File hors ligne : une vente faite pendant une panne reste sur le téléphone, puis part au retour de la base.
+await step('vente pendant une panne', async () => {
+  const before = calls('sold'), outbox = () => page.evaluate(() => JSON.parse(localStorage.getItem('outbox') || '[]').length);
+  down = 3; // l'app tente 3 fois avant d'abandonner pour cette fois
+  await page.fill('form.sell input[name=price] >> nth=0', '50');
+  await page.click('form.sell button >> nth=0');
+  await wait(1000); await closeFx(); await wait(5500);
+  if (await outbox() !== 1) throw new Error('vente pas gardée dans la file');
+  if (!(await text('#sub')).includes('en attente')) throw new Error('« en attente » absent');
+  await page.click('#refresh'); await wait(1500);
+  if (await outbox() !== 0 || calls('sold') <= before) throw new Error('file pas envoyée au retour de la base');
+  await page.waitForSelector('#toast:not(.show)', { timeout: 6000 });
 });
 await step('lot depuis la boîte de réception', async () => {
   await page.click('[data-ib] >> nth=0'); await wait(800);

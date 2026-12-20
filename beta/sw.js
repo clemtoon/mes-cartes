@@ -38,7 +38,7 @@ async function networkFirst(e, key) {
   const slow = new Promise(res => setTimeout(res, 3000));
   try {
     const r = await Promise.race([net, slow]);
-    if (r) return r;
+    if (r && r.ok) return r; // une page d'erreur de GitHub (panne, déploiement) ne remplace pas la copie gardée
   } catch (err) {}
   const hit = await cache.match(key, { ignoreSearch: true });
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }

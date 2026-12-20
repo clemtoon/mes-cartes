@@ -1,5 +1,0 @@
-#formTitle: Lot · carte 1 / 2
-#lotInfo: 2 cartes · 20 € le lot. Par carte : frais 0,75 €, port 1,5 €. Prix réparti selon la cote Cardmarket (cette carte : 10 €).
-#vtInfo: Reçu Vinted : Pikachu 58/102 · Mew black star promo holo
-name = Pikachu
-achat = 10
