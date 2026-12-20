@@ -12,7 +12,7 @@
 // de l'une effaçait la coquille hors ligne de l'autre.
 // La portée de ce service worker (/mes-cartes/) contient /mes-cartes/beta/, mais les pages de la beta sont contrôlées
 // par le service worker de la beta, dont la portée est plus précise : rien à exclure ici.
-const CACHE = 'whatstock-v9', IMG = 'whatstock-img';
+const CACHE = 'whatstock-v10', IMG = 'whatstock-img';
 const SHELL = ['./', 'index.html', 'img/icon-180.png', 'img/icon-96.png', 'img/ed1.png', 'data/wiz.json', 'data/dex-fr.json', 'fonts/vt323.woff2', 'fonts/press-start-2p.woff2'];
 
 self.addEventListener('install', e => {
@@ -40,7 +40,7 @@ async function networkFirst(e, key) {
   const slow = new Promise(res => setTimeout(res, 3000));
   try {
     const r = await Promise.race([net, slow]);
-    if (r) return r;
+    if (r && r.ok) return r; // une page d'erreur de GitHub (panne, déploiement) ne remplace pas la copie gardée
   } catch (err) {}
   const hit = await cache.match(key, { ignoreSearch: true });
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
@@ -61,6 +61,7 @@ async function cacheFirst(req) {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
+  if (req.headers.has('range')) return; // vérification de version de la page (2 Ko) : directe, sans recopier la page en cache
   const scope = new URL(self.registration.scope);
   if (url.origin === scope.origin && url.pathname.startsWith(scope.pathname)) {
     // Toutes les adresses de la page (avec #k=…, ?r=…) partagent la même entrée.
