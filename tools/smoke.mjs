@@ -184,10 +184,13 @@ await step('onglet binder', async () => {
     await page.click(tab('binder')); await wait(300); // et on y retourne pour la suite du scénario
   }
 });
-await step('stats du binder', async () => { // seulement la beta qui l'a
-  if (!(await page.locator('#bsBtn').count())) return;
-  await page.click('#bsBtn'); await dump('binder-stats'); await page.click('#bsBack');
-  if (!(await page.locator('.bPage').count())) throw new Error('retour au binder sans pages');
+await step('stats du binder', async () => { // dans l'onglet Stats ; seulement la beta qui l'a
+  await page.click(tab('stats')); await wait(300);
+  if (!(await page.locator('[data-ss="1"]').count())) return;
+  await page.click('[data-ss="1"]'); await dump('binder-stats');
+  if (!(await page.locator('.dexS').count())) throw new Error('pas de stats du binder');
+  await page.click('[data-ss=""]'); await wait(200);
+  if (!(await page.locator('#export').count())) throw new Error('retour aux ventes raté');
 });
 await step('retour todo', async () => {
   await leaveInput();
