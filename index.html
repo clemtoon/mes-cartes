@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4a2380">
 <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="build" content="2026-12-20-1"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
+<meta name="build" content="2026-12-20-2"><!-- à changer à chaque publication : l'app installée se met à jour seule -->
 <title>Whatstock</title>
 <link rel="icon" href="img/icon-96.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -136,7 +136,8 @@
   body.locked { overflow: hidden; }
   .sheet { overflow-x: hidden; } .showcase { overflow-x: clip; } /* rayons et lancer coupés sur les côtés : rien ne dépasse, la fiche ne glisse pas de côté */
   .open .backdrop { opacity: 1; pointer-events: auto; }
-  .open .sheet { transform: none; visibility: visible; transition-delay: 0s; }
+  /* Ouverture avec un léger ressort (dépasse de quelques px vers le haut) ; la fermeture garde la courbe sèche. L'ombre pleine dessous bouche le vide laissé par le dépassement. */
+  .open .sheet { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.2,1.2,.4,1); box-shadow: inset 0 0 0 3px var(--creme), inset 0 0 0 5px var(--coque), 0 24px 0 var(--creme); }
   .grab { width: 44px; height: 6px; background: var(--ink); margin: 2px auto 4px; }
   .sheet h2 { margin: 4px 0 2px; font: 13px/1.4 var(--pixel); color: var(--coque); text-shadow: 2px 2px 0 #c9b8ef; }
   .field { width: 100%; min-width: 0; height: 46px; border: 3px solid var(--ink); background: #fff; border-radius: 0;
@@ -847,6 +848,24 @@
   .danger:active, .back:active, .chg:active, .qx:active { transform: translate(2px, 2px); }
   .danger { transition: transform .08s; }
   #delBtn { margin-top: 22px; border-top: 2px dashed var(--mauve); border-radius: 0; } /* écart + filet : un doigt qui vise « vendre » ne tombe pas sur « supprimer » */
+  /* Animations « modernes, DA rétro » : tout est carré, net, court (150-300 ms), avec ressort. Placé avant la règle reduced-motion finale pour ne pas la gagner. */
+  /* Relâchement en ressort : on quitte :active avec un léger dépassement ; l'appui lui-même reste sec (.04 s) et garde l'écrasement rétro. */
+  .btn, .tabbar .tab, .fab, .refresh, .bfB, .mode button, .ibtn, .binderBtn, .danger, .back { transition: transform .3s cubic-bezier(.3,1.7,.5,1); } /* pas l'ombre : l'animer repeint le bouton à chaque image */
+  .btn:active, .tabbar .tab:active, .fab:active, .refresh:active, .bfB:active, .mode button:active, .ibtn:active, .binderBtn:active, .danger:active, .back:active { transition-duration: .04s; }
+  /* Gerbe de pixels au point d'appui (créée par le JS) : carrés à bord noir ; mouvement continu (par paliers, il paraissait saccadé sur iPhone). */
+  .burst { position: fixed; width: 0; height: 0; z-index: 45; pointer-events: none; }
+  .burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border: 1px solid var(--ink); animation: burst .45s cubic-bezier(.2,.8,.4,1) forwards; will-change: transform, opacity; }
+  @keyframes burst { to { transform: translate(var(--x), var(--y)) scale(.4); opacity: 0; } }
+  /* Barre d'onglets : le fond rose est un indicateur qui glisse (position = --i, lue par :has sur l'onglet actif) ; masqué dans le binder où aucun onglet n'est actif. */
+  .tabbar::before { content: ""; box-sizing: border-box; position: absolute; top: 3px; left: 6px; width: calc((100% - 16px) / 3); height: 44px; background: var(--a); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink);
+    transform: translateX(calc(var(--i, 0) * (100% + 2px))); transition: transform .3s cubic-bezier(.3,1.4,.5,1), opacity .15s; pointer-events: none; }
+  .tabbar:has([data-f=sold].on) { --i: 1; } .tabbar:has([data-f=stats].on) { --i: 2; } .tabbar:not(:has(.tab.on))::before { opacity: 0; }
+  .tabbar .tab { position: relative; z-index: 1; } .tabbar button.tab.on { background: none; border-color: transparent; box-shadow: none; }
+  @media (max-width: 340px) { .tabbar::before { left: 2px; width: calc((100% - 8px) / 3); } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tabbar .tab, .fab, .refresh, .bfB, .mode button, .ibtn, .binderBtn, .danger, .back, .open .sheet, .tabbar::before { transition: none; }
+    .burst { display: none; }
+  }
   /* Placé en dernier pour gagner la cascade : sous « réduire les animations », la feuille et le fond apparaissent sans glissement. */
   @media (prefers-reduced-motion: reduce) { .sheet, .backdrop, .danger, .bfB, .tabbar .tab, .mode button, .chk span, .cond span, .chg { transition: none; } }
   @media (max-width: 340px) { .inbox .date { font-size: 17px; } }
@@ -1733,15 +1752,45 @@ document.addEventListener('touchmove', e => { if (!e.target.closest('.sticky')) 
 document.addEventListener('wheel', e => { if (!e.target.closest('.sticky')) blurQ(); }, { passive: true });
 $('list').addEventListener('click', blurQ);
 // Onglets de la barre du bas (le Binder en fait partie : il y reste actif).
-function setFilter(f) {
+function setFilter(f, quiet) { // quiet : le glissement au doigt anime déjà la liste
+  const from = filter;
   filter = f;
   document.body.classList.toggle('inBinder', f === 'binder'); // le binder n'affiche rien de l'achat-revente
   document.querySelectorAll('[data-f]').forEach(b => { b.classList.toggle('on', b.dataset.f === f); if (b.classList.contains('binderBtn')) b.setAttribute('aria-pressed', b.dataset.f === f); });
   render();
   const top = $('info').offsetTop - document.querySelector('.sticky').offsetHeight; if (scrollY > top) scrollTo(0, Math.max(0, top));
+  if (!quiet) enterPage(from, f);
 }
 // Recliquer sur le Binder quand on y est ramène à « À vendre » : c'est un bouton d'en-tête, pas un onglet, donc il fait aussi retour.
 document.querySelectorAll('[data-f]').forEach(btn => btn.addEventListener('click', () => setFilter(btn.dataset.f === 'binder' && filter === 'binder' ? 'todo' : btn.dataset.f)));
+
+// Animations d'entrée de page et gerbe de pixels : rien si le téléphone limite les animations (lu à chaque fois, le réglage peut changer).
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Changement de page : seuls les blocs visibles bougent (transform + opacité, calculés par la carte graphique), animés par
+// element.animate : ni classe sur #list (recalcul du style de toute la page) ni lecture forcée de la mise en page, qui figeaient
+// l'image au clic ; et faire glisser #list entier (jusqu'à 3 000 px d'images) chargeait trop l'iPhone.
+let pgAnims = [];
+function enterPage(from, to) {
+  if (calm.matches || from === to) return;
+  pgAnims.forEach(a => a.cancel());
+  const a = PAGES.indexOf(from), b = PAGES.indexOf(to), dx = a >= 0 && b >= 0 ? (b > a ? 36 : -36) : 0; // binder, marge, retour : petite montée
+  const kids = [...$('list').children].filter(k => k.getBoundingClientRect().top < innerHeight).slice(0, 8);
+  pgAnims = kids.map((k, i) => k.animate([{ opacity: 0, transform: `translate(${dx}px, ${dx ? 6 : 18}px)` }, { opacity: 1, transform: 'none' }],
+    { duration: 280, delay: i * 35, easing: 'cubic-bezier(.2,1.15,.4,1)', fill: 'backwards' }));
+}
+const BURST_SEL = '.btn, .tabbar .tab, .fab, .refresh, .bfB, .mode button, .ibtn, .binderBtn, .chg, .back, .danger';
+document.addEventListener('pointerdown', e => {
+  const b = !calm.matches && e.isPrimary && e.target.closest && e.target.closest(BURST_SEL);
+  if (!b || b.disabled) return;
+  const w = document.createElement('div'), n = 4 + Math.floor(Math.random() * 3), cols = ['#ff3b4e', '#b07cff', '#4fdc6a', '#ffd23f', '#45b4ff'];
+  w.className = 'burst'; w.style.left = e.clientX + 'px'; w.style.top = e.clientY + 'px';
+  for (let i = 0; i < n; i++) {
+    const ang = (i + Math.random() * .6) / n * 2 * Math.PI, r = 22 + Math.random() * 16, p = document.createElement('i');
+    p.style.cssText = `--x:${Math.round(Math.cos(ang) * r)}px;--y:${Math.round(Math.sin(ang) * r)}px;background:${cols[(i + Math.floor(Math.random() * 5)) % 5]}`;
+    w.append(p);
+  }
+  document.body.append(w); w.lastChild.addEventListener('animationend', () => w.remove()); setTimeout(() => w.remove(), 700);
+}, { passive: true });
 
 // Glisser le doigt à gauche ou à droite : page suivante ou précédente (À vendre, Vendues, Stats). Le binder n'en fait pas partie.
 // La liste suit le doigt ; lâchée assez loin (ou d'un geste vif), elle part et la page voisine arrive du côté opposé.
@@ -1771,7 +1820,7 @@ document.addEventListener('touchend', () => {
   const out = dx < 0 ? -w : w;
   slide(out, 160);
   setTimeout(() => {
-    setFilter(PAGES[i]);
+    setFilter(PAGES[i], true);
     slide(-out, 0); void $('list').offsetWidth;
     slide(0, 230);
   }, 160);
