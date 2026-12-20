@@ -186,10 +186,10 @@ await step('onglet binder', async () => {
 });
 await step('stats du binder', async () => { // dans l'onglet Stats ; seulement la beta qui l'a
   await page.click(tab('stats')); await wait(300);
-  if (!(await page.locator('[data-ss="1"]').count())) return;
-  await page.click('[data-ss="1"]'); await dump('binder-stats');
+  if (!(await page.locator('#ssBtn').count())) return;
+  await page.click('#ssBtn'); await dump('binder-stats');
   if (!(await page.locator('.dexS').count())) throw new Error('pas de stats du binder');
-  await page.click('[data-ss=""]'); await wait(200);
+  await page.click('#ssBtn'); await wait(200);
   if (!(await page.locator('#export').count())) throw new Error('retour aux ventes raté');
 });
 await step('retour todo', async () => {
